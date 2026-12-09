@@ -1,0 +1,656 @@
+<!doctype html><html data-theme="dark"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>HESI Flashcards</title>
+<meta name="claude:search" content="HESI A2 flashcards in separate decks for math, reading, vocabulary, grammar, anatomy and physiology, biology, chemistry and the periodic table. Flip each card and mark it Still learning or Know it; cards move through New, Still learning, Almost and Mastered stacks and progress is saved. Includes a tappable mini periodic table of the first 20 elements. Also called a study deck, Quizlet-style cards or a HESI review.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday study, same look as Victor's other flashcard pages so it feels familiar
+   IDEA a stack of index cards sorted into piles by how well he knows them
+   PICTURE the flipping card itself, large, with the stacks above it; the mini periodic table below
+   COLOUR calm grey ground, white cards, blue accent; each stack its own colour; element families coloured in the table
+   TYPE system sans, heavy question text
+   LAYOUT header, overall bar, stacks, deck chips, card, rate buttons; then periodic table, rules, credits. One column, 980px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7fb,#11141b);--panel:light-dark(#ffffff,#1a1f2b);--ink:light-dark(#1b1f2a,#e9ecf3);--muted:light-dark(#5d6475,#9aa3b5);--line:light-dark(#e2e5ee,#2b3242);
+--accent:light-dark(#3b5bdb,#748ffc);--accent-ink:light-dark(#ffffff,#0d1020);
+--learn:light-dark(#d9480f,#ff8a50);--learn-bg:light-dark(#fff1e8,#3a2216);--know:light-dark(#2b8a3e,#69db7c);--know-bg:light-dark(#ebfbee,#17301d);
+--new:light-dark(#5f3dc4,#b197fc);--new-bg:light-dark(#f3f0ff,#271f42);--almost:light-dark(#e67700,#ffd43b);--almost-bg:light-dark(#fff9db,#3a3214);
+--master:light-dark(#0b7285,#66d9e8);--master-bg:light-dark(#e3fafc,#123238);
+--shadow:0 6px 24px light-dark(rgba(20,30,60,.08),rgba(0,0,0,.35));
+--alk:light-dark(#ffd8a8,#5c3a12);--ear:light-dark(#ffec99,#4d4410);--non:light-dark(#b2f2bb,#1d4426);--hal:light-dark(#99e9f2,#13434b);--nob:light-dark(#d0bfff,#33275c);--mtd:light-dark(#dee2e6,#353b45);--met:light-dark(#ffc9c9,#542428);--tr:light-dark(#fcc2d7,#4f2238)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header .credit{font-size:13px;color:var(--muted)}
+header h1{margin:4px 0 2px;font-size:clamp(26px,4vw,34px);letter-spacing:-.02em;line-height:1.1}
+header .sub{color:var(--muted);font-size:14px}
+.save{font-size:13px;color:var(--muted);margin-left:8px;white-space:nowrap}
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.overall{margin:14px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.bar span{display:block;height:100%;transition:width .4s}
+.bar .m{background:var(--master)}.bar .k{background:var(--almost)}.bar .l{background:var(--learn)}
+.overall .lbl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:6px}
+.stacks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.stack{border:2px solid transparent;border-radius:12px;padding:10px 8px;text-align:center;background:var(--panel);box-shadow:var(--shadow);min-height:56px}
+.stack b{display:block;font-size:22px;line-height:1.1}
+.stack small{font-size:13px;color:var(--muted)}
+.stack.sel{border-color:var(--accent)}
+.stack[data-s=smart] b{color:var(--accent)}
+.stack[data-s=learning]{background:var(--learn-bg)}.stack[data-s=learning] b{color:var(--learn)}
+.stack[data-s=new]{background:var(--new-bg)}.stack[data-s=new] b{color:var(--new)}
+.stack[data-s=almost]{background:var(--almost-bg)}.stack[data-s=almost] b{color:var(--almost)}
+.stack[data-s=mastered]{background:var(--master-bg)}.stack[data-s=mastered] b{color:var(--master)}
+.dlabel{font-size:14px;font-weight:700;margin:6px 0 6px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 16px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;font-size:15px;text-align:left;min-height:48px;display:flex;flex-direction:column;justify-content:center}
+.chip small{font-size:13px;color:var(--muted)}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.chip.on small{color:inherit;opacity:.85}
+.resume{display:none;background:var(--panel);border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.resume.show{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--muted)}
+.card{perspective:1400px;min-height:300px;cursor:pointer;outline:none}
+.card:focus-visible .face{outline:3px solid var(--accent)}
+.inner{position:relative;width:100%;min-height:300px;transition:transform .5s;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;overflow:auto}
+.back{transform:rotateY(180deg)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--line);color:var(--muted)}
+.st{font-weight:600}
+.st.new{background:var(--new-bg);color:var(--new)}.st.learning{background:var(--learn-bg);color:var(--learn)}
+.st.almost{background:var(--almost-bg);color:var(--almost)}.st.mastered{background:var(--master-bg);color:var(--master)}
+.q{font-size:23px;font-weight:650;margin:auto 0;text-align:center;overflow-wrap:anywhere}
+.a{font-size:19px;margin:auto 0;overflow-wrap:anywhere}
+.a ul{margin:0;padding-left:20px}.a li{margin:5px 0}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:650;min-height:54px}
+.big.learn{background:var(--learn-bg);color:var(--learn);border:2px solid var(--learn)}
+.big.know{background:var(--know-bg);color:var(--know);border:2px solid var(--know)}
+.big:disabled{opacity:.4;cursor:default}
+.nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;font-size:15px;min-height:42px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.done{display:none;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 18px;box-shadow:var(--shadow)}
+.done.show{display:block}
+.done h2{margin:0 0 6px}
+.done .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.pt{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.pt h2{margin:0;font-size:22px}.pt p{margin:4px 0 12px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.gh{font-size:12px;color:var(--muted);text-align:center;line-height:1.2;padding-bottom:2px}
+.el{border:1px solid var(--line);border-radius:8px;padding:5px 2px;text-align:center;line-height:1.1;background:var(--mtd);min-height:62px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.el i{font-style:normal;font-size:12px;color:var(--muted)}.el b{font-size:20px}.el small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.el.on{outline:3px solid var(--accent)}
+.el.blank{visibility:hidden}
+.alk{background:var(--alk)}.ear{background:var(--ear)}.non{background:var(--non)}.hal{background:var(--hal)}.nob{background:var(--nob)}.mtd{background:var(--mtd)}.met{background:var(--met)}.tr{background:var(--tr)}
+.extra{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px;margin-top:10px}
+.info{margin-top:12px;border-left:4px solid var(--accent);padding:8px 12px;background:var(--bg);border-radius:8px;font-size:15px;min-height:52px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.rules{font-size:14px;color:var(--muted);margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rules b{color:var(--ink)}
+footer{margin-top:22px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+footer ul{margin:6px 0 0;padding-left:18px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.show{display:flex}
+.modal .box{background:var(--panel);border-radius:14px;padding:18px;max-width:360px;width:100%}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media (max-width:640px){.stacks{grid-template-columns:repeat(3,minmax(0,1fr))}.stack b{font-size:19px}.q{font-size:20px}.a{font-size:17px}.card,.inner{min-height:270px}.el b{font-size:16px}.el small{display:none}.el{min-height:48px}.gh{font-size:11px}}
+@media (prefers-reduced-motion: reduce){.inner{transition:none}.bar span{transition:none}.pop{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="credit">Put together by Victor Epunam · HESI A2 prep for the radiology program · Dallas College</div>
+    <div class="toprow">
+      <div>
+        <h1>HESI Flashcards</h1>
+        <div class="sub" id="subtitle"></div>
+      </div>
+      <div><button class="btn ghost" id="resetBtn">Reset progress</button><span class="save" id="save">Loading…</span></div>
+    </div>
+  </header>
+
+  <section class="overall" aria-label="Overall progress">
+    <div class="lbl"><span id="ovText"></span><span id="ovPct"></span></div>
+    <div class="bar"><span class="m" id="bM"></span><span class="k" id="bK"></span><span class="l" id="bL"></span></div>
+  </section>
+
+  <nav class="stacks" id="stacks" aria-label="Stacks"></nav>
+  <div class="dlabel">Decks</div>
+  <div class="topics" id="topics" aria-label="Decks"></div>
+
+  <div class="resume" id="resume"><span id="resumeText"></span><span><button class="btn primary" id="resumeGo">Keep going</button> <button class="btn" id="resumeNo">Start fresh</button></span></div>
+
+  <section class="stage" id="stage">
+    <div class="meta"><span id="counter">–</span><span id="roundStats"></span></div>
+    <div class="card" id="card" tabindex="0" role="button" aria-label="Flashcard. Tap to flip.">
+      <div class="inner">
+        <div class="face front"><div class="tags" id="fTags"></div><div class="q" id="fQ"></div><div class="hint">Tap or press Space to flip</div></div>
+        <div class="face back"><div class="tags" id="bTags"></div><div class="a" id="bA"></div><div class="hint">Rate it below · 1 = Still learning · 2 = Know it</div></div>
+      </div>
+    </div>
+    <div class="rate">
+      <button class="big learn" id="learnBtn">✗ Still learning</button>
+      <button class="big know" id="knowBtn">✓ Know it</button>
+    </div>
+    <div class="nav">
+      <button class="btn" id="prevBtn">← Back</button>
+      <button class="btn" id="shufBtn">⤮ Shuffle</button>
+      <button class="btn" id="skipBtn">Skip →</button>
+    </div>
+  </section>
+
+  <section class="done" id="done">
+    <h2 id="doneTitle">Round done!</h2>
+    <div id="doneText"></div>
+    <div class="row" id="doneRow"></div>
+  </section>
+
+  <section class="pt" aria-label="Periodic table basics">
+    <h2>Periodic table basics</h2>
+    <p>The first 20 elements, the ones HESI chemistry leans on. Tap any element. Group number on top = valence electrons.</p>
+    <div class="grid" id="ptGrid"></div>
+    <div class="dlabel" style="margin-top:14px">Also worth knowing</div>
+    <div class="extra" id="ptExtra"></div>
+    <div class="info" id="ptInfo">Tap an element to see its protons, neutrons, electrons and family.</div>
+    <div class="legend">
+      <span style="--c:var(--alk)">Alkali metal</span><span style="--c:var(--ear)">Alkaline earth</span><span style="--c:var(--tr)">Transition metal</span><span style="--c:var(--met)">Other metal</span><span style="--c:var(--mtd)">Metalloid</span><span style="--c:var(--non)">Nonmetal</span><span style="--c:var(--hal)">Halogen</span><span style="--c:var(--nob)">Noble gas</span>
+    </div>
+  </section>
+
+  <div class="rules">
+    <b>How the stacks work:</b> every card starts in <b>New</b>. Tap <b>Still learning</b> and it moves to the Still learning stack.
+    Tap <b>Know it</b> once and it moves to <b>Almost</b>; know it a second time in a row and it's <b>Mastered</b>.
+    Missing a card sends it back to Still learning. <b>Smart study</b> gives you Still learning first, then Almost, then New.
+    Pick a deck to study just that section. Your spot is saved after every card.
+  </div>
+
+  <footer>
+    <b>Credits and Resources</b>
+    <ul>
+      <li>Victor Epunam · HESI A2 Admission Assessment prep · Dallas College radiology program</li>
+      <li>Cards cover the facts, formulas and words that come up again and again on the HESI A2</li>
+      <li>Dallas College radiology requires reading, vocabulary, grammar, math and A&amp;P; biology and chemistry are here for extra practice</li>
+      <li>Built with help from Claude (Anthropic)</li>
+      <li>Answers are simplified for studying; check them against your HESI review book.</li>
+    </ul>
+  </footer>
+</div>
+
+<div class="modal" id="modal"><div class="box"><b>Reset all progress?</b><p style="margin:8px 0 0;font-size:14px;color:var(--muted)">Every card goes back to New. This can't be undone.</p><div class="row"><button class="btn" id="mNo">Cancel</button><button class="btn primary" id="mYes">Reset</button></div></div></div>
+
+<script>
+/* ===== DECK ===== */
+const DECK = {
+  id: "hesi-a2-all",
+  title: "HESI A2 · all sections",
+  topics: ["Math","Reading","Vocabulary","Grammar","Anatomy & Physiology","Biology","Chemistry","Element symbols"],
+  cards: [
+[0,"1 kg = ? lb","2.2 lb"],
+[0,"1 inch = ? cm","2.54 cm"],
+[0,"1 teaspoon (tsp) = ? mL","5 mL"],
+[0,"1 tablespoon (tbsp) = ? tsp = ? mL","3 tsp|15 mL"],
+[0,"1 fluid ounce (oz) = ? mL","30 mL (2 tbsp)"],
+[0,"1 cup = ? oz = ? mL","8 oz|240 mL"],
+[0,"Pint, quart, gallon","1 pint = 2 cups = 16 oz|1 quart = 2 pints = 32 oz|1 gallon = 4 quarts = 128 oz"],
+[0,"Metric ladder: L, g, mg, mcg","1 L = 1,000 mL|1 kg = 1,000 g|1 g = 1,000 mg|1 mg = 1,000 mcg"],
+[0,"1 lb = ? oz","16 oz"],
+[0,"1 foot = ? in · 1 yard = ? ft","12 in|3 ft"],
+[0,"Fahrenheit → Celsius","C = (F − 32) × 5/9|98.6 °F = 37 °C"],
+[0,"Celsius → Fahrenheit","F = (C × 9/5) + 32"],
+[0,"Roman numerals: I, V, X, L, C, D, M","I = 1, V = 5, X = 10, L = 50|C = 100, D = 500, M = 1,000"],
+[0,"Roman numerals: when do you subtract?","A smaller numeral before a bigger one|IV = 4, IX = 9, XL = 40, XC = 90, CD = 400, CM = 900"],
+[0,"Military time: PM hours","Add 12 to the hour|3:45 PM → 1545"],
+[0,"Military time: midnight and noon","Midnight = 0000|12:30 AM = 0030|Noon = 1200"],
+[0,"Order of operations","PEMDAS: Parentheses, Exponents, Multiply/Divide (left to right), Add/Subtract (left to right)"],
+[0,"Adding fractions","Find a common denominator, add the tops, keep the bottom, reduce"],
+[0,"Dividing fractions","Keep, change, flip: keep the first, change ÷ to ×, flip the second"],
+[0,"Decimal → percent","Move the decimal 2 places right|0.375 = 37.5%"],
+[0,"Percent of a number","Change the percent to a decimal and multiply|35% of 80 = 0.35 × 80 = 28"],
+[0,"Percent change","(new − old) ÷ old × 100"],
+[0,"Solving a proportion","Cross-multiply, then divide|3/4 = x/12 → 4x = 36 → x = 9"],
+[0,"Dosage formula (desired over have)","(Desired ÷ Have) × Quantity"],
+[0,"Solving for x","Do the same thing to both sides; undo + and − first, then × and ÷"],
+[1,"Where is the main idea usually found?","The first or last sentence of the passage|It's what the whole passage is about, not one detail"],
+[1,"What is an inference?","A conclusion the passage suggests but doesn't say outright|Must be supported by the text"],
+[1,"Four author purposes","Inform, persuade, entertain, describe/explain"],
+[1,"Fact vs. opinion","Fact can be proven (dates, numbers, events)|Opinion uses judgment words: best, should, beautiful, in my opinion"],
+[1,"What is tone?","The author's attitude: objective, critical, hopeful, humorous, worried"],
+[1,"What makes a good summary?","Covers the main points start to finish|No opinions, no tiny details"],
+[1,"Context clues","Use the words around an unfamiliar word: definitions, examples, contrasts (but, however)"],
+[1,"Answer-choice trap words","Always, never, all, none: extreme answers are usually wrong"],
+[1,"Transition words that signal contrast","However, but, although, yet, on the other hand"],
+[1,"Reading test strategy","Read the question first, then the passage|Eliminate wrong answers|Don't use outside knowledge"],
+[2,"Abstain","To choose not to do something; hold back"],
+[2,"Accountable","Responsible; must explain one's actions"],
+[2,"Adverse","Harmful or unfavorable (adverse reaction)"],
+[2,"Ambulatory","Able to walk"],
+[2,"Apathy","Lack of interest or feeling"],
+[2,"Audible","Able to be heard"],
+[2,"Bilateral","Affecting both sides"],
+[2,"Cognitive","Related to thinking, memory and reasoning"],
+[2,"Compliance","Following instructions or rules (taking meds as prescribed)"],
+[2,"Contraindication","A reason NOT to give a treatment"],
+[2,"Deteriorating","Getting worse"],
+[2,"Dilate","To widen or open up"],
+[2,"Distended","Swollen, stretched out (distended abdomen)"],
+[2,"Empathy","Understanding and sharing another's feelings"],
+[2,"Exacerbate","To make worse"],
+[2,"Febrile","Having a fever"],
+[2,"Flaccid","Limp, without muscle tone"],
+[2,"Impending","About to happen"],
+[2,"Incidence","How often something occurs"],
+[2,"Insidious","Developing slowly and quietly, often harmful"],
+[2,"Intact","Whole, undamaged"],
+[2,"Intermittent","Stopping and starting"],
+[2,"Labile","Unstable, changes quickly (labile mood)"],
+[2,"Lethargic","Sluggish, drowsy, low energy"],
+[2,"Malaise","General feeling of being unwell"],
+[2,"Morbidity","Rate of disease or illness"],
+[2,"Mortality","Rate of death"],
+[2,"Occluded","Blocked, closed off"],
+[2,"Palpable","Can be felt by touch"],
+[2,"Potent","Powerful, strong"],
+[2,"Precipitous","Sudden, very rapid"],
+[2,"Prognosis","Predicted outcome of a disease"],
+[2,"Rationale","The reason behind something"],
+[2,"Sterile","Free of germs; or unable to reproduce"],
+[2,"Superficial","On the surface; not deep"],
+[2,"Suppress","To hold back or stop"],
+[2,"Terminal","Leading to death; or the end"],
+[2,"Transdermal","Through the skin (transdermal patch)"],
+[2,"Void","To empty, especially the bladder"],
+[2,"Diaphoretic","Sweating heavily"],
+[2,"Latent","Present but hidden or inactive"],
+[2,"Overt","Obvious, out in the open"],
+[2,"Renal · Hepatic · Pulmonary · Cardiac","Kidney · Liver · Lungs · Heart"],
+[2,"Prefixes: hyper-, hypo-, brady-, tachy-","Hyper- above/excess|Hypo- below|Brady- slow|Tachy- fast"],
+[2,"Suffixes: -itis, -ectomy, -ology, -algia","-itis inflammation|-ectomy removal|-ology study of|-algia pain"],
+[3,"The 8 parts of speech","Noun, pronoun, verb, adjective, adverb, preposition, conjunction, interjection"],
+[3,"Adjective vs. adverb","Adjective describes a noun (quick nurse)|Adverb describes a verb, adjective or adverb (ran quickly)"],
+[3,"Affect vs. effect","Affect = verb (to influence)|Effect = noun (the result)"],
+[3,"Their / there / they're","Their = belongs to them|There = a place|They're = they are"],
+[3,"Its vs. it's","Its = belongs to it|It's = it is"],
+[3,"Your vs. you're","Your = belongs to you|You're = you are"],
+[3,"Then vs. than","Then = time (and then)|Than = comparison (taller than)"],
+[3,"Accept vs. except","Accept = to receive|Except = leaving out"],
+[3,"Lie vs. lay","Lie = to rest (lie, lay, lain)|Lay = to put something down (lay, laid, laid)"],
+[3,"Who vs. whom","Who = he (subject)|Whom = him (object)"],
+[3,"Fewer vs. less","Fewer = things you can count (fewer pills)|Less = amounts (less water)"],
+[3,"Good vs. well","Good = adjective (good job)|Well = adverb (did well)"],
+[3,"Between vs. among","Between = two|Among = three or more"],
+[3,"\"Maria and I\" or \"Maria and me\"?","Drop the other person and test it|\"Give it to me\" → \"to Maria and me\""],
+[3,"Singular words that take singular verbs","Each, every, everyone, either, neither, anybody|Collective nouns: team, group, family"],
+[3,"Semicolon rule","Joins two complete sentences without and/but"],
+[3,"Plural possessive apostrophe","After the s: the nurses' station (more than one nurse)"],
+[3,"Fragment vs. run-on","Fragment: missing a subject, verb, or complete thought|Run-on: two sentences jammed together; comma splice uses only a comma"],
+[4,"Three body planes","Sagittal: left / right|Frontal (coronal): front / back|Transverse: top / bottom"],
+[4,"Proximal vs. distal","Proximal = closer to the trunk|Distal = farther from the trunk"],
+[4,"Medial vs. lateral","Medial = toward the midline|Lateral = away from the midline"],
+[4,"Superior / inferior · Anterior / posterior","Above / below|Front (ventral) / back (dorsal)"],
+[4,"Mitochondria","Make ATP (energy): the powerhouse"],
+[4,"Ribosomes · Golgi · Lysosomes","Make proteins|Package and ship proteins|Break down waste"],
+[4,"Four tissue types","Epithelial (covers, lines)|Connective (supports: bone, blood, fat)|Muscle (moves)|Nervous (signals)"],
+[4,"Bones in the adult body · longest bone","206|Femur"],
+[4,"Axial vs. appendicular skeleton","Axial: skull, spine, ribs, sternum|Appendicular: limbs, shoulder and hip girdles"],
+[4,"Three muscle types","Skeletal: voluntary, striated|Cardiac: involuntary, striated|Smooth: involuntary, not striated"],
+[4,"Muscle contraction","Actin and myosin slide past each other|Needs calcium and ATP"],
+[4,"CNS vs. PNS","Central: brain and spinal cord|Peripheral: all other nerves"],
+[4,"Cerebrum · Cerebellum · Medulla","Thinking, memory, voluntary movement|Balance and coordination|Breathing and heart rate"],
+[4,"Sympathetic vs. parasympathetic","Sympathetic: fight or flight|Parasympathetic: rest and digest"],
+[4,"Neuron parts","Dendrites receive signals|Axon sends signals away|Myelin speeds them up"],
+[4,"Pituitary gland","\"Master gland\": controls other glands; makes growth hormone, ADH"],
+[4,"Thyroid · Parathyroid","Thyroid: metabolism (T3, T4)|Parathyroid: raises blood calcium (PTH)"],
+[4,"Adrenal glands","Epinephrine (adrenaline), cortisol, aldosterone"],
+[4,"Pancreas hormones","Insulin lowers blood sugar|Glucagon raises blood sugar"],
+[4,"Blood flow through the heart","Body → vena cava → right atrium → tricuspid → right ventricle → pulmonary artery → lungs → pulmonary veins → left atrium → mitral → left ventricle → aorta → body"],
+[4,"Arteries vs. veins","Arteries carry blood away from the heart|Veins carry blood to the heart (they have valves)"],
+[4,"The exception vessels","Pulmonary artery carries oxygen-poor blood|Pulmonary veins carry oxygen-rich blood"],
+[4,"Blood components","RBCs carry oxygen (hemoglobin)|WBCs fight infection|Platelets clot|Plasma is the liquid (~55%)"],
+[4,"Air path into the lungs","Nose → pharynx → larynx → trachea → bronchi → bronchioles → alveoli"],
+[4,"Alveoli · Diaphragm","Where O₂ and CO₂ are exchanged|Main breathing muscle"],
+[4,"Path of food","Mouth → esophagus → stomach → small intestine → large intestine → rectum"],
+[4,"Small intestine parts","Duodenum, jejunum, ileum (\"Dow Jones Industrial\")|Where most nutrients are absorbed"],
+[4,"Liver · gallbladder · pancreas","Liver makes bile|Gallbladder stores bile|Pancreas makes digestive enzymes"],
+[4,"Urine path","Kidney → ureter → bladder → urethra"],
+[4,"Nephron","Functional unit of the kidney; filters blood"],
+[4,"Skin layers","Epidermis (top)|Dermis (middle)|Hypodermis / subcutaneous (bottom)"],
+[4,"Spleen · Thymus","Filters blood, removes old RBCs|Where T cells mature"],
+[4,"B cells vs. T cells","B cells make antibodies|T cells attack infected cells directly"],
+[4,"Normal adult vitals","Temp 98.6 °F (37 °C)|Pulse 60–100|Resp 12–20|BP about 120/80"],
+[4,"Normal blood pH","7.35–7.45|Below = acidosis, above = alkalosis"],
+[4,"Negative vs. positive feedback","Negative reverses a change (body temperature)|Positive amplifies it (childbirth contractions, clotting)"],
+[5,"Four biomolecules and their building blocks","Carbohydrates → monosaccharides (glucose)|Lipids → fatty acids + glycerol|Proteins → amino acids|Nucleic acids → nucleotides"],
+[5,"Enzymes","Proteins that speed up reactions (catalysts)|Not used up; shape-specific"],
+[5,"Prokaryote vs. eukaryote","Prokaryote: no nucleus (bacteria)|Eukaryote: has a nucleus (plants, animals)"],
+[5,"Only in plant cells","Cell wall, chloroplasts, large central vacuole"],
+[5,"Diffusion · Osmosis · Active transport","High → low concentration|Water diffusing across a membrane|Low → high, needs ATP"],
+[5,"Hypertonic vs. hypotonic","Hypertonic: cell shrinks|Hypotonic: cell swells|Isotonic: no change"],
+[5,"Photosynthesis equation","6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂|Happens in chloroplasts"],
+[5,"Cellular respiration equation","C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP|Happens in mitochondria"],
+[5,"Aerobic vs. anaerobic","Aerobic uses oxygen, ~36–38 ATP|Anaerobic: no oxygen, 2 ATP, makes lactic acid"],
+[5,"Stages of cellular respiration","Glycolysis (cytoplasm) → Krebs cycle → electron transport chain (mitochondria)"],
+[5,"Mitosis phases","PMAT: prophase, metaphase, anaphase, telophase|Then cytokinesis"],
+[5,"Mitosis vs. meiosis","Mitosis: 2 identical cells, body growth/repair|Meiosis: 4 cells with half the chromosomes (sex cells)"],
+[5,"Human chromosome number","46 in body cells (diploid)|23 in sex cells (haploid)"],
+[5,"DNA base pairs","A–T and C–G|RNA uses U instead of T (A–U)"],
+[5,"DNA vs. RNA","DNA: double strand, deoxyribose, thymine|RNA: single strand, ribose, uracil"],
+[5,"Transcription vs. translation","Transcription: DNA → mRNA (nucleus)|Translation: mRNA → protein (ribosome)"],
+[5,"Codon","3 bases on mRNA that code for one amino acid"],
+[5,"Gene vs. allele","Gene: section of DNA for a trait|Allele: a version of that gene"],
+[5,"Dominant vs. recessive","Dominant shows with one copy (capital B)|Recessive needs two copies (bb)"],
+[5,"Genotype vs. phenotype","Genotype = genes (Bb)|Phenotype = what you see (brown eyes)"],
+[5,"Homozygous vs. heterozygous","Homozygous = same alleles (BB or bb)|Heterozygous = different (Bb)"],
+[5,"Bb × Bb Punnett square","1 BB : 2 Bb : 1 bb|3:1 dominant to recessive look|25% chance of bb"],
+[5,"Scientific method","Question → hypothesis → experiment → data → conclusion"],
+[5,"Independent vs. dependent variable","Independent: what you change|Dependent: what you measure|Control group: gets no treatment"],
+[5,"Taxonomy order","Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species|\"Dear King Philip Came Over For Good Soup\""],
+[6,"Parts of an atom","Proton: + charge, in nucleus|Neutron: no charge, in nucleus|Electron: − charge, orbits outside"],
+[6,"Atomic number","Number of protons (equals electrons in a neutral atom)"],
+[6,"Mass number · finding neutrons","Protons + neutrons|Neutrons = mass number − atomic number"],
+[6,"Isotope","Same element, different number of neutrons (C-12, C-14)"],
+[6,"Cation vs. anion","Cation: lost electrons, positive (Na⁺)|Anion: gained electrons, negative (Cl⁻)"],
+[6,"Valence electrons","Electrons in the outer shell; decide bonding|Group 1 = 1, Group 2 = 2, Groups 13–18 = 3–8"],
+[6,"Periods vs. groups","Periods = rows (same number of shells)|Groups = columns (similar properties)"],
+[6,"Noble gases","Group 18; full outer shell, don't react (He, Ne, Ar)"],
+[6,"Ionic vs. covalent bond","Ionic: electrons transferred, metal + nonmetal (NaCl)|Covalent: electrons shared, nonmetals (H₂O)"],
+[6,"Hydrogen bond","Weak attraction between H and O/N on nearby molecules; holds water together"],
+[6,"Five reaction types","Synthesis: A + B → AB|Decomposition: AB → A + B|Single replacement: A + BC → AC + B|Double replacement: AB + CD → AD + CB|Combustion: fuel + O₂ → CO₂ + H₂O"],
+[6,"Balancing equations","Law of conservation of mass: same number of each atom on both sides|Change coefficients only, never subscripts"],
+[6,"Balance: H₂ + O₂ → H₂O","2H₂ + O₂ → 2H₂O"],
+[6,"Avogadro's number","6.02 × 10²³ particles = 1 mole"],
+[6,"Molar mass of H₂O","2(1) + 16 = 18 g/mol"],
+[6,"pH scale","0–6 acid · 7 neutral · 8–14 base|Each step is 10× stronger"],
+[6,"Acid + base →","Salt + water (neutralization)|HCl + NaOH → NaCl + H₂O"],
+[6,"Solute · solvent · solution","Solute dissolves (salt)|Solvent does the dissolving (water)|Solution is the mix"],
+[6,"States of matter changes","Melting, freezing, evaporation, condensation|Sublimation: solid → gas|Deposition: gas → solid"],
+[6,"Endothermic vs. exothermic","Endothermic absorbs heat (feels cold)|Exothermic releases heat (feels hot)"],
+[6,"Oxidation vs. reduction","OIL RIG: Oxidation Is Loss, Reduction Is Gain (of electrons)"],
+[6,"Catalyst","Speeds up a reaction without being used up; lowers activation energy"],
+[6,"Common formulas","Water H₂O · Carbon dioxide CO₂ · Table salt NaCl|Glucose C₆H₁₂O₆ · Methane CH₄ · Ammonia NH₃|Hydrochloric acid HCl · Sodium hydroxide NaOH"],
+[6,"Alpha · beta · gamma radiation","Alpha: 2 protons + 2 neutrons, stopped by paper|Beta: electron, stopped by aluminum|Gamma: energy wave, needs lead or concrete"],
+[6,"Half-life","Time for half of a radioactive sample to decay"],
+[7,"H","Hydrogen · 1"],[7,"He","Helium · 2"],[7,"C","Carbon · 6"],[7,"N","Nitrogen · 7"],[7,"O","Oxygen · 8"],
+[7,"Na","Sodium · 11"],[7,"Mg","Magnesium · 12"],[7,"P","Phosphorus · 15"],[7,"S","Sulfur · 16"],[7,"Cl","Chlorine · 17"],
+[7,"K","Potassium · 19"],[7,"Ca","Calcium · 20"],[7,"Fe","Iron · 26"],[7,"Cu","Copper · 29"],[7,"Zn","Zinc · 30"],
+[7,"Ag","Silver · 47"],[7,"I","Iodine · 53 (used in CT contrast)"],[7,"Ba","Barium · 56 (used in GI contrast)"],[7,"W","Tungsten · 74 (x-ray tube anode)"],[7,"Au","Gold · 79"],
+[7,"Hg","Mercury · 80"],[7,"Pb","Lead · 82 (radiation shielding)"]
+  ]
+};
+
+/* ===== PERIODIC TABLE (first 20) ===== */
+const EL=[[1,"H","Hydrogen",1.008,1,1,"non"],[2,"He","Helium",4.003,1,8,"nob"],[3,"Li","Lithium",6.94,2,1,"alk"],[4,"Be","Beryllium",9.012,2,2,"ear"],[5,"B","Boron",10.81,2,3,"mtd"],[6,"C","Carbon",12.01,2,4,"non"],[7,"N","Nitrogen",14.01,2,5,"non"],[8,"O","Oxygen",16.00,2,6,"non"],[9,"F","Fluorine",19.00,2,7,"hal"],[10,"Ne","Neon",20.18,2,8,"nob"],[11,"Na","Sodium",22.99,3,1,"alk"],[12,"Mg","Magnesium",24.31,3,2,"ear"],[13,"Al","Aluminum",26.98,3,3,"met"],[14,"Si","Silicon",28.09,3,4,"mtd"],[15,"P","Phosphorus",30.97,3,5,"non"],[16,"S","Sulfur",32.07,3,6,"non"],[17,"Cl","Chlorine",35.45,3,7,"hal"],[18,"Ar","Argon",39.95,3,8,"nob"],[19,"K","Potassium",39.10,4,1,"alk"],[20,"Ca","Calcium",40.08,4,2,"ear"]];
+const EX=[[26,"Fe","Iron",55.85,"tr"],[29,"Cu","Copper",63.55,"tr"],[30,"Zn","Zinc",65.38,"tr"],[47,"Ag","Silver",107.87,"tr"],[53,"I","Iodine",126.90,"hal"],[56,"Ba","Barium",137.33,"ear"],[74,"W","Tungsten",183.84,"tr"],[79,"Au","Gold",196.97,"tr"],[80,"Hg","Mercury",200.59,"tr"],[82,"Pb","Lead",207.2,"met"]];
+const FAM={alk:"Alkali metal: very reactive, forms +1 ions",ear:"Alkaline earth metal: forms +2 ions",non:"Nonmetal: shares or gains electrons",hal:"Halogen: very reactive, forms −1 ions",nob:"Noble gas: full outer shell, doesn't react",mtd:"Metalloid: part metal, part nonmetal",met:"Metal: conducts electricity",tr:"Transition metal"};
+const NOTE={Ba:"Barium is in the contrast you drink for GI studies.",I:"Iodine is in CT and IV contrast.",W:"Tungsten is the x-ray tube's target because of its high melting point.",Pb:"Lead blocks radiation, so it's in aprons and shields.",Ca:"Calcium makes bone show up white on an x-ray.",H:"Hydrogen has no neutrons in its common form.",C:"Carbon is the base of all organic molecules.",O:"Oxygen is the final electron acceptor in respiration.",Na:"Sodium + chlorine → table salt (NaCl)."};
+function elInfo(n,sym,name,mass,cat,col){
+  const neu=Math.round(mass)-n;
+  const val=col?(n===2?2:col):null;
+  let t=`<b>${sym} · ${name}</b> · atomic number ${n} → ${n} protons, ${n} electrons · mass ${mass} → about ${neu} neutrons`;
+  if(val) t+=` · ${val} valence electron${val>1?"s":""}`;
+  t+=`<br>${FAM[cat]}.`+(NOTE[sym]?" "+NOTE[sym]:"");
+  return t;
+}
+{
+  const heads=["Group 1<br>1 e⁻","Group 2<br>2 e⁻","13<br>3 e⁻","14<br>4 e⁻","15<br>5 e⁻","16<br>6 e⁻","17<br>7 e⁻","18<br>8 e⁻"];
+  let h=heads.map(x=>`<div class="gh">${x}</div>`).join("");
+  for(let r=1;r<=4;r++)for(let c=1;c<=8;c++){
+    const e=EL.find(x=>x[4]===r&&x[5]===c);
+    h+=e?`<button class="el ${e[6]}" data-e="${e[0]}" aria-label="${e[2]}"><i>${e[0]}</i><b>${e[1]}</b><small>${e[2]}</small></button>`:`<div class="el blank"></div>`;
+  }
+  document.getElementById("ptGrid").innerHTML=h;
+  document.getElementById("ptExtra").innerHTML=EX.map(e=>`<button class="el ${e[4]}" data-x="${e[0]}" aria-label="${e[2]}"><i>${e[0]}</i><b>${e[1]}</b><small>${e[2]}</small></button>`).join("");
+  document.querySelector(".pt").addEventListener("click",ev=>{
+    const b=ev.target.closest(".el[data-e],.el[data-x]");if(!b)return;
+    document.querySelectorAll(".pt .el.on").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+    if(b.dataset.e){const e=EL.find(x=>x[0]==b.dataset.e);document.getElementById("ptInfo").innerHTML=elInfo(e[0],e[1],e[2],e[3],e[6],e[5]);}
+    else{const e=EX.find(x=>x[0]==b.dataset.x);document.getElementById("ptInfo").innerHTML=elInfo(e[0],e[1],e[2],e[3],e[4],null);}
+  });
+}
+</script>
+<script>
+/* ===== ENGINE (generic) ===== */
+const MASTER_STREAK = 2;
+const KEY = "fc:" + DECK.id;
+const N = DECK.cards.length;
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let S = { c:{}, sess:null, updated:0 };
+let stack = "smart", topic = -1;
+let queue = [], pos = 0, flipped = false, round = {know:0, learn:0}, history = [];
+function st(i){ return (S.c[i] && S.c[i].s) || "new"; }
+function counts(filterTopic){
+  const o = {new:0, learning:0, almost:0, mastered:0};
+  DECK.cards.forEach((c,i)=>{ if(filterTopic<0 || c[0]===filterTopic) o[st(i)]++; });
+  return o;
+}
+const ORDER = {learning:0, almost:1, new:2};
+function buildQueue(){
+  let ids = DECK.cards.map((c,i)=>i).filter(i=> topic<0 || DECK.cards[i][0]===topic);
+  if(stack==="smart") ids = ids.filter(i=>st(i)!=="mastered").sort((a,b)=>ORDER[st(a)]-ORDER[st(b)] || a-b);
+  else ids = ids.filter(i=>st(i)===stack);
+  return ids;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+let db = null, uid = null, dbDoc = null, saveTimer = null, writing = false, pendingWrite = false;
+function setSave(t){ $("save").textContent = t; }
+function localLoad(){ try{ const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function localSave(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ return false; } }
+function snapshotSession(){ S.sess = { stack, topic, queue, pos, flipped:false, round, at: Date.now() }; }
+function persist(){
+  S.updated = Date.now();
+  snapshotSession();
+  const okLocal = localSave();
+  clearTimeout(saveTimer);
+  if(dbDoc){ setSave("Saving…"); saveTimer = setTimeout(dbWrite, 700); }
+  else setSave(okLocal ? "Saved on this device ✓" : "Not saved (storage blocked)");
+}
+async function dbWrite(){
+  if(!dbDoc) return;
+  if(writing){ pendingWrite = true; return; }
+  writing = true;
+  try{ await dbDoc.set({ json: JSON.stringify(S), updated: S.updated }); setSave("Saved to your account ✓"); }
+  catch(e){ setSave("Saved on this device ✓"); }
+  writing = false;
+  if(pendingWrite){ pendingWrite = false; dbWrite(); }
+}
+async function connectDb(){
+  if(!window.claude || !window.claude.use) return;
+  try{
+    const [d, u] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if(!d || !u) return;
+    const id = await u.id(); if(!id) return;
+    db = d; uid = id;
+    const doc = db.collection("data/users/"+uid).doc(DECK.id);
+    let remote = null;
+    const timer = new Promise(r=>setTimeout(()=>r("timeout"),10000));
+    const got = await Promise.race([doc.get(), timer]);
+    if(got === "timeout") return;
+    if(got && got.metadata && got.metadata.fromCache && !got.exists) return;
+    try{
+      const data = got && got.exists ? got.data() : null;
+      if(data && data.json) remote = JSON.parse(data.json);
+    }catch(e){}
+    dbDoc = doc;
+    if(remote && (remote.updated||0) > (S.updated||0)){
+      S = remote; localSave(); renderAll(); offerResume();
+      setSave("Synced from your account ✓");
+    } else if(S.updated){ dbWrite(); }
+    else setSave("Saving to your account");
+  }catch(e){}
+}
+const STACKS = [["smart","Smart study"],["learning","Still learning"],["almost","Almost"],["new","New"],["mastered","Mastered"]];
+const LABEL = {new:"New", learning:"Still learning", almost:"Almost (1 more)", mastered:"Mastered"};
+function renderStacks(){
+  const c = counts(topic);
+  $("stacks").innerHTML = STACKS.map(([k,l])=>{
+    const n = k==="smart" ? c.learning+c.almost+c.new : c[k];
+    return `<button class="stack ${stack===k?'sel':''}" data-s="${k}" aria-pressed="${stack===k}"><b>${n}</b><small>${l}</small></button>`;
+  }).join("");
+}
+function renderTopics(){
+  const all = [`<button class="chip ${topic<0?'on':''}" data-t="-1">All decks<small>${counts(-1).mastered}/${N} mastered</small></button>`];
+  DECK.topics.forEach((t,i)=>{
+    const c = counts(i), tot = c.new+c.learning+c.almost+c.mastered;
+    all.push(`<button class="chip ${topic===i?'on':''}" data-t="${i}">${t}<small>${c.mastered}/${tot} mastered${c.learning?" · "+c.learning+" learning":""}</small></button>`);
+  });
+  $("topics").innerHTML = all.join("");
+}
+function renderOverall(){
+  const c = counts(-1);
+  const pct = x => (100*x/N).toFixed(1)+"%";
+  $("bM").style.width = pct(c.mastered); $("bK").style.width = pct(c.almost); $("bL").style.width = pct(c.learning);
+  $("ovText").textContent = `${c.mastered} mastered · ${c.almost} almost · ${c.learning} still learning · ${c.new} new`;
+  $("ovPct").textContent = Math.round(100*c.mastered/N)+"% mastered";
+  $("subtitle").textContent = `${DECK.topics.length} decks · ${N} cards · test day Tue, Dec 22 at 9 AM`;
+}
+function esc(s){ return s.replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m])); }
+function renderCard(){
+  const done = pos >= queue.length;
+  $("stage").style.display = done ? "none" : "";
+  $("done").classList.toggle("show", done);
+  if(done){ renderDone(); return; }
+  const i = queue[pos], c = DECK.cards[i], s = st(i);
+  const tags = `<span class="tag">${DECK.topics[c[0]]}</span><span class="tag st ${s}">${LABEL[s]}</span><span class="tag">#${i+1}</span>`;
+  $("fTags").innerHTML = tags; $("bTags").innerHTML = tags;
+  $("fQ").innerHTML = "<div>"+esc(c[1])+"</div>";
+  const parts = c[2].split("|");
+  $("bA").innerHTML = parts.length>1 ? "<ul>"+parts.map(p=>"<li>"+esc(p)+"</li>").join("")+"</ul>" : "<div style='text-align:center'>"+esc(parts[0])+"</div>";
+  $("card").classList.toggle("flip", flipped);
+  $("counter").textContent = `${pos+1} / ${queue.length} · ${STACKS.find(x=>x[0]===stack)[1]}${topic>=0?" · "+DECK.topics[topic]:""}`;
+  $("roundStats").textContent = `This round: ✓ ${round.know} · ✗ ${round.learn}`;
+  $("learnBtn").disabled = $("knowBtn").disabled = !flipped;
+  $("prevBtn").disabled = history.length===0;
+}
+function renderDone(){
+  const c = counts(topic);
+  const left = c.learning + c.almost + c.new;
+  if(queue.length===0){
+    $("doneTitle").textContent = stack==="mastered" ? "No mastered cards yet" : "Nothing in this stack";
+    $("doneText").textContent = left ? "Pick another stack or deck above." : "Everything here is mastered. 🎉";
+  } else {
+    $("doneTitle").textContent = left ? "Round done!" : "All mastered! 🎉";
+    $("doneText").innerHTML = `You knew <b>${round.know}</b> and are still learning <b>${round.learn}</b> this round.<br>${c.learning} still learning · ${c.almost} almost · ${c.new} new · ${c.mastered} mastered.`;
+  }
+  const btns = [];
+  if(c.learning) btns.push(`<button class="btn primary" data-go="learning">Study Still learning (${c.learning})</button>`);
+  if(left) btns.push(`<button class="btn ${c.learning?'':'primary'}" data-go="smart">Next smart round (${left})</button>`);
+  if(c.mastered) btns.push(`<button class="btn" data-go="mastered">Review Mastered (${c.mastered})</button>`);
+  $("doneRow").innerHTML = btns.join("");
+}
+function renderAll(){ renderOverall(); renderStacks(); renderTopics(); renderCard(); }
+function start(newStack, newTopic, doShuffle){
+  if(newStack!==undefined) stack = newStack;
+  if(newTopic!==undefined) topic = newTopic;
+  queue = buildQueue(); if(doShuffle) shuffle(queue);
+  pos = 0; flipped = false; round = {know:0, learn:0}; history = [];
+  $("resume").classList.remove("show");
+  renderAll(); persist();
+}
+function flip(){ if(pos>=queue.length) return; flipped = !flipped; renderCard(); }
+function rate(knew){
+  if(!flipped || pos>=queue.length) return;
+  const i = queue[pos];
+  const prev = S.c[i] ? {...S.c[i]} : null;
+  const r = S.c[i] || (S.c[i] = {s:"new", k:0, seen:0});
+  r.seen++;
+  if(knew){ r.k++; r.s = r.k>=MASTER_STREAK ? "mastered" : "almost"; round.know++; }
+  else { r.k = 0; r.s = "learning"; round.learn++; }
+  history.push({i, prev, knew});
+  pos++; flipped = false;
+  renderAll(); persist();
+  if(!reduce){ const el = document.querySelector(`.stack[data-s="${knew?(r.s):'learning'}"]`); if(el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }
+}
+function back(){
+  const h = history.pop(); if(!h) return;
+  if(h.prev) S.c[h.i] = h.prev; else delete S.c[h.i];
+  if(h.knew) round.know--; else round.learn--;
+  pos--; flipped = true; renderAll(); persist();
+}
+function skip(){ if(pos<queue.length){ const x = queue.splice(pos,1)[0]; queue.push(x); flipped=false; renderCard(); persist(); } }
+function offerResume(){
+  const ss = S.sess;
+  if(ss && ss.queue && ss.pos < ss.queue.length && ss.pos>0){
+    const name = (STACKS.find(x=>x[0]===ss.stack)||STACKS[0])[1];
+    const when = new Date(ss.at).toLocaleString([], {weekday:"short", hour:"numeric", minute:"2-digit"});
+    $("resumeText").textContent = `You paused on card ${ss.pos+1} of ${ss.queue.length} in ${name}${ss.topic>=0?" · "+DECK.topics[ss.topic]:""} (${when}).`;
+    $("resume").classList.add("show");
+    resumeNow();
+  }
+}
+function resumeNow(){
+  const ss = S.sess; if(!ss) return;
+  stack = ss.stack; topic = ss.topic; queue = ss.queue.filter(i=>i<N); pos = Math.min(ss.pos, queue.length); round = ss.round || {know:0,learn:0};
+  flipped = false; history = []; renderAll();
+}
+$("card").addEventListener("click", flip);
+$("knowBtn").addEventListener("click", ()=>rate(true));
+$("learnBtn").addEventListener("click", ()=>rate(false));
+$("prevBtn").addEventListener("click", back);
+$("skipBtn").addEventListener("click", skip);
+$("shufBtn").addEventListener("click", ()=>{ const rest = queue.slice(pos); shuffle(rest); queue = queue.slice(0,pos).concat(rest); flipped=false; renderCard(); persist(); });
+$("stacks").addEventListener("click", e=>{ const b = e.target.closest(".stack"); if(b) start(b.dataset.s); });
+$("topics").addEventListener("click", e=>{ const b = e.target.closest(".chip"); if(b) start(undefined, +b.dataset.t); });
+$("doneRow").addEventListener("click", e=>{ const b = e.target.closest("[data-go]"); if(b) start(b.dataset.go, undefined, b.dataset.go!=="smart"); });
+$("resumeGo").addEventListener("click", ()=>{ resumeNow(); $("resume").classList.remove("show"); });
+$("resumeNo").addEventListener("click", ()=>start("smart", -1));
+$("resetBtn").addEventListener("click", ()=>$("modal").classList.add("show"));
+$("mNo").addEventListener("click", ()=>$("modal").classList.remove("show"));
+$("mYes").addEventListener("click", ()=>{ S = {c:{}, sess:null, updated:0}; $("modal").classList.remove("show"); start("smart",-1); });
+document.addEventListener("keydown", e=>{
+  if($("modal").classList.contains("show")) return;
+  const onBtn = document.activeElement && document.activeElement.tagName==="BUTTON";
+  if(e.key===" "){ e.preventDefault(); if(onBtn) document.activeElement.blur(); flip(); }
+  else if(e.key==="Enter" && !onBtn){ e.preventDefault(); flip(); }
+  else if(e.key==="1"||e.key==="ArrowDown") rate(false);
+  else if(e.key==="2"||e.key==="ArrowUp") rate(true);
+  else if(e.key==="ArrowLeft") back();
+  else if(e.key==="ArrowRight") skip();
+});
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) persist(); });
+const saved = localLoad();
+if(saved && saved.c){ S = saved; }
+queue = buildQueue(); renderAll();
+if(saved) { offerResume(); setSave("Saved on this device ✓"); } else setSave("Ready");
+connectDb();
+</script>
+
+
+<style id="glassNav">
+:root{color-scheme:dark}
+body{font-size:19px!important;padding-top:58px!important}
+#gBack{position:fixed;top:8px;left:8px;z-index:99;background:#ffbf1f;color:#111;border:0;border-radius:12px;padding:10px 18px;font:700 18px system-ui,sans-serif;min-height:44px}
+:focus-visible,.gf{outline:4px solid #ffbf1f!important;outline-offset:2px}
+</style>
+<button id="gBack">‹ Back to hub</button>
+<script>
+(function(){
+  document.documentElement.setAttribute('data-theme','dark');
+  function close(){ try{ parent.postMessage('hesiClose','*'); }catch(e){} if(parent===window) location.href='./#hesi'; }
+  document.getElementById('gBack').addEventListener('click',close);
+  function items(){ return [].slice.call(document.querySelectorAll('button:not(:disabled),input,.card,[tabindex="0"]')).filter(function(el){ var r=el.getBoundingClientRect(); return (r.width||r.height) && getComputedStyle(el).visibility!=='hidden'; }); }
+  document.addEventListener('keydown',function(e){
+    var step={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+    if(e.key==='Escape'||e.key==='Backspace'){ e.preventDefault(); e.stopPropagation(); close(); return; }
+    if(!step) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var list=items(), i=list.indexOf(document.activeElement);
+    var n=list[Math.max(0,Math.min(list.length-1,i<0?0:i+step))]; if(!n) return;
+    n.focus({preventScroll:true}); n.scrollIntoView({block:'center',behavior:'smooth'});
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&document.activeElement&&document.activeElement.classList.contains('card')){ e.preventDefault(); document.activeElement.click(); }
+  });
+  setTimeout(function(){ var b=document.querySelector('.tab.on,.chip.on,.card,button'); if(b) b.focus({preventScroll:true}); },300);
+})();
+</script>
+</body></html>
