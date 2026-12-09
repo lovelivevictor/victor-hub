@@ -397,6 +397,22 @@
   @keyframes sweep { 0% { background-position: 150% 0; } 35%, 100% { background-position: -50% 0; } }
   .brief > *:not(.sweep):not(.curve-rim) { position: relative; z-index: 1; }
 </style>
+<style id="geminiTheme">
+/* Gemini theme - Dec 9, 2026 */
+h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 0 8px rgba(120,140,255,.6))}
+#claudeP{--pink:#7fa8ff;background:radial-gradient(120% 60% at 50% -10%,rgba(80,120,255,.30),rgba(150,100,255,.12) 45%,transparent 70%),#000!important}
+#claudeP .vtitle.cl{color:#cfdcff!important}
+#claudeP .vbtn,#claudeP .hitem{background:linear-gradient(150deg,rgba(90,130,255,.20),rgba(160,110,255,.06))!important;border-color:rgba(130,160,255,.5)!important}
+#claudeP .vbtn.hot,#claudeP #cGo,#claudeP #gKeySave{background:linear-gradient(135deg,#4f8dff,#9b72ff)!important;border-color:#9fb8ff!important;color:#fff!important}
+#claudeP .vbtn:focus,#claudeP .hitem:focus,#claudeP input:focus{border-color:#fff!important;box-shadow:0 0 0 3px #7fa8ff,0 0 24px rgba(120,150,255,.7)!important}
+#claudeP .ilabel{color:#9fb8ff!important}
+#claudeP input{border-color:rgba(130,160,255,.6)!important;background:rgba(12,18,48,.7)!important}
+#gSetup{border-color:#7fa8ff!important}
+.cm.u{background:rgba(90,130,255,.22)!important;border-color:rgba(130,160,255,.6)!important}
+#pet .body{background:radial-gradient(circle at 32% 28%,#fff 0%,#cfe0ff 16%,#6f9bff 45%,#8e6cff 75%,#d96aa7 100%)!important;box-shadow:0 0 18px rgba(110,150,255,.85),0 0 40px rgba(160,110,255,.35)!important}
+#pet .eye{background:#0b1240!important}
+#pet .name{color:#bcd0ff!important}
+</style>
 </head>
 <body>
 <!-- Background stays pure black: on Meta Ray-Ban Display black renders as see-through -->
@@ -429,13 +445,13 @@
   <div class="orbit"></div>
   <div class="body"><div class="eye l"></div><div class="eye r"></div></div>
   <div class="shadow"></div>
-  <div class="name">Claude</div>
+  <div class="name">Gemini</div>
   <div class="bubble" id="bubble">Hey Victor!</div>
 </a>
 
 <div class="wrap">
   <header>
-    <h1>VICTOR <span class="xc">× CLAUDE</span></h1>
+    <h1>VICTOR <span class="xc">× GEMINI</span></h1>
     <div id="greeting"></div>
   </header>
 
@@ -466,7 +482,7 @@
     <a class="pane tile" style="--c:#ff3b30" data-icon="yt" data-panel="videos" href="#videos">Videos</a>
     <a class="pane tile" style="--c:#30c75a" data-icon="cap" data-panel="study" href="#study">Radiology</a>
     <a class="pane tile" style="--c:#2f7bff" data-icon="doc" data-panel="homework" href="#homework">Homework</a>
-    <a class="pane tile" style="--c:#ff8a3d" data-icon="ai" data-panel="claude" href="#claude">Gemini</a>
+    <a class="pane tile" style="--c:#6f8dff" data-icon="ai" data-panel="claude" href="#claude">Gemini</a>
     <a class="pane tile" style="--c:#ffbf1f" data-icon="mail" data-panel="email" href="#email">Email</a>
     <a class="pane tile" style="--c:#a45cff" data-icon="cal" data-panel="calendar" href="#calendar">Calendar</a>
     <a class="pane tile wide" style="--c:#4fe0a0" data-icon="map" data-panel="maps" href="#maps"><svg class="wrim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="edge" d="M2,10.6 L25,1.6 Q30,.6 35,.4 Q50,.1 65,.4 Q70,.6 75,1.6 L98,10.6 Q100,11 100,14 L100,97 Q100,100 98,99.4 L75,91.6 Q70,90 65,90 Q50,86 35,90 Q30,90 25,91.6 L2,99.4 Q0,100 0,97 L0,14 Q0,11 2,10.6 Z"/></svg>Maps</a>
@@ -592,7 +608,7 @@
 <section id="claudeP" class="vpanel" hidden aria-label="Gemini">
   <div class="vbar">
     <button class="vbtn" id="cBack" data-nav>‹ Back</button>
-    <div class="vtitle cl"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1.5C12.9 7.4 16.6 11.1 22.5 12 16.6 12.9 12.9 16.6 12 22.5 11.1 16.6 7.4 12.9 1.5 12 7.4 11.1 11.1 7.4 12 1.5Z" fill="#7fb2ff"/></svg>Gemini</div>
+    <div class="vtitle cl"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><defs><linearGradient id="gmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8dff"/><stop offset=".6" stop-color="#9b72ff"/><stop offset="1" stop-color="#d96aa7"/></linearGradient></defs><path d="M10 4C10.7 8.4 13.3 11 17.7 11.7 13.3 12.4 10.7 15 10 19.4 9.3 15 6.7 12.4 2.3 11.7 6.7 11 9.3 8.4 10 4Z" fill="url(#gmG)"/><path d="M18.3 2.2C18.6 4 19.5 4.9 21.3 5.2 19.5 5.5 18.6 6.4 18.3 8.2 18 6.4 17.1 5.5 15.3 5.2 17.1 4.9 18 4 18.3 2.2Z" fill="url(#gmG)"/></svg>Gemini</div>
     <div class="sprog" id="cUpd"></div>
     <button class="vbtn spk" data-nav data-say="cTips" aria-label="Read aloud">🔊</button>
   </div>
@@ -632,7 +648,7 @@
     yt: '<rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M10 9l5 3-5 3z"/>',
     cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
     doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/>',
-    ai: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>',
+    ai: '<path d="M10 4C10.7 8.4 13.3 11 17.7 11.7 13.3 12.4 10.7 15 10 19.4 9.3 15 6.7 12.4 2.3 11.7 6.7 11 9.3 8.4 10 4Z"/><path d="M18.3 2.2C18.6 4 19.5 4.9 21.3 5.2 19.5 5.5 18.6 6.4 18.3 8.2 18 6.4 17.1 5.5 15.3 5.2 17.1 4.9 18 4 18.3 2.2Z"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     map: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.6"/>'
