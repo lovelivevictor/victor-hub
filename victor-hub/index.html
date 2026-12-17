@@ -397,22 +397,6 @@
   @keyframes sweep { 0% { background-position: 150% 0; } 35%, 100% { background-position: -50% 0; } }
   .brief > *:not(.sweep):not(.curve-rim) { position: relative; z-index: 1; }
 </style>
-<style id="geminiTheme">
-/* Gemini theme - Dec 9, 2026 */
-h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 0 8px rgba(120,140,255,.6))}
-#claudeP{--pink:#7fa8ff;background:radial-gradient(120% 60% at 50% -10%,rgba(80,120,255,.30),rgba(150,100,255,.12) 45%,transparent 70%),#000!important}
-#claudeP .vtitle.cl{color:#cfdcff!important}
-#claudeP .vbtn,#claudeP .hitem{background:linear-gradient(150deg,rgba(90,130,255,.20),rgba(160,110,255,.06))!important;border-color:rgba(130,160,255,.5)!important}
-#claudeP .vbtn.hot,#claudeP #cGo,#claudeP #gKeySave{background:linear-gradient(135deg,#4f8dff,#9b72ff)!important;border-color:#9fb8ff!important;color:#fff!important}
-#claudeP .vbtn:focus,#claudeP .hitem:focus,#claudeP input:focus{border-color:#fff!important;box-shadow:0 0 0 3px #7fa8ff,0 0 24px rgba(120,150,255,.7)!important}
-#claudeP .ilabel{color:#9fb8ff!important}
-#claudeP input{border-color:rgba(130,160,255,.6)!important;background:rgba(12,18,48,.7)!important}
-#gSetup{border-color:#7fa8ff!important}
-.cm.u{background:rgba(90,130,255,.22)!important;border-color:rgba(130,160,255,.6)!important}
-#pet .body{background:radial-gradient(circle at 32% 28%,#fff 0%,#cfe0ff 16%,#6f9bff 45%,#8e6cff 75%,#d96aa7 100%)!important;box-shadow:0 0 18px rgba(110,150,255,.85),0 0 40px rgba(160,110,255,.35)!important}
-#pet .eye{background:#0b1240!important}
-#pet .name{color:#bcd0ff!important}
-</style>
 </head>
 <body>
 <!-- Background stays pure black: on Meta Ray-Ban Display black renders as see-through -->
@@ -445,13 +429,13 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
   <div class="orbit"></div>
   <div class="body"><div class="eye l"></div><div class="eye r"></div></div>
   <div class="shadow"></div>
-  <div class="name">Gemini</div>
+  <div class="name">Claude</div>
   <div class="bubble" id="bubble">Hey Victor!</div>
 </a>
 
 <div class="wrap">
   <header>
-    <h1>VICTOR <span class="xc">× GEMINI</span></h1>
+    <h1>VICTOR <span class="xc">× CLAUDE</span></h1>
     <div id="greeting"></div>
   </header>
 
@@ -482,7 +466,7 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
     <a class="pane tile" style="--c:#ff3b30" data-icon="yt" data-panel="videos" href="#videos">Videos</a>
     <a class="pane tile" style="--c:#30c75a" data-icon="cap" data-panel="study" href="#study">Radiology</a>
     <a class="pane tile" style="--c:#2f7bff" data-icon="doc" data-panel="homework" href="#homework">Homework</a>
-    <a class="pane tile" style="--c:#6f8dff" data-icon="ai" data-panel="claude" href="#claude">Gemini</a>
+    <a class="pane tile" style="--c:#ff8a3d" data-icon="ai" data-panel="claude" href="#claude">Claude</a>
     <a class="pane tile" style="--c:#ffbf1f" data-icon="mail" data-panel="email" href="#email">Email</a>
     <a class="pane tile" style="--c:#a45cff" data-icon="cal" data-panel="calendar" href="#calendar">Calendar</a>
     <a class="pane tile wide" style="--c:#4fe0a0" data-icon="map" data-panel="maps" href="#maps"><svg class="wrim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="edge" d="M2,10.6 L25,1.6 Q30,.6 35,.4 Q50,.1 65,.4 Q70,.6 75,1.6 L98,10.6 Q100,11 100,14 L100,97 Q100,100 98,99.4 L75,91.6 Q70,90 65,90 Q50,86 35,90 Q30,90 25,91.6 L2,99.4 Q0,100 0,97 L0,14 Q0,11 2,10.6 Z"/></svg>Maps</a>
@@ -605,10 +589,10 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
 </section>
 
 <!-- Claude: buttons that open claude.ai (voice comes in through the glasses' dictation box) -->
-<section id="claudeP" class="vpanel" hidden aria-label="Gemini">
+<section id="claudeP" class="vpanel" hidden aria-label="Claude">
   <div class="vbar">
     <button class="vbtn" id="cBack" data-nav>‹ Back</button>
-    <div class="vtitle cl"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><defs><linearGradient id="gmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8dff"/><stop offset=".6" stop-color="#9b72ff"/><stop offset="1" stop-color="#d96aa7"/></linearGradient></defs><path d="M10 4C10.7 8.4 13.3 11 17.7 11.7 13.3 12.4 10.7 15 10 19.4 9.3 15 6.7 12.4 2.3 11.7 6.7 11 9.3 8.4 10 4Z" fill="url(#gmG)"/><path d="M18.3 2.2C18.6 4 19.5 4.9 21.3 5.2 19.5 5.5 18.6 6.4 18.3 8.2 18 6.4 17.1 5.5 15.3 5.2 17.1 4.9 18 4 18.3 2.2Z" fill="url(#gmG)"/></svg>Gemini</div>
+    <div class="vtitle cl"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3L5.3 18.7" stroke="#ff8a3d" stroke-width="2.6" stroke-linecap="round"/></svg>Claude</div>
     <div class="sprog" id="cUpd"></div>
     <button class="vbtn spk" data-nav data-say="cTips" aria-label="Read aloud">🔊</button>
   </div>
@@ -648,7 +632,7 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
     yt: '<rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M10 9l5 3-5 3z"/>',
     cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
     doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/>',
-    ai: '<path d="M10 4C10.7 8.4 13.3 11 17.7 11.7 13.3 12.4 10.7 15 10 19.4 9.3 15 6.7 12.4 2.3 11.7 6.7 11 9.3 8.4 10 4Z"/><path d="M18.3 2.2C18.6 4 19.5 4.9 21.3 5.2 19.5 5.5 18.6 6.4 18.3 8.2 18 6.4 17.1 5.5 15.3 5.2 17.1 4.9 18 4 18.3 2.2Z"/>',
+    ai: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     map: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.6"/>'
@@ -1733,10 +1717,15 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
   var frame=document.getElementById('vFrame'), playerBox=document.getElementById('vPlayer'), browse=document.getElementById('vBrowse'), panel=document.getElementById('videos'), now=document.getElementById('vNow');
   if(!frame||!playerBox||!browse||!panel) return;
   var css=document.createElement('style');
-  css.textContent='.vctl{display:flex;justify-content:center;align-items:center;gap:18px;margin:14px 0 4px}.vctl[hidden],.vcont[hidden],.vhint[hidden]{display:none}.vctl button{width:84px;height:84px;border-radius:50%;font-size:30px;font-weight:700;color:#fff;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;font-family:inherit;cursor:pointer;transition:transform .15s}.vctl button small{font-size:13px;margin-top:4px;opacity:.8}.vctl button.big{width:100px;height:100px;font-size:38px;border-color:#ff3b30;background:rgba(255,59,48,.22)}.vctl button:focus{outline:none;border-color:#fff;box-shadow:0 0 0 4px #ff3b30,0 0 22px rgba(255,59,48,.7);transform:scale(1.06)}.vhint{text-align:center;font-size:13px;color:rgba(243,238,255,.55);margin-top:8px}.vcont{display:block;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border-radius:14px;font-size:16px;font-weight:600;font-family:inherit;color:#fff;background:rgba(255,59,48,.18);border:1px solid rgba(255,59,48,.7);cursor:pointer}.vcont:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px #ff3b30}.vcont span{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:3px}';
+  css.textContent='.vctl{display:flex;justify-content:center;align-items:center;gap:12px;margin:14px 0 4px}.vrest{position:absolute;inset:0;z-index:2;background:transparent;border:0;border-radius:inherit;pointer-events:none;padding:0}.vrest:focus{outline:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}.vrest:focus::after{content:"Resting · swipe down for controls";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:600 13px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:8px;white-space:nowrap;animation:vrfade 3s forwards}@keyframes vrfade{0%,70%{opacity:1}100%{opacity:0}}.vctl[hidden],.vcont[hidden],.vhint[hidden]{display:none}.vctl button{width:72px;height:72px;border-radius:50%;font-size:30px;font-weight:700;color:#fff;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;font-family:inherit;cursor:pointer;transition:transform .15s}.vctl button small{font-size:13px;margin-top:4px;opacity:.8}.vctl button.big{width:92px;height:92px;font-size:38px;border-color:#ff3b30;background:rgba(255,59,48,.22)}.vctl button:focus{outline:none;border-color:#fff;box-shadow:0 0 0 4px #ff3b30,0 0 22px rgba(255,59,48,.7);transform:scale(1.06)}.vhint{text-align:center;font-size:13px;color:rgba(243,238,255,.55);margin-top:8px}.vcont{display:block;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border-radius:14px;font-size:16px;font-weight:600;font-family:inherit;color:#fff;background:rgba(255,59,48,.18);border:1px solid rgba(255,59,48,.7);cursor:pointer}.vcont:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px #ff3b30}.vcont span{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:3px}';
   document.head.appendChild(css);
   var bar=document.createElement('div'); bar.className='vctl'; bar.hidden=true;
-  bar.innerHTML='<button data-nav data-v="back" aria-label="Back 10 seconds">&#10226;<small>10s</small></button><button data-nav data-v="toggle" class="big" aria-label="Play or pause">&#10074;&#10074;</button><button data-nav data-v="fwd" aria-label="Forward 10 seconds">&#10227;<small>10s</small></button>';
+  bar.innerHTML='<button data-nav data-v="back30" aria-label="Back 30 seconds">&#10226;<small>30s</small></button><button data-nav data-v="back" aria-label="Back 10 seconds">&#10226;<small>10s</small></button><button data-nav data-v="toggle" class="big" aria-label="Play or pause">&#10074;&#10074;</button><button data-nav data-v="fwd" aria-label="Forward 10 seconds">&#10227;<small>10s</small></button><button data-nav data-v="fwd30" aria-label="Forward 30 seconds">&#10227;<small>30s</small></button>';
+  // Resting spot on the video itself: focus sits here while watching, so a stray tap can't pause or go back
+  var rest=document.createElement('button'); rest.className='vrest'; rest.setAttribute('data-nav',''); rest.setAttribute('aria-label','Video (resting). Swipe down for controls');
+  frame.parentNode.appendChild(rest);
+  rest.addEventListener('click',function(e){ e.stopPropagation(); showBar(true); });
+  function toRest(){ if(playing()) rest.focus({preventScroll:true}); }
   var hint=document.createElement('div'); hint.className='vhint'; hint.textContent='Swipe down for controls';
   var vf=frame.parentNode; vf.parentNode.insertBefore(bar, vf.nextSibling); vf.parentNode.insertBefore(hint, bar.nextSibling);
   var cont=document.createElement('button'); cont.className='vcont'; cont.setAttribute('data-nav',''); cont.hidden=true; browse.insertBefore(cont, browse.firstChild);
@@ -1765,7 +1754,7 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
       try{ yt=new YT.Player(frame,{events:{onReady:onReady,onStateChange:onState}}); }catch(e){ yt=null; }
     });
   }
-  function onReady(){ maybeResume(); clearInterval(tick); tick=setInterval(remember,2000); }
+  function onReady(){ maybeResume(); clearInterval(tick); tick=setInterval(remember,2000); var ae=document.activeElement; if(!ae||ae===document.body||ae.id==='vBack'||(ae.closest&&ae.closest('#vList'))) toRest(); }
   function onState(e){
     setIcon(e.data===1||e.data===3);
     if(e.data===1) maybeResume();
@@ -1800,6 +1789,8 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
       var a=b.getAttribute('data-v'), t=yt.getCurrentTime();
       if(a==='toggle'){ if(yt.getPlayerState()===1) yt.pauseVideo(); else yt.playVideo(); }
       else if(a==='back') yt.seekTo(Math.max(0,t-10),true);
+      else if(a==='back30') yt.seekTo(Math.max(0,t-30),true);
+      else if(a==='fwd30') yt.seekTo(t+30,true);
       else yt.seekTo(t+10,true);
     }catch(err){}
     showBar(false);
@@ -1815,11 +1806,12 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
     clearTimeout(hideT);
     var had=bar.contains(document.activeElement);
     bar.hidden=true; hint.hidden=false;
-    if(had){ var b=document.getElementById('vBack'); if(b) b.focus({preventScroll:true}); }
+    if(had) toRest();
   }
   window.addEventListener('keydown',function(e){
     if(!playing()) return;
     if(bar.hidden && e.key==='ArrowDown'){ e.preventDefault(); e.stopImmediatePropagation(); showBar(true); return; }
+    if(document.activeElement===rest && (e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='Enter'||e.key===' ')){ e.preventDefault(); e.stopImmediatePropagation(); showBar(true); return; }
     if(!bar.hidden) showBar(false);
   },true);
   window.addEventListener('wheel',function(e){ if(e.deltaY>0) showBar(true); },{passive:true});
@@ -1841,7 +1833,7 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
     var vt=document.getElementById('vTitle'); if(vt) vt.textContent=l.cat||'Videos';
     browse.hidden=true; playerBox.hidden=false;
     frame.setAttribute('src',l.src);
-    var b=document.getElementById('vBack'); if(b) b.focus();
+    setTimeout(toRest,300);
   });
 
   new MutationObserver(function(){
@@ -2031,15 +2023,15 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
   function addEntry(){
     if(!decks||decks.querySelector('.hentry')) return;
     var b=document.createElement('button'); b.className='vbtn hentry'; b.setAttribute('data-nav','');
-    b.innerHTML='HESI A2 prep<span>Math · English · Biology · Anatomy · Flashcards</span>';
-    b.addEventListener('click',open); decks.insertBefore(b,decks.firstChild);
+    b.innerHTML='HESI A2 Study Hub<span>A&amp;P · Chemistry · Math · English · games · practice test</span>';
+    b.setAttribute('data-page','hesi/index.html'); decks.insertBefore(b,decks.firstChild);
   }
   if(decks){ addEntry(); new MutationObserver(addEntry).observe(decks,{childList:true}); }
-  if(location.hash==='#hesi') open();
+  if(location.hash==='#hesi') setTimeout(function(){ var e=document.querySelector('.hentry'); if(e) e.click(); },400);
 })();
 </script>
 <script>
-/* Gemini answers inside the hub, called directly with Victor's free key saved on this device (Dec 9, 2026) + camera/photo */
+/* Claude answers inside the hub (replaced Gemini Dec 16, 2026): called straight from the glasses with Victor's Claude API key saved on this device + camera/photo. No key yet = Ask opens regular Claude like before. */
 (function(){
   var P=document.getElementById('claudeP'), q=document.getElementById('cQuery'), go=document.getElementById('cGo');
   if(!P||!q||!go) return;
@@ -2049,19 +2041,21 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
   document.head.appendChild(css);
   var ask=P.querySelector('.cask');
   var row=document.createElement('div'); row.className='crow2';
-  row.innerHTML='<button class="vbtn hot" data-nav id="cCam">📷 Picture</button><button class="vbtn" data-nav id="cSay" hidden>🔊 Read answer</button><button class="vbtn" data-nav id="cClear" hidden>New chat</button>';
+  row.innerHTML='<button class="vbtn hot" data-nav id="cCam">📷 Picture</button><button class="vbtn" data-nav id="cSay" hidden>🔊 Read answer</button><button class="vbtn" data-nav id="cClear" hidden>New chat</button><button class="vbtn" data-nav id="cModel" hidden></button>';
   var prev=document.createElement('div'); prev.id='cPhotoPrev'; prev.hidden=true; prev.innerHTML='<img alt="Photo to send"><span>Photo ready. Ask a question or tap Ask.</span><button class="vbtn clr" data-nav id="cPhotoX" aria-label="Remove photo">✕</button>';
-  var tag=document.createElement('div'); tag.className='ilabel'; tag.textContent='Answers in the hub by Gemini · 📷 to ask about a picture'; ask.parentNode.insertBefore(tag, ask); var chat=document.createElement('div'); chat.id='cChat'; chat.setAttribute('aria-live','polite');
+  var tag=document.createElement('div'); tag.className='ilabel'; tag.textContent='Answers in the hub by Claude · 📷 to ask about a picture'; ask.parentNode.insertBefore(tag, ask); var chat=document.createElement('div'); chat.id='cChat'; chat.setAttribute('aria-live','polite');
   var file=document.createElement('input'); file.type='file'; file.accept='image/*'; file.setAttribute('capture','environment'); file.hidden=true;
   ask.parentNode.insertBefore(row, ask.nextSibling); row.parentNode.insertBefore(prev, row.nextSibling); prev.parentNode.insertBefore(chat, prev.nextSibling); P.appendChild(file);
   var hist=[], photo=null, busy=false, lastAnswer='';
-  var GK='victor-gemini-key';
+  var GK='victor-claude-key', MK='victor-claude-model';
+  var MODELS=[['claude-haiku-5-5','Haiku · fast, cheapest'],['claude-sonnet-5-5','Sonnet · smarter']];
   function gkey(){ try{ return localStorage.getItem(GK)||''; }catch(e){ return ''; } }
+  function model(){ var m=''; try{ m=localStorage.getItem(MK)||''; }catch(e){} return MODELS.filter(function(x){return x[0]===m})[0]||MODELS[0]; }
   var setup=document.createElement('div'); setup.id='gSetup'; setup.style.cssText='margin:10px 0;padding:12px;border:1px solid #ffbf1f;border-radius:12px';
-  setup.innerHTML='<div style="font-size:15px;margin-bottom:8px">One-time setup: paste or say your free Gemini key (from aistudio.google.com). It stays only on this device.</div><input id="gKeyIn" data-nav autocomplete="off" spellcheck="false" placeholder="Gemini key" style="width:100%;font-size:17px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:inherit"><div class="crow2"><button class="vbtn hot" data-nav id="gKeySave">Save key</button></div>';
+  setup.innerHTML='<div style="font-size:15px;margin-bottom:8px">Claude in the hub: paste your Claude API key once (platform.claude.com → API keys). It stays only on this device. <b>No key yet?</b> Ask still works – it opens regular Claude.</div><input id="gKeyIn" data-nav autocomplete="off" spellcheck="false" placeholder="sk-ant-… Claude key" style="width:100%;font-size:17px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:inherit"><div class="crow2"><button class="vbtn hot" data-nav id="gKeySave">Save key</button></div>';
   function showSetup(){ setup.hidden=!!gkey(); }
   ask.parentNode.insertBefore(setup, ask); showSetup();
-  setup.addEventListener('click',function(e){ if(e.target.id!=='gKeySave') return; e.stopImmediatePropagation(); var v=document.getElementById('gKeyIn').value.replace(/\s+/g,''); if(v.length<20){ msg('That key looks too short. Check it and try again.'); return; } try{ localStorage.setItem(GK,v); }catch(err){} document.getElementById('gKeyIn').value=''; showSetup(); msg('Gemini key saved. Ask away.'); q.focus(); },true);
+  setup.addEventListener('click',function(e){ if(e.target.id!=='gKeySave') return; e.stopImmediatePropagation(); var v=document.getElementById('gKeyIn').value.replace(/\s+/g,''); if(v.length<20||v.indexOf('sk-ant-')!==0){ msg('That key looks too short. Check it and try again.'); return; } try{ localStorage.setItem(GK,v); }catch(err){} document.getElementById('gKeyIn').value=''; showSetup(); msg('Claude key saved. Ask away – 📷 works now too.'); var mb=document.getElementById('cModel'); if(mb) mb.hidden=false; q.focus(); },true);
   var SYSTEM='You are a study helper inside Victor\'s smart-glasses hub. Victor is a Dallas College student preparing for the HESI A2 (Dec 22, 2026) and the radiology program. Keep answers short and easy to read on a tiny screen: two or three short points at a time, plain words, no tables.';
   function toGemini(list){ return list.map(function(m){ var parts; if(typeof m.content==='string') parts=[{text:m.content}]; else parts=m.content.map(function(c){ return c.type==='image'?{inline_data:{mime_type:c.source.media_type,data:c.source.data}}:{text:c.text}; }); return {role:m.role==='assistant'?'model':'user',parts:parts}; }); }
   function msg(t){ var m=document.getElementById('cMsg'); if(m) m.textContent=t; }
@@ -2072,7 +2066,7 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
     if(busy) return;
     text=(text||'').trim();
     if(!text && !photo){ msg('Tap the box and speak your question, or add a picture.'); q.focus(); return; }
-    var key=gkey(); if(!key){ showSetup(); msg('Add your Gemini key first (one time).'); document.getElementById('gKeyIn').focus(); return; }
+    var key=gkey(); if(!key){ showSetup(); msg('Pictures need your Claude key (one time) – add it above. Without a key, Ask opens regular Claude.'); document.getElementById('gKeyIn').focus(); return; }
     if(!text) text='What is in this picture? Explain what matters for my studying.';
     var content=text;
     if(photo) content=[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:photo.split(',')[1]}},{type:'text',text:text}];
@@ -2082,25 +2076,31 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
     photo=null; prev.hidden=true; q.value=''; msg('');
     busy=true; var w=bubble('a wait','Thinking…');
     try{
-      var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:SYSTEM}]},contents:toGemini(sendHist),generationConfig:{maxOutputTokens:800}})});
+      var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model()[0],max_tokens:800,system:SYSTEM,messages:sendHist})});
       var g={}; try{ g=await r.json(); }catch(e){}
-      var c=g.candidates&&g.candidates[0], d={text:c&&c.content&&c.content.parts?c.content.parts.map(function(x){return x.text||''}).join('').trim():'', error:g.error&&g.error.message};
+      var d={text:(g.content||[]).filter(function(x){return x.type==='text'}).map(function(x){return x.text}).join('').trim(), error:g.error&&g.error.message};
       if(r.ok && d.text){ w.className='cm a'; w.textContent=d.text; lastAnswer=d.text; hist.push({role:'assistant',content:d.text}); document.getElementById('cSay').hidden=!('speechSynthesis' in window); document.getElementById('cClear').hidden=false; document.getElementById('cSay').focus(); }
-      else { hist.pop(); w.className='cm a'; if(r.status===400||r.status===401||r.status===403){ try{ localStorage.removeItem(GK); }catch(e){} showSetup(); w.textContent='Gemini didn’t accept that key. Add it again above.'; } else w.textContent = r.status===429 ? 'Hit today’s free Gemini limit. Try again later.' : 'Gemini couldn’t answer: '+(d.error||('error '+r.status)); }
+      else { hist.pop(); w.className='cm a';
+        if(r.status===401||r.status===403){ try{ localStorage.removeItem(GK); }catch(e){} showSetup(); w.textContent='Claude didn’t accept that key. Add it again above.'; }
+        else if(/credit|billing|balance/i.test(d.error||'')) w.textContent='Your Claude account needs credits first (platform.claude.com → Billing). Until then, Ask without a picture opens regular Claude.';
+        else if(r.status===429||r.status===529) w.textContent='Claude is busy right now. Try again in a minute.';
+        else w.textContent='Claude couldn’t answer: '+(d.error||('error '+r.status)); }
     }catch(e){ hist.pop(); w.className='cm a'; w.textContent='No connection. Try again in a moment.'; }
     busy=false;
   }
   // Take over Ask, Enter and Quick asks so answers show right here in the hub
   P.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
-    if(b.id==='cGo'){ e.stopImmediatePropagation(); e.preventDefault(); send(q.value); return; }
-    if(b.dataset.q!=null && QUICK[+b.dataset.q]){ e.stopImmediatePropagation(); e.preventDefault(); send(QUICK[+b.dataset.q][1]); return; }
+    if(b.id==='cGo'){ if(!gkey() && !photo) return; e.stopImmediatePropagation(); e.preventDefault(); send(q.value); return; }
+    if(b.dataset.q!=null && QUICK[+b.dataset.q]){ if(!gkey()) return; e.stopImmediatePropagation(); e.preventDefault(); send(QUICK[+b.dataset.q][1]); return; }
+    if(b.id==='cModel'){ e.stopImmediatePropagation(); var i=(MODELS.indexOf(model())+1)%MODELS.length; try{ localStorage.setItem(MK,MODELS[i][0]); }catch(err){} b.textContent='Model: '+MODELS[i][1]; return; }
     if(b.id==='cCam'){ e.stopImmediatePropagation(); file.click(); return; }
     if(b.id==='cPhotoX'){ e.stopImmediatePropagation(); photo=null; prev.hidden=true; return; }
     if(b.id==='cSay'){ e.stopImmediatePropagation(); try{ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(lastAnswer)); }catch(err){} return; }
     if(b.id==='cClear'){ e.stopImmediatePropagation(); hist=[]; chat.innerHTML=''; lastAnswer=''; document.getElementById('cSay').hidden=true; b.hidden=true; q.focus(); return; }
   },true);
-  q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); e.stopImmediatePropagation(); send(q.value); } },true);
+  q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ if(!gkey() && !photo) return; e.preventDefault(); e.stopImmediatePropagation(); send(q.value); } },true);
+  (function(){ var mb=document.getElementById('cModel'); mb.textContent='Model: '+model()[1]; mb.hidden=!gkey(); })();
 })();
 </script>
 <script>
@@ -2110,7 +2110,7 @@ h1 .xc{background:linear-gradient(90deg,#4f8dff,#9b72ff 55%,#d96aa7);-webkit-bac
   css.textContent='#hesiFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#11141b}.hnew{border-color:#ffbf1f!important}';
   document.head.appendChild(css);
   var last=null;
-  function openPage(p){ var f=document.getElementById('hesiFrame'); if(!f){ f=document.createElement('iframe'); f.id='hesiFrame'; f.title='HESI study'; document.body.appendChild(f); } f.src=p+'?v=20261209'; f.hidden=false; setTimeout(function(){ try{ f.focus(); f.contentWindow.focus(); }catch(e){} },400); }
+  function openPage(p){ var f=document.getElementById('hesiFrame'); if(!f){ f=document.createElement('iframe'); f.id='hesiFrame'; f.title='HESI study'; document.body.appendChild(f); } f.src=p+'?v=20261216'; f.hidden=false; setTimeout(function(){ try{ f.focus(); f.contentWindow.focus(); }catch(e){} },400); }
   function closePage(){ var f=document.getElementById('hesiFrame'); if(f){ f.remove(); } if(last&&document.body.contains(last)) last.focus(); }
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-page]'); if(!b) return; e.preventDefault(); e.stopPropagation(); last=b; openPage(b.getAttribute('data-page')); },true);
   window.addEventListener('message',function(e){ if(e.data==='hesiClose') closePage(); });
