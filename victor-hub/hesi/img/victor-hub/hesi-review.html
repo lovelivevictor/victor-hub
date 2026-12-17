@@ -1,0 +1,350 @@
+<!doctype html><html data-theme="dark"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>HESI Full Review</title>
+<meta name="claude:search" content="A complete HESI A2 practice review covering reading comprehension, vocabulary, grammar, math and anatomy and physiology, biology and chemistry, with two practice questions for every question type. Tap a bubble to answer and see the explanation. Looks like a green answer sheet with a coverage map that fills in as you go. Also called a HESI practice test, quiz or study guide.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, calm and focused
+   IDEA a bubble answer sheet, the kind you fill in with a pencil on test day
+   PICTURE a coverage map: every section as a row, every question type as a cell with two bubbles that fill in as answered
+   COLOUR answer-sheet green ground band, white paper, graphite for filled bubbles, red for misses
+   TYPE Archivo 800 + Atkinson Hyperlegible
+   LAYOUT title and score across the top of a green band, coverage map full width beneath; then section tabs and the questions in one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1712);--paper:light-dark(#f2f8f4,#12241b);--ink:light-dark(#13261c,#e7f2ec);--soft:light-dark(#4d6659,#9fb8aa);--line:light-dark(#bcd9c7,#284536);--g:light-dark(#0e7a48,#3fc283);--band:light-dark(#0e7a48,#0f3a26);--bandink:#ffffff;--pencil:light-dark(#2a2f2c,#e7f2ec);--bad:light-dark(#c8243a,#ff6b7d);--badbg:light-dark(#fdecee,#3a1a20);--okbg:light-dark(#e3f5ea,#153a27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,48px))}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:30px}h3{font-size:20px;margin-top:28px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.lede{margin:8px 0 0;max-width:60ch;opacity:.92}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 14px;text-align:center}
+.score b{display:block;font:800 30px/1 Archivo,sans-serif;white-space:nowrap}.score span{font-size:14px;opacity:.85}
+.map{margin-top:24px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:start;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px}
+.row .nm{font:800 17px/1.2 Archivo,sans-serif}.row .nm small{display:block;font:400 14px "Atkinson Hyperlegible",sans-serif;opacity:.85;margin-top:3px}
+.cells{display:flex;flex-wrap:wrap;gap:6px}
+.cell{appearance:none;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.12);color:#fff;border-radius:10px;padding:6px 9px;font:14px "Atkinson Hyperlegible",sans-serif;display:flex;align-items:center;gap:7px;cursor:pointer;min-height:36px}
+.cell:hover{background:rgba(0,0,0,.25)}.cell:focus-visible{outline:3px solid #fff}
+.bb{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.8);flex:none}
+.bb.ok{background:#fff;border-color:#fff}.bb.no{background:#ff8a98;border-color:#ff8a98}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.tab{appearance:none;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 16px;font:700 16px "Atkinson Hyperlegible",sans-serif;cursor:pointer;min-height:44px}
+.tab.on{background:var(--g);border-color:var(--g);color:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+.bar label{display:flex;gap:8px;align-items:center;cursor:pointer}.bar input{width:20px;height:20px;accent-color:var(--g)}
+.reset{appearance:none;border:2px solid var(--line);background:none;color:var(--soft);border-radius:10px;padding:6px 12px;font:700 15px "Atkinson Hyperlegible",sans-serif;cursor:pointer;min-height:40px}
+.intro{color:var(--soft);margin:6px 0 0}
+.passages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.psg{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.psg h4{margin:0 0 6px;font:800 17px Archivo,sans-serif}.psg p{margin:0}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.stem{margin:0 0 10px;font-weight:700}.stem .n{color:var(--g);margin-right:6px}.stem .tagp{font-weight:400;font-size:14px;color:var(--soft);margin-left:6px;white-space:nowrap}
+.opts{display:grid;gap:6px;max-width:760px}
+.opt{appearance:none;display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 12px;font:16px/1.4 "Atkinson Hyperlegible",sans-serif;cursor:pointer;min-height:46px}
+.opt:hover:not(:disabled){background:var(--paper)}.opt:focus-visible{outline:3px solid var(--g)}
+.opt i{font-style:normal;width:28px;height:28px;border-radius:50%;border:2px solid var(--g);display:grid;place-items:center;font:700 14px Archivo,sans-serif;color:var(--g);flex:none}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--okbg);border-color:var(--g)}.opt.right i{background:var(--g);color:var(--bg)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)}.opt.wrong i{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.why{margin:10px 0 0;max-width:760px;font-size:16px}.why b.ok{color:var(--g)}.why b.no{color:var(--bad)}
+.empty{color:var(--soft);padding:20px 0}
+.note{font-size:14px;color:var(--soft);margin-top:28px}
+@media(max-width:720px){.head{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.passages{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div>
+      <h1>HESI Full Review</h1>
+      <p class="lede">The five sections Dallas College requires for radiology, plus biology and chemistry. Every question type, two questions each. Tap a bubble to answer. Test day: Tue, Dec 22 at 9 AM.</p>
+    </div>
+    <div class="score"><div><b id="sAns">0/0</b><span>answered</span></div><div><b id="sPct">–</b><span>correct</span></div></div>
+  </div>
+  <div class="map" id="map"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div id="sec"></div>
+  <p class="note">Your answers save in this browser on this device. Biology and chemistry are extra practice; Dallas College radiology requires reading, vocabulary, grammar, math and A&amp;P.</p>
+</div></main>
+
+<script>
+{
+const P=[
+["Passage 1: Radiation safety","Since the discovery of X-rays in 1895, medical imaging has changed how doctors diagnose disease. Early researchers, however, did not understand the dangers of radiation, and many suffered burns and other injuries from repeated exposure. Today, radiologic technologists follow a principle known as ALARA, which stands for \"as low as reasonably achievable.\" Under this principle, technologists use the smallest dose of radiation that still produces a clear image. They do this by limiting exposure time, increasing distance from the source, and using shielding such as lead aprons. Some patients worry that any X-ray is dangerous. In reality, the dose from a single chest X-ray is roughly equal to the natural background radiation a person receives over about ten days. Still, careful practice matters, because radiation effects are cumulative over a lifetime. The best technologists, in my opinion, are those who treat every exposure as if it were their own."],
+["Passage 2: Clean hands","In the 1840s, a Hungarian doctor named Ignaz Semmelweis noticed something troubling at a Vienna hospital. Women who gave birth in the ward run by doctors died of fever far more often than women in the ward run by midwives. Semmelweis observed that the doctors often came straight from performing autopsies. He suspected that they carried particles from the bodies on their hands. When he required doctors to wash their hands with a chlorine solution, the death rate dropped sharply. Yet many of his colleagues rejected his ideas, partly because germ theory had not yet been accepted and partly because they were offended at the suggestion that they were to blame. Semmelweis died in 1865, years before his work was widely recognized. Today, hand hygiene is considered one of the most effective ways to prevent infections in hospitals."]];
+
+const S=[
+{id:"read",name:"Reading",intro:"Read both passages, then answer. Each question type has one question from each passage.",types:[
+ ["Main idea",[
+  ["P1 · What is the main idea of Passage 1?",["X-rays were discovered in 1895","Technologists use ALARA to keep radiation doses low while still getting clear images","Chest X-rays are completely harmless","Lead aprons are the most important safety tool"],1,"Most of the passage explains ALARA and how it keeps doses low. The other choices are single details or not supported."],
+  ["P2 · Which best states the main idea of Passage 2?",["Vienna had two maternity wards","Semmelweis showed handwashing cut deaths, but his idea was rejected at first","Midwives were better trained than doctors","Germ theory was discovered in the 1840s"],1,"The passage follows Semmelweis's discovery and the resistance to it. The rest are details or false."]]],
+ ["Supporting details",[
+  ["P1 · Which method of reducing exposure is NOT mentioned?",["Limiting exposure time","Increasing distance from the source","Using shielding","Lowering the room temperature"],3,"Time, distance and shielding are all named. Room temperature is never mentioned."],
+  ["P2 · What did Semmelweis require doctors to wash their hands with?",["Soap and warm water","Alcohol","A chlorine solution","Vinegar"],2,"The passage says \"a chlorine solution.\""]]],
+ ["Inference",[
+  ["P1 · What can you infer about early X-ray researchers?",["They used lead aprons","They were exposed to more radiation than technologists are today","They followed ALARA","They never got injured"],1,"They didn't understand the danger and were burned from repeated exposure, so they likely got far more radiation."],
+  ["P2 · Why was the death rate probably lower in the midwives' ward?",["Midwives used better medicine","Midwives did not come from performing autopsies","The ward was newer","Fewer babies were born there"],1,"Doctors carried particles from autopsies. The passage implies midwives didn't, though it never says so directly."]]],
+ ["Author's purpose & tone",[
+  ["P1 · What is the author's main purpose?",["To persuade readers never to get X-rays","To inform readers about how radiation is used safely","To entertain with a story","To compare doctors and technologists"],1,"The passage mainly explains facts about radiation safety. Only the last line gives an opinion."],
+  ["P2 · The author's tone is best described as:",["Angry","Humorous","Objective and informative","Doubtful"],2,"It reports events and facts calmly without taking sides loudly."]]],
+ ["Fact vs. opinion",[
+  ["P1 · Which statement from the passage is an opinion?",["X-rays were discovered in 1895","ALARA stands for \"as low as reasonably achievable\"","The best technologists treat every exposure as if it were their own","Shielding includes lead aprons"],2,"\"The best\" and \"in my opinion\" signal a judgment, not something that can be proven."],
+  ["P2 · Which statement from the passage is a fact?",["Semmelweis was treated unfairly","Semmelweis died in 1865","His colleagues were foolish","Handwashing is boring"],1,"A date of death can be checked. The others are judgments, and most aren't in the passage at all."]]],
+ ["Word in context",[
+  ["P1 · As used in the passage, \"cumulative\" most nearly means:",["Building up over time","Painful","Rare","Instant"],0,"Effects that are cumulative over a lifetime add up, which is why even small doses deserve care."],
+  ["P2 · In \"the death rate dropped sharply,\" \"sharply\" means:",["Painfully","Slowly","Suddenly and by a lot","Slightly"],2,"After handwashing began, the drop was quick and large."]]],
+ ["Summary & conclusion",[
+  ["P1 · Which conclusion is best supported by the passage?",["X-rays should be avoided completely","Even small doses deserve care because effects add up","Background radiation is more dangerous than X-rays","ALARA is no longer used"],1,"The passage says a chest X-ray is low dose but careful practice still matters because effects are cumulative."],
+  ["P2 · Which is the best summary of the passage?",["A doctor found that handwashing saved lives, was doubted in his time, and is now proven right","Vienna hospitals were dangerous in the 1800s","Midwives and doctors argued often","Chlorine was invented in the 1840s"],0,"A good summary covers the beginning, middle and end: discovery, rejection, later recognition."]]]]},
+{id:"vocab",name:"Vocabulary",intro:"HESI vocab leans on healthcare words. Look for context clues and word parts.",types:[
+ ["Clinical words",[
+  ["What does \"void\" mean in \"The patient was asked to void before the exam\"?",["Eat","Empty the bladder","Sleep","Sign a form"],1,"In healthcare, to void means to urinate."],
+  ["What does \"exacerbate\" mean?",["To make worse","To heal","To measure","To calm"],0,"Exacerbate means to make a condition more severe."]]],
+ ["Patient condition words",[
+  ["A patient who is \"lethargic\" is:",["Very energetic","Sluggish and drowsy","In severe pain","Confused about the date"],1,"Lethargic means lacking energy, sleepy, slow to respond."],
+  ["A \"diaphoretic\" patient is:",["Short of breath","Sweating heavily","Bleeding","Coughing"],1,"Diaphoresis is heavy sweating."]]],
+ ["Everyday academic words",[
+  ["\"Concise\" most nearly means:",["Long and detailed","Brief and clear","Confusing","Exact in numbers"],1,"A concise note says a lot in few words."],
+  ["An \"impending\" storm is one that is:",["Over","About to happen","Mild","Imaginary"],1,"Impending means coming soon."]]],
+ ["Word in a sentence",[
+  ["\"The patient's symptoms were intermittent, appearing and disappearing over several days.\" Intermittent means:",["Constant","Stopping and starting","Getting worse","Painless"],1,"The clue \"appearing and disappearing\" defines it."],
+  ["\"The wound was superficial and needed only a bandage.\" Superficial means:",["Deep","Infected","On the surface","Bleeding badly"],2,"Only a bandage was needed, so the wound wasn't deep."]]],
+ ["Word parts",[
+  ["The prefix \"hyper-\" means:",["Below","Above or excessive","Half","Without"],1,"Hypertension is blood pressure above normal. \"Hypo-\" means below."],
+  ["The suffix \"-itis\" means:",["Removal","Inflammation","Study of","Pain"],1,"Tonsillitis is inflamed tonsils. \"-ectomy\" is removal, \"-ology\" is study of."]]]]},
+{id:"gram",name:"Grammar",intro:"Find the real subject, watch confused words, and know your verb forms.",types:[
+ ["Parts of speech",[
+  ["In \"She carefully lifted the injured patient,\" what part of speech is \"carefully\"?",["Adjective","Adverb","Noun","Verb"],1,"It describes how she lifted, a verb, so it's an adverb."],
+  ["In the same sentence, what part of speech is \"injured\"?",["Adjective","Adverb","Verb","Preposition"],0,"It describes the noun \"patient,\" so it acts as an adjective."]]],
+ ["Subject-verb agreement",[
+  ["Each of the students ___ a textbook.",["have","has","are having","were having"],1,"\"Each\" is singular, so it takes \"has.\" Ignore \"of the students.\""],
+  ["The team of doctors ___ meeting right now.",["are","is","were","be"],1,"The subject is \"team,\" which is singular."]]],
+ ["Pronouns",[
+  ["The doctor gave the results to Maria and ___.",["I","me","myself","mine"],1,"Drop \"Maria and\": \"gave the results to me.\""],
+  ["To ___ should I give the chart?",["who","whom","whose","who's"],1,"It answers \"to him,\" so use whom."]]],
+ ["Commonly confused words",[
+  ["The medication had no ___ on his pain.",["affect","effect","effects","affects"],1,"Effect is usually the noun (a result). Affect is usually the verb."],
+  ["___ going to the clinic after work.",["Their","There","They're","Theyre"],2,"They're = they are."]]],
+ ["Punctuation",[
+  ["Which sentence uses a semicolon correctly?",["I studied all night; I still felt nervous.","I studied; all night and felt nervous.","I studied all night; and felt nervous.","I; studied all night."],0,"A semicolon joins two complete sentences without a conjunction."],
+  ["The three ___ lockers were moved to the second floor.",["nurse's","nurses'","nurses","nurse"],1,"More than one nurse owns the lockers: plural possessive, apostrophe after the s."]]],
+ ["Verb tense & forms",[
+  ["By next May, she ___ the radiology program.",["starts","started","will have started","has started"],2,"\"By\" a future date calls for the future perfect."],
+  ["Yesterday, the patient ___ in bed all afternoon.",["laid","lay","lain","lied"],1,"Lie (to rest) becomes lay in the past. Laid is the past of lay (to put something down)."]]],
+ ["Sentence structure",[
+  ["Which is a complete sentence?",["Because the patient was in pain.","After the X-ray was taken.","The technologist positioned the patient carefully.","Waiting in the hallway for the doctor."],2,"It has a subject and a verb and expresses a complete thought. The others are fragments."],
+  ["Which correctly fixes: \"The scan was finished the patient went home\"?",["The scan was finished the patient, went home.","The scan was finished, so the patient went home.","The scan, was finished the patient went home.","The scan was finished, the patient went home."],1,"A comma plus a conjunction (so) joins two sentences. The last choice is a comma splice."]]],
+ ["Prepositions",[
+  ["He is allergic ___ penicillin.",["of","with","to","from"],2,"The standard phrase is \"allergic to.\""],
+  ["The results were different ___ what we expected.",["than","from","then","of"],1,"\"Different from\" is the standard form HESI expects."]]]]},
+{id:"math",name:"Math",intro:"No calculator tricks needed. Show your work on scratch paper like test day.",types:[
+ ["Fractions",[
+  ["3/4 + 2/3 =",["5/7","1 1/12","1 5/12","5/12"],2,"9/12 + 8/12 = 17/12 = 1 5/12."],
+  ["2 1/2 ÷ 1/4 =",["5/8","10","2 1/4","8"],1,"5/2 × 4/1 = 20/2 = 10. Flip the second fraction and multiply."]]],
+ ["Decimals",[
+  ["4.25 × 0.6 =",["2.55","25.5","0.255","2.45"],0,"425 × 6 = 2550, then count 3 decimal places: 2.550."],
+  ["12.5 − 3.75 =",["9.25","8.75","9.75","8.25"],1,"Line up decimals: 12.50 − 3.75 = 8.75."]]],
+ ["Percentages",[
+  ["What is 35% of 80?",["24","28","35","45"],1,"0.35 × 80 = 28."],
+  ["Write 3/8 as a percent.",["38%","3.8%","37.5%","0.375%"],2,"3 ÷ 8 = 0.375 = 37.5%."]]],
+ ["Ratios & proportions",[
+  ["Solve: 3/4 = x/12",["8","9","10","16"],1,"Cross-multiply: 4x = 36, so x = 9."],
+  ["2 tablets contain 500 mg. How many mg are in 5 tablets?",["1,000 mg","1,250 mg","1,500 mg","2,500 mg"],1,"Each tablet is 250 mg. 5 × 250 = 1,250 mg."]]],
+ ["Conversions",[
+  ["A baby weighs 2.5 kg. About how many pounds is that? (1 kg = 2.2 lb)",["1.1 lb","4.7 lb","5.5 lb","6.2 lb"],2,"2.5 × 2.2 = 5.5 lb."],
+  ["How many mL are in 3 tablespoons? (1 tbsp = 15 mL)",["30 mL","45 mL","15 mL","60 mL"],1,"3 × 15 = 45 mL."]]],
+ ["Military time",[
+  ["3:45 PM in military time is:",["0345","1345","1545","1645"],2,"Add 12 to PM hours: 3 + 12 = 15, so 1545."],
+  ["0030 in regular time is:",["12:30 PM","12:30 AM","3:00 AM","0:30 PM"],1,"00 is the midnight hour, so 0030 is 12:30 AM."]]],
+ ["Roman numerals",[
+  ["XLIV =",["64","44","46","54"],1,"XL = 40 (50 − 10), IV = 4. Total 44."],
+  ["Write 2026 in Roman numerals.",["MMXXIV","MMXVI","MMXXVI","MMXXIIV"],2,"MM = 2000, XX = 20, VI = 6."]]],
+ ["Order of operations",[
+  ["6 + 4 × 3 − 2² =",["26","14","22","10"],1,"Exponent first (4), then multiply (12): 6 + 12 − 4 = 14."],
+  ["18 ÷ 3 × 2 + 1 =",["4","13","7","10"],1,"Divide and multiply left to right: 6 × 2 = 12, then + 1 = 13."]]],
+ ["Algebra",[
+  ["3x + 7 = 22. What is x?",["3","5","7","9.7"],1,"Subtract 7: 3x = 15. Divide by 3: x = 5."],
+  ["4(x − 2) = 2x + 6. What is x?",["4","5","7","8"],2,"4x − 8 = 2x + 6 → 2x = 14 → x = 7."]]],
+ ["Word problems",[
+  ["A $40 shirt is 25% off. What is the sale price?",["$10","$15","$30","$35"],2,"25% of 40 is 10. 40 − 10 = $30."],
+  ["A patient drinks 8 oz of water every hour for 6 hours. How many mL is that? (1 oz = 30 mL)",["240 mL","1,440 mL","480 mL","1,800 mL"],1,"8 × 6 = 48 oz. 48 × 30 = 1,440 mL."]]]]},
+{id:"ap",name:"Anatomy & Physiology",intro:"Every body system plus terms, cells, tissues and homeostasis.",types:[
+ ["Terms & planes",[
+  ["The knee is ___ to the hip.",["Proximal","Distal","Medial","Superior"],1,"Distal means farther from where the limb attaches to the trunk."],
+  ["Which plane divides the body into front (anterior) and back (posterior)?",["Sagittal","Transverse","Frontal (coronal)","Midsagittal"],2,"The frontal or coronal plane splits front from back. Sagittal splits left from right."]]],
+ ["Cells",[
+  ["Which organelle makes most of the cell's energy (ATP)?",["Nucleus","Ribosome","Mitochondrion","Golgi apparatus"],2,"Mitochondria are the cell's powerhouse."],
+  ["Which organelle builds proteins?",["Ribosome","Lysosome","Vacuole","Cell membrane"],0,"Ribosomes read mRNA and assemble proteins."]]],
+ ["Tissues",[
+  ["Which tissue type lines body surfaces and organs?",["Connective","Epithelial","Muscle","Nervous"],1,"Epithelial tissue covers and lines surfaces, like skin and the gut lining."],
+  ["Blood and bone are both what type of tissue?",["Epithelial","Muscle","Connective","Nervous"],2,"Connective tissue supports and connects. Blood and bone both count."]]],
+ ["Skeletal system",[
+  ["How many bones are in the adult human body?",["186","206","212","300"],1,"Adults have 206. Babies start with about 270 that fuse over time."],
+  ["Which is the longest bone in the body?",["Tibia","Humerus","Femur","Spine"],2,"The femur (thigh bone) is the longest and strongest."]]],
+ ["Muscular system",[
+  ["Which muscle type is both striated and involuntary?",["Skeletal","Smooth","Cardiac","All three"],2,"Cardiac muscle is striated like skeletal muscle but works without conscious control."],
+  ["Which two protein filaments slide past each other when a muscle contracts?",["Actin and myosin","Keratin and collagen","Insulin and glucagon","Elastin and fibrin"],0,"Myosin heads pull on actin filaments in the sliding filament model."]]],
+ ["Nervous system",[
+  ["Which part of the brain coordinates balance and movement?",["Cerebrum","Cerebellum","Medulla","Hypothalamus"],1,"The cerebellum fine-tunes movement and balance."],
+  ["Which part of a neuron carries signals TOWARD the cell body?",["Axon","Dendrite","Myelin sheath","Synapse"],1,"Dendrites receive signals. The axon carries them away."]]],
+ ["Endocrine system",[
+  ["Insulin is produced by the:",["Liver","Pancreas","Thyroid","Adrenal glands"],1,"Beta cells in the pancreas make insulin to lower blood sugar."],
+  ["Which gland is called the \"master gland\"?",["Thyroid","Adrenal","Pituitary","Pineal"],2,"The pituitary releases hormones that control many other glands."]]],
+ ["Cardiovascular system",[
+  ["Which chamber pumps oxygen-rich blood out to the body?",["Right atrium","Right ventricle","Left atrium","Left ventricle"],3,"The left ventricle pumps into the aorta. It has the thickest wall."],
+  ["Which vessels carry oxygen-rich blood from the lungs to the heart?",["Pulmonary arteries","Pulmonary veins","Vena cava","Aorta"],1,"Pulmonary veins are the exception: veins carrying oxygenated blood."]]],
+ ["Respiratory system",[
+  ["Where does gas exchange happen in the lungs?",["Bronchi","Trachea","Alveoli","Larynx"],2,"Oxygen and CO₂ swap across the thin walls of the alveoli."],
+  ["What is the main muscle of breathing?",["Diaphragm","Intercostals","Pectoralis","Abdominals"],0,"The diaphragm contracts and flattens to pull air in."]]],
+ ["Digestive system",[
+  ["Where does most nutrient absorption happen?",["Stomach","Small intestine","Large intestine","Esophagus"],1,"Villi in the small intestine absorb most nutrients. The large intestine mainly absorbs water."],
+  ["Bile is produced by the ___ and stored in the gallbladder.",["Pancreas","Liver","Stomach","Spleen"],1,"The liver makes bile and the gallbladder stores it."]]],
+ ["Urinary system",[
+  ["What is the functional unit of the kidney?",["Neuron","Nephron","Alveolus","Ureter"],1,"Each kidney has about a million nephrons that filter blood."],
+  ["Which tube carries urine from the kidney to the bladder?",["Urethra","Ureter","Renal artery","Nephron"],1,"Ureters go kidney to bladder. The urethra goes bladder to outside."]]],
+ ["Reproductive system",[
+  ["Where does fertilization usually take place?",["Uterus","Ovary","Fallopian (uterine) tube","Cervix"],2,"The egg is usually fertilized in the fallopian tube, then travels to the uterus."],
+  ["Where are sperm produced?",["Prostate","Testes","Vas deferens","Urethra"],1,"Sperm form in the seminiferous tubules of the testes."]]],
+ ["Integumentary system",[
+  ["What is the outermost layer of the skin?",["Dermis","Hypodermis","Epidermis","Fascia"],2,"Epidermis on top, dermis below, then the hypodermis (subcutaneous layer)."],
+  ["Which cells produce melanin?",["Keratinocytes","Melanocytes","Fibroblasts","Adipocytes"],1,"Melanocytes make the pigment that colors skin and protects from UV."]]],
+ ["Lymphatic & immune",[
+  ["Which cells produce antibodies?",["T cells","B cells (plasma cells)","Red blood cells","Platelets"],1,"Activated B cells become plasma cells that release antibodies."],
+  ["Which organ filters blood and removes old red blood cells?",["Thymus","Spleen","Tonsils","Appendix"],1,"The spleen filters blood and recycles worn-out red cells."]]],
+ ["Chemistry & homeostasis",[
+  ["What is the normal pH range of blood?",["6.8–7.0","7.35–7.45","7.6–7.8","5.5–6.5"],1,"Below 7.35 is acidosis, above 7.45 is alkalosis."],
+  ["Sweating to cool down when body temperature rises is an example of:",["Positive feedback","Negative feedback","Anabolism","Diffusion"],1,"Negative feedback reverses a change to bring the body back to normal."]]]]},
+{id:"bio",name:"Biology",intro:"Extra practice. Dallas College radiology doesn't require this section, but it overlaps with A&P.",types:[
+ ["Biomolecules",[
+  ["Proteins are built from:",["Fatty acids","Amino acids","Nucleotides","Monosaccharides"],1,"Amino acids link into proteins. Nucleotides build DNA/RNA; monosaccharides build carbs."],
+  ["Enzymes are a type of:",["Lipid","Carbohydrate","Protein","Nucleic acid"],2,"Enzymes are proteins that speed up reactions without being used up."]]],
+ ["Cell structure & transport",[
+  ["Which is found in plant cells but NOT animal cells?",["Mitochondria","Ribosomes","Cell wall","Cell membrane"],2,"Plants have a cell wall, chloroplasts and a large central vacuole."],
+  ["Water moving across a membrane from low solute to high solute concentration is:",["Active transport","Osmosis","Endocytosis","Phagocytosis"],1,"Osmosis is the diffusion of water. It needs no energy."]]],
+ ["Cell energy",[
+  ["Where does cellular respiration mostly happen?",["Nucleus","Chloroplast","Mitochondria","Golgi"],2,"Mitochondria run the Krebs cycle and electron transport chain."],
+  ["What are the products of photosynthesis?",["CO₂ and water","Glucose and oxygen","ATP and CO₂","Lactic acid"],1,"6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂."]]],
+ ["Cell division",[
+  ["In which phase of mitosis do chromosomes line up in the middle?",["Prophase","Metaphase","Anaphase","Telophase"],1,"Metaphase = middle. Anaphase = apart."],
+  ["Meiosis produces:",["2 identical cells","4 cells with half the chromosomes","2 cells with double the chromosomes","1 large cell"],1,"Meiosis makes 4 haploid sex cells (23 chromosomes in humans)."]]],
+ ["DNA & protein synthesis",[
+  ["In DNA, adenine pairs with:",["Guanine","Cytosine","Thymine","Uracil"],2,"A–T and C–G. In RNA, A pairs with U."],
+  ["Making mRNA from DNA is called:",["Translation","Transcription","Replication","Mutation"],1,"Transcription happens in the nucleus. Translation builds the protein at the ribosome."]]],
+ ["Genetics",[
+  ["Two Bb parents have a child. What is the chance it is bb?",["0%","25%","50%","75%"],1,"Punnett square: BB, Bb, Bb, bb. One in four."],
+  ["An organism with alleles Bb is:",["Homozygous dominant","Homozygous recessive","Heterozygous","Haploid"],2,"Different alleles = heterozygous."]]],
+ ["Scientific method",[
+  ["In an experiment, the variable you change on purpose is the:",["Dependent variable","Independent variable","Control","Constant"],1,"Independent = what you change. Dependent = what you measure."],
+  ["A testable prediction is a:",["Theory","Law","Hypothesis","Conclusion"],2,"A hypothesis is tested by an experiment."]]],
+ ["Classification",[
+  ["Which is the most specific level of classification?",["Kingdom","Family","Genus","Species"],3,"Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species."],
+  ["Bacteria are:",["Eukaryotes","Prokaryotes","Fungi","Protists"],1,"Bacteria have no nucleus, so they are prokaryotes."]]]]},
+{id:"chem",name:"Chemistry",intro:"Extra practice, including the periodic table basics. Not required for Dallas College radiology.",types:[
+ ["Atomic structure",[
+  ["The atomic number tells you the number of:",["Neutrons","Protons","Electrons + neutrons","Isotopes"],1,"Atomic number = protons. In a neutral atom it also equals electrons."],
+  ["Sodium has atomic number 11 and mass number 23. How many neutrons?",["11","12","23","34"],1,"Neutrons = mass number − atomic number = 23 − 11 = 12."]]],
+ ["Periodic table",[
+  ["How many valence electrons does an element in Group 17 (chlorine) have?",["1","2","7","17"],2,"Groups 13–18 have 3–8 valence electrons, so Group 17 has 7."],
+  ["Rows across the periodic table are called:",["Groups","Families","Periods","Columns"],2,"Periods are rows. Groups (families) are columns with similar properties."]]],
+ ["Bonds",[
+  ["A bond where electrons are transferred from a metal to a nonmetal is:",["Covalent","Ionic","Hydrogen","Metallic"],1,"Ionic bonds transfer electrons, like Na giving one to Cl in NaCl."],
+  ["Water (H₂O) is held together by which bonds inside each molecule?",["Ionic","Covalent","Hydrogen","Peptide"],1,"H and O share electrons (covalent). Hydrogen bonds are between separate water molecules."]]],
+ ["Reactions & balancing",[
+  ["AB → A + B is what kind of reaction?",["Synthesis","Decomposition","Single replacement","Combustion"],1,"One compound breaking apart = decomposition."],
+  ["Balance: __H₂ + O₂ → __H₂O",["1, 1","2, 2","2, 1","1, 2"],1,"2H₂ + O₂ → 2H₂O gives 4 H and 2 O on each side."]]],
+ ["Moles",[
+  ["One mole contains how many particles?",["6.02 × 10²³","3.14 × 10²³","1.00 × 10²³","6.02 × 10³²"],0,"Avogadro's number."],
+  ["What is the molar mass of H₂O? (H = 1, O = 16)",["17 g/mol","18 g/mol","32 g/mol","34 g/mol"],1,"2(1) + 16 = 18 g/mol."]]],
+ ["Acids, bases & pH",[
+  ["A solution with pH 3 is:",["Strongly basic","Neutral","Acidic","Slightly basic"],2,"Below 7 is acidic, 7 is neutral, above 7 is basic."],
+  ["An acid plus a base produces:",["Salt and water","Oxygen and hydrogen","A stronger acid","Carbon dioxide only"],0,"Neutralization: HCl + NaOH → NaCl + H₂O."]]],
+ ["Solutions & matter",[
+  ["In salt water, the salt is the:",["Solvent","Solute","Solution","Precipitate"],1,"The solute dissolves; the solvent (water) does the dissolving."],
+  ["A solid turning directly into a gas is:",["Melting","Condensation","Sublimation","Deposition"],2,"Dry ice sublimes. Gas to solid is deposition."]]],
+ ["Energy & radiation",[
+  ["A reaction that releases heat is:",["Endothermic","Exothermic","Neutral","Catalyzed"],1,"Exo = out. It feels hot."],
+  ["Which radiation needs lead or thick concrete to stop it?",["Alpha","Beta","Gamma","All are stopped by paper"],2,"Alpha is stopped by paper, beta by aluminum, gamma needs lead or concrete."]]]]}];
+
+const L="ABCD";
+let st={a:{},sec:"read",miss:false};
+try{const s=JSON.parse(localStorage.getItem("hesiFull")||"null");if(s&&s.a)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("hesiFull",JSON.stringify(st))}catch(e){}};
+const key=(s,t,i)=>s+"-"+t+"-"+i;
+const res=(s,t,i)=>{const v=st.a[key(s.id,t,i)];if(v===undefined)return "";return v===s.types[t][1][i][2]?"ok":"no"};
+const total=S.reduce((n,s)=>n+s.types.length*2,0);
+
+function drawTop(){
+  let ans=0,ok=0;
+  document.getElementById("map").innerHTML=S.map(s=>{
+    let sa=0,so=0;
+    const cells=s.types.map((t,ti)=>{const b=[0,1].map(i=>{const r=res(s,ti,i);if(r){sa++;ans++}if(r==="ok"){so++;ok++}return `<span class="bb ${r}"></span>`}).join("");return `<button class="cell" data-j="${s.id}|${ti}">${b}${t[0]}</button>`}).join("");
+    return `<div class="row"><div class="nm">${s.name}<small>${so} of ${s.types.length*2} right · ${s.types.length} types</small></div><div class="cells">${cells}</div></div>`}).join("");
+  document.getElementById("sAns").textContent=ans+"/"+total;
+  document.getElementById("sPct").textContent=ans?Math.round(ok/ans*100)+"%":"–";
+}
+function drawSec(){
+  const s=S.find(x=>x.id===st.sec)||S[0];
+  document.getElementById("tabs").innerHTML=S.map(x=>`<button class="tab${x.id===s.id?" on":""}" data-t="${x.id}">${x.name}</button>`).join("");
+  let n=0,shown=0;
+  const body=s.types.map((t,ti)=>{
+    const qs=t[1].map((q,i)=>{n++;const r=res(s,ti,i);if(st.miss&&r==="ok")return "";shown++;
+      const v=st.a[key(s.id,ti,i)];const done=v!==undefined;
+      let stem=q[0],tag="";const m=stem.match(/^P(\d) · /);if(m){stem=stem.slice(m[0].length);tag=`<span class="tagp">Passage ${m[1]}</span>`}
+      const opts=q[1].map((o,oi)=>{let c="";if(done){if(oi===q[2])c=" right";else if(oi===v)c=" wrong"}return `<button class="opt${c}" data-q="${s.id}|${ti}|${i}|${oi}" ${done?"disabled":""}><i>${L[oi]}</i><span>${o}</span></button>`}).join("");
+      const why=done?`<p class="why">${v===q[2]?'<b class="ok">Correct.</b>':`<b class="no">Not quite. Answer: ${L[q[2]]}.</b>`} ${q[3]}</p>`:"";
+      return `<div class="q"><p class="stem"><span class="n">${n}.</span>${stem}${tag}</p><div class="opts">${opts}</div>${why}</div>`}).join("");
+    return qs?`<h3 id="t-${s.id}-${ti}">${t[0]}</h3>${qs}`:"";
+  }).join("");
+  const ps=s.id==="read"?`<div class="passages">${P.map(p=>`<div class="psg"><h4>${p[0]}</h4><p>${p[1]}</p></div>`).join("")}</div>`:"";
+  document.getElementById("sec").innerHTML=`<div class="bar"><div><h2>${s.name}</h2><p class="intro">${s.intro}</p></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><label><input type="checkbox" id="miss" ${st.miss?"checked":""}> Hide ones I got right</label><button class="reset" data-r="${s.id}">Reset section</button></div></div>${ps}${body||`<p class="empty">You got every ${s.name.toLowerCase()} question right. Uncheck the box to see them again.</p>`}`;
+}
+function draw(){drawTop();drawSec()}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.t){st.sec=b.dataset.t;save();drawSec();return}
+  if(b.dataset.j){const[sid,ti]=b.dataset.j.split("|");st.sec=sid;save();drawSec();const h=document.getElementById(`t-${sid}-${ti}`)||document.getElementById("tabs");h.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(b.dataset.q){const[sid,ti,i,oi]=b.dataset.q.split("|");st.a[key(sid,ti,i)]=+oi;save();const y=window.scrollY;draw();window.scrollTo(0,y);return}
+  if(b.dataset.r){const sid=b.dataset.r;Object.keys(st.a).forEach(k=>{if(k.startsWith(sid+"-"))delete st.a[k]});save();draw()}
+});
+document.addEventListener("change",e=>{if(e.target.id==="miss"){st.miss=e.target.checked;save();drawSec()}});
+draw();
+}
+</script>
+
+
+<style id="glassNav">
+:root{color-scheme:dark}
+body{font-size:19px!important;padding-top:58px!important}
+#gBack{position:fixed;top:8px;left:8px;z-index:99;background:#ffbf1f;color:#111;border:0;border-radius:12px;padding:10px 18px;font:700 18px system-ui,sans-serif;min-height:44px}
+:focus-visible,.gf{outline:4px solid #ffbf1f!important;outline-offset:2px}
+</style>
+<button id="gBack">‹ Back to hub</button>
+<script>
+(function(){
+  document.documentElement.setAttribute('data-theme','dark');
+  function close(){ try{ parent.postMessage('hesiClose','*'); }catch(e){} if(parent===window) location.href='./#hesi'; }
+  document.getElementById('gBack').addEventListener('click',close);
+  function items(){ return [].slice.call(document.querySelectorAll('button:not(:disabled),input,.card,[tabindex="0"]')).filter(function(el){ var r=el.getBoundingClientRect(); return (r.width||r.height) && getComputedStyle(el).visibility!=='hidden'; }); }
+  document.addEventListener('keydown',function(e){
+    var step={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+    if(e.key==='Escape'||e.key==='Backspace'){ e.preventDefault(); e.stopPropagation(); close(); return; }
+    if(!step) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var list=items(), i=list.indexOf(document.activeElement);
+    var n=list[Math.max(0,Math.min(list.length-1,i<0?0:i+step))]; if(!n) return;
+    n.focus({preventScroll:true}); n.scrollIntoView({block:'center',behavior:'smooth'});
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&document.activeElement&&document.activeElement.classList.contains('card')){ e.preventDefault(); document.activeElement.click(); }
+  });
+  setTimeout(function(){ var b=document.querySelector('.tab.on,.chip.on,.card,button'); if(b) b.focus({preventScroll:true}); },300);
+})();
+</script>
+</body></html>
