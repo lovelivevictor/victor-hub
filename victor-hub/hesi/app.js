@@ -143,7 +143,7 @@
     $('#pg').innerHTML = '';
     c.games = gs;
   };
-  var GNAME = { match: 'Match pairs', matchcards: 'Match pairs', sort: 'Sort it', order: 'Put in order', hot: 'Tap the picture', hotorder: 'Tap in order', paint: 'Color the parts', pick: 'Name what you see', mcqcards: 'Speed round', mcqPairs: 'Speed round', mcqlist: 'Pick the right one', quiz: 'Multiple choice', punnett: 'Fill the square' };
+  var GNAME = { match: 'Match pairs', matchcards: 'Match pairs', sort: 'Sort it', order: 'Put in order', hot: 'Tap the picture', hotorder: 'Tap in order', paint: 'Color the parts', pick: 'Name what you see', label: 'Drag & drop', mcqcards: 'Speed round', mcqPairs: 'Speed round', mcqlist: 'Pick the right one', quiz: 'Multiple choice', punnett: 'Fill the square' };
 
   // ---------- games ----------
   SCREENS.game = function (c) {
@@ -196,7 +196,7 @@
     mcqcards: { init: function (g, t) { return mcqInit(mcqFromCards(t.cards, 10)); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
     mcqPairs: { init: function (g, t) { return mcqInit(mcqFromCards(t.pairs.map(function (p) { return ['Which region is the ' + p[1].toLowerCase() + '?', p[0]]; }), g.n || 10)); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
     mcqlist: { init: function (g) { return mcqInit(shuffle(g.qs.map(function (q) { return [q[0], q[1], q[2], '']; }))); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
-    pick: { init: function (g) { var names = g.items.map(function (x) { return x[1]; }); return mcqInit(shuffle(g.items).map(function (x) { var q = ['Which white blood cell is this?', [x[1]].concat(shuffle(names.filter(function (n) { return n !== x[1]; })).slice(0, 3)), 0, '']; q.img = x[0]; q.tag = 'Image: ' + (g.credit || ''); return q; })); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
+    pick: { init: function (g) { var names = g.items.map(function (x) { return x[1]; }); return mcqInit(shuffle(g.items).map(function (x) { var q = [g.q || 'Which white blood cell is this?', [x[1]].concat(shuffle(names.filter(function (n) { return n !== x[1]; })).slice(0, 3)), 0, '']; q.img = x[0]; q.tag = 'Image: ' + (g.credit || ''); return q; })); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
 
     // match: left items, right items; tap one on each side
     match: {
@@ -266,6 +266,20 @@
         $('#gb').innerHTML = '<div class="prompt" style="font-size:19px">Pick a color, then tap the part it belongs to.</div>' +
           hotPic(g, function (sp, i) { return gs.idx.indexOf(i) < 0 ? 'hide' : ''; }, true, null, function (i) { return gs.painted[i] ? g.colors[gs.painted[i]] : null; }) +
           '<div class="opts">' + cats.map(function (k, i) { return '<button class="chip' + (gs.sel === k ? ' sel' : '') + '" data-nav data-act="chip" data-k="' + esc(k) + '"' + (i ? '' : ' data-first') + '><i style="background:' + g.colors[k] + ';color:' + g.colors[k] + '"></i>' + esc(k) + '</button>'; }).join('') + '</div>';
+      }
+    },
+    // label: drag (or tap) a name onto its spot
+    label: {
+      init: function (g) { return { tray: shuffle(g.spots.map(function (_, i) { return i; })), placed: {}, sel: null, miss: 0 }; },
+      draw: function (c, g, t, gs) {
+        var done = Object.keys(gs.placed).length;
+        if (done >= g.spots.length) { finish(c, Math.max(0, Math.round(100 - gs.miss / g.spots.length * 40))); return; }
+        counter(done, g.spots.length);
+        var left = gs.tray.filter(function (i) { return !gs.placed[i]; });
+        if (gs.sel != null && gs.placed[gs.sel]) gs.sel = null;
+        $('#gb').innerHTML = '<div class="prompt" style="font-size:18px">' + (gs.sel != null ? 'Drop <span>' + esc(g.spots[gs.sel][2]) + '</span> on its spot' : 'Drag a name onto its spot – or tap name, then spot') + '</div><div class="lblrow">' +
+          hotPic(g, function (sp, i) { return gs.placed[i] ? 'ok' : ''; }, true, function (i) { return gs.placed[i] ? '✓<span class="tag">' + esc(g.spots[i][2]) + '</span>' : ''; }) +
+          '<div class="tray">' + left.map(function (i, k) { return '<button class="chip lchip' + (gs.sel === i ? ' sel' : '') + '" data-nav data-act="lchip" data-i="' + i + '"' + (k ? '' : ' data-first') + '>' + esc(g.spots[i][2]) + '</button>'; }).join('') + '</div></div>';
       }
     },
     punnett: {
@@ -527,6 +541,13 @@
         return;
       }
       if (g.type === 'hotorder') { if (si === gs.n) { gs.n++; redraw(); var f = $('.spot:not(.ok)'); if (f) f.focus(); } else if (si > gs.n) { gs.miss++; b.classList.add('bad'); toast('Not yet – that’s step ' + (si + 1)); setTimeout(function () { b.classList.remove('bad'); }, 600); } return; }
+      if (g.type === 'label') {
+        if (gs.placed[si]) { toast('Already placed: ' + esc(g.spots[si][2])); return; }
+        if (gs.sel == null) { toast('Pick a name first'); var lc = $('.lchip'); if (lc) lc.focus(); return; }
+        if (gs.sel === si) { gs.placed[si] = 1; gs.sel = null; toast('✓ ' + esc(g.spots[si][2])); redraw(); var nl = $('.lchip'); if (nl) nl.focus(); }
+        else { gs.miss++; b.classList.add('bad'); toast('Not there – try again'); setTimeout(function () { b.classList.remove('bad'); }, 600); }
+        return;
+      }
       if (g.type === 'paint') {
         if (!gs.sel) { toast('Pick a color first'); var ch = $('.chip'); if (ch) ch.focus(); return; }
         var want = g.assign ? g.assign[g.spots[si][2]] : g.spots[si][2];
@@ -542,6 +563,7 @@
       if (+b.dataset.i === right) gs.right++; gs.doneSpots = gs.doneSpots || {}; gs.doneSpots[gs.q[gs.i]] = 1;
       setTimeout(function () { gs.i++; redraw(); }, +b.dataset.i === right ? 500 : 1300); return;
     }
+    if (a === 'lchip') { gs.sel = +b.dataset.i; redraw(); var fs = $('.spot:not(.ok)'); if (fs) fs.focus(); return; }
     if (a === 'chip') { gs.sel = b.dataset.k; $$('.chip').forEach(function (x) { x.classList.toggle('sel', x.dataset.k === gs.sel); }); var sp = $('.spot'); if (sp) sp.focus(); return; }
     if (a === 'pun') {
       var pb = $$('.opt', $('#gb')); if (pb[0].disabled) return;
@@ -565,9 +587,37 @@
 
   // ---------- input: tap, swipe, D-pad ----------
   document.addEventListener('click', function (e) {
+    if (window.__noClick && Date.now() - window.__noClick < 300) return;
     var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     e.preventDefault(); act(b);
   });
+  // drag & drop for label games (finger or mouse)
+  var drag = null;
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('.lchip'); if (!b || !cur.gs) return;
+    drag = { b: b, x: e.clientX, y: e.clientY, on: false, ghost: null };
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (!drag.on) {
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 8) return;
+      drag.on = true; drag.ghost = drag.b.cloneNode(true); drag.ghost.className = 'chip ghost'; document.body.appendChild(drag.ghost);
+      cur.gs.sel = +drag.b.dataset.i; drag.b.classList.add('sel');
+    }
+    e.preventDefault();
+    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    var over = document.elementFromPoint(e.clientX, e.clientY), sp = over && over.closest('.spot');
+    $$('.spot.hov').forEach(function (x) { if (x !== sp) x.classList.remove('hov'); }); if (sp) sp.classList.add('hov');
+  }, { passive: false });
+  document.addEventListener('pointerup', function (e) {
+    if (!drag) return; var d = drag; drag = null;
+    if (!d.on) return;
+    d.ghost.remove(); d.ghost = null;
+    var over = document.elementFromPoint(e.clientX, e.clientY), sp = over && over.closest('.spot');
+    window.__noClick = Date.now();
+    if (sp && sp.dataset.act === 'spot') act(sp); else { cur.gs.sel = null; redraw(); }
+  });
+  document.addEventListener('pointercancel', function () { if (drag && drag.ghost) drag.ghost.remove(); drag = null; });
   var sx = 0, sy = 0, st0 = 0;
   document.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; st0 = Date.now(); }, { passive: true });
   document.addEventListener('touchend', function (e) {
