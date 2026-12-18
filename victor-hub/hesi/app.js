@@ -98,12 +98,13 @@
     c.vi = Math.min(c.vi || 0, pages.length - 1);
     var p = pages[c.vi], tb = $('#tb'), h = '<div class="page">';
     if (p.likely) {
+      if (t.hero) h += '<button class="pic hero" data-nav data-act="zoom" data-src="img/' + t.hero + '" data-x="0"><img src="img/' + t.hero + '" alt=""></button>';
       h += '<div class="likely"><h2>On the HESI</h2><p style="margin:8px 0">' + t.likely + '</p><div class="credit">' + (t.src && t.src.length ? 'Seen in ' + t.src.length + ' source' + (t.src.length > 1 ? 's' : '') + ': ' + t.src.join(', ') : '') + (t.hi ? ' · <b style="color:var(--gold)">high priority</b>' : '') + '</div></div>';
       h += '<button class="big" data-nav data-act="tab" data-tab="cards">Flashcards · ' + (t.cards || []).length + '</button><button class="big" data-nav data-act="tab" data-tab="games">Games · ' + (t.games || []).length + '</button>';
     } else {
       if (p.h) h += '<h2>' + p.h + '</h2>';
       if (p.anim) h += ANIM[p.anim](p);
-      else if (p.img) h += '<button class="pic' + (p.x || t.style === 'xray' ? ' xr' : '') + '" data-nav data-act="zoom" data-src="img/' + p.img + '" data-x="' + (p.x || t.style === 'xray' ? 1 : 0) + '"><img src="img/' + p.img + '" alt="' + esc(p.h || t.t) + '"' + (p.x || t.style === 'xray' ? ' class="xray"' : '') + '></button>';
+      else if (p.img) h += '<button class="pic' + (p.x || (t.style === 'xray' && !p.own) ? ' xr' : '') + '" data-nav data-act="zoom" data-src="img/' + p.img + '" data-x="' + (p.x || (t.style === 'xray' && !p.own) ? 1 : 0) + '"><img src="img/' + p.img + '" alt="' + esc(p.h || t.t) + '"' + (p.x || (t.style === 'xray' && !p.own) ? ' class="xray"' : '') + '></button>';
       if (p.ptable) h += ptable();
       if (p.gallon) h += gallon();
       if (p.punnett) h += punnettView(p.punnett);
@@ -115,7 +116,7 @@
     if (p.anim && ANIM_RUN[p.anim]) cleanup = ANIM_RUN[p.anim](tb);
   };
   function pager(c, n, i, key) {
-    $('#pg').innerHTML = '<button class="pbtn" data-nav data-act="pg" data-d="-1"' + (i ? '' : ' style="visibility:hidden"') + '>‹</button><div class="dots">' + (i + 1) + ' / ' + n + ' · swipe</div><button class="pbtn" data-nav data-act="pg" data-d="1"' + (i < n - 1 ? '' : ' style="visibility:hidden"') + '>›</button>';
+    $('#pg').innerHTML = '<button class="pbtn" data-nav data-act="pg" data-d="-1"' + (i ? '' : ' style="visibility:hidden"') + '>‹</button><div class="dots">' + (i + 1) + ' / ' + n + (i < n - 1 ? ' · swipe → for more' : '') + '</div><button class="pbtn" data-nav data-act="pg" data-d="1"' + (i < n - 1 ? '' : ' style="visibility:hidden"') + '>›</button>';
     c.pgKey = key; c.pgN = n;
   }
 
@@ -126,7 +127,7 @@
     if (!c.order) { var k = st.known[t.id] || {}; var a = cards.map(function (_, i) { return i; }); var unk = a.filter(function (i) { return !k[i]; }), kn = a.filter(function (i) { return k[i]; }); c.order = shuffle(unk).concat(shuffle(kn)); c.ci = 0; }
     c.ci = Math.max(0, Math.min(c.ci || 0, c.order.length - 1));
     var idx = c.order[c.ci], card = cards[idx], fl = !!c.flip, known = (st.known[t.id] || {})[idx];
-    tb.innerHTML = '<div class="page"><button class="card' + (fl ? ' flip' : '') + '" data-nav data-act="flip" data-first><small>' + (fl ? 'Answer' : 'Question') + (known ? ' · ✓ known' : '') + '</small>' + esc(fl ? card[1] : card[0]) + '</button>' +
+    tb.innerHTML = '<div class="page"><button class="card' + (fl ? ' flip' : '') + (card[2] ? ' hasimg' : '') + '" data-nav data-act="flip" data-first><small>' + (fl ? 'Answer' : 'Question') + (known ? ' · ✓ known' : '') + '</small>' + (card[2] ? '<img src="img/' + (!fl && card[3] ? card[3] : card[2]) + '" alt="">' : '') + '<span>' + esc(fl ? card[1] : card[0]) + '</span></button>' +
       '<div class="btns"><button class="big learn" data-nav data-act="rate" data-v="0">Still learning</button><button class="big know" data-nav data-act="rate" data-v="1">Know it ✓</button></div>' +
       '<div class="sub" style="text-align:center;margin:0">' + knownCount(t) + ' of ' + cards.length + ' known · tap card to flip</div></div>';
     pager(c, c.order.length, c.ci, 'ci');
@@ -143,7 +144,7 @@
     $('#pg').innerHTML = '';
     c.games = gs;
   };
-  var GNAME = { match: 'Match pairs', matchcards: 'Match pairs', sort: 'Sort it', order: 'Put in order', hot: 'Tap the picture', hotorder: 'Tap in order', paint: 'Color the parts', pick: 'Name what you see', label: 'Drag & drop', mcqcards: 'Speed round', mcqPairs: 'Speed round', mcqlist: 'Pick the right one', quiz: 'Multiple choice', punnett: 'Fill the square' };
+  var GNAME = { match: 'Match pairs', matchcards: 'Match pairs', sort: 'Sort it', order: 'Put in order', hot: 'Tap the picture', hotorder: 'Tap in order', paint: 'Color the parts', pick: 'Name what you see', label: 'Drag & drop', mcqcards: 'Speed round', mcqPairs: 'Speed round', mcqlist: 'Pick the right one', atomq: 'Atom builder', behave: 'Give, grab or share?', quiz: 'Multiple choice', punnett: 'Fill the square' };
 
   // ---------- games ----------
   SCREENS.game = function (c) {
@@ -172,7 +173,7 @@
     var q = gs.qs[gs.i]; counter(gs.i + 1, gs.qs.length);
     if (!q.sh) { var order = shuffle(q[1].map(function (_, i) { return i; })); q.sh = order; }
     var opts = q.sh.map(function (i) { return q[1][i]; });
-    $('#gb').innerHTML = (q.tag ? '<div class="credit">' + esc(q.tag) + '</div>' : '') + (q.img ? '<div class="pic" style="background:#fff"><img src="img/' + q.img + '" style="max-height:230px" alt=""></div>' : '') + '<div class="prompt">' + esc(q[0]) + '</div>' + optsHTML(opts, 'mcq', opts.some(function (o) { return String(o).length > 26; })) + '<div class="why" id="why"></div>';
+    $('#gb').innerHTML = (q.tag ? '<div class="credit">' + esc(q.tag) + '</div>' : '') + (q.img ? '<div class="pic"><img src="img/' + q.img + '" style="max-height:230px" alt=""></div>' : '') + (q.svg ? '<div class="pic">' + q.svg + '</div>' : '') + '<div class="prompt">' + esc(q[0]) + '</div>' + optsHTML(opts, 'mcq', opts.some(function (o) { return String(o).length > 26; })) + '<div class="why" id="why"></div>';
     gs.okPos = q.sh.indexOf(q[2]);
   }
   function mcqPick(c, gs, i) {
@@ -187,7 +188,7 @@
     var answers = uniq(cards.map(function (x) { return x[1]; }));
     return shuffle(cards).slice(0, n || 10).map(function (cd) {
       var wrong = shuffle(answers.filter(function (a) { return a !== cd[1]; })).slice(0, 3);
-      return [cd[0], [cd[1]].concat(wrong), 0, ''];
+      var q = [cd[0], [cd[1]].concat(wrong), 0, '']; if (cd[2]) q.img = cd[2]; return q;
     });
   }
 
@@ -277,7 +278,7 @@
         counter(done, g.spots.length);
         var left = gs.tray.filter(function (i) { return !gs.placed[i]; });
         if (gs.sel != null && gs.placed[gs.sel]) gs.sel = null;
-        $('#gb').innerHTML = '<div class="prompt" style="font-size:18px">' + (gs.sel != null ? 'Drop <span>' + esc(g.spots[gs.sel][2]) + '</span> on its spot' : 'Drag a name onto its spot – or tap name, then spot') + '</div><div class="lblrow">' +
+        $('#gb').innerHTML = '<div class="prompt" style="font-size:18px">' + (gs.sel != null ? 'Drop <span>' + esc(g.spots[gs.sel][2]) + '</span> on its spot' : 'Drag a name onto its spot – or tap name, then spot') + '</div><div class="lblrow' + (g.wide ? ' wide' : '') + '">' +
           hotPic(g, function (sp, i) { return gs.placed[i] ? 'ok' : ''; }, true, function (i) { return gs.placed[i] ? '✓<span class="tag">' + esc(g.spots[i][2]) + '</span>' : ''; }) +
           '<div class="tray">' + left.map(function (i, k) { return '<button class="chip lchip' + (gs.sel === i ? ' sel' : '') + '" data-nav data-act="lchip" data-i="' + i + '"' + (k ? '' : ' data-first') + '>' + esc(g.spots[i][2]) + '</button>'; }).join('') + '</div></div>';
       }
@@ -298,6 +299,37 @@
       }
     }
   };
+
+  // Atom game: see an atom's shells, name the element, learn how it behaves
+  var ELEM = 'H Hydrogen,He Helium,Li Lithium,Be Beryllium,B Boron,C Carbon,N Nitrogen,O Oxygen,F Fluorine,Ne Neon,Na Sodium,Mg Magnesium,Al Aluminum,Si Silicon,P Phosphorus,S Sulfur,Cl Chlorine,Ar Argon,K Potassium,Ca Calcium'.split(',').map(function (x, i) { var a = x.split(' '); return { z: i + 1, sym: a[0], name: a[1] }; });
+  function shells(z) { var out = [], cap = [2, 8, 8, 2]; for (var i = 0; z > 0; i++) { var n = Math.min(z, cap[i]); out.push(n); z -= n; } return out; }
+  function behave(e) {
+    var sh = shells(e.z), v = sh[sh.length - 1], full = (sh.length === 1 ? v === 2 : v === 8);
+    if (full) return 'Outer shell is full (' + v + ') → noble gas, doesn’t react.';
+    if (e.z === 1) return '1 outer electron → shares it (nonmetal, covalent bonds, e.g. H₂O).';
+    if (e.z === 5) return '3 outer electrons, but boron is a metalloid → it shares them (covalent).';
+    if (v <= 3) return v + ' outer electron' + (v > 1 ? 's' : '') + ' → GIVES them away → metal, becomes +' + v + ' ion (oxidized, LEO).';
+    if (v === 4) return '4 outer electrons → shares them (covalent), e.g. carbon in CO₂.';
+    return v + ' outer electrons → GRABS ' + (8 - v) + ' more → nonmetal, becomes −' + (8 - v) + ' ion (reduced, GER).';
+  }
+  function atomSVG(z) {
+    var sh = shells(z), W = 300, c = 150, s = '<svg viewBox="0 0 300 300" width="230" height="230" style="background:#0b1424;border-radius:14px">';
+    s += '<circle cx="150" cy="150" r="34" fill="#ff5a6e"/><text x="150" y="146" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">' + z + 'p⁺</text><text x="150" y="166" font-size="13" fill="#fff" text-anchor="middle">nucleus</text>';
+    sh.forEach(function (n, i) { var r = 60 + i * 30; s += '<circle cx="150" cy="150" r="' + r + '" fill="none" stroke="#ff9f43" stroke-width="2"/>'; for (var k = 0; k < n; k++) { var a = k / n * 2 * Math.PI - Math.PI / 2; s += '<circle cx="' + (c + r * Math.cos(a)).toFixed(1) + '" cy="' + (c + r * Math.sin(a)).toFixed(1) + '" r="8" fill="#4d8bff" stroke="#fff" stroke-width="2"/>'; } });
+    return s + '</svg>';
+  }
+  GAMES.atomq = { init: function (g) {
+    var pool = shuffle(ELEM.slice()).slice(0, g.n || 10);
+    return mcqInit(pool.map(function (e) {
+      var wrong = shuffle(ELEM.filter(function (x) { return x !== e && Math.abs(x.z - e.z) <= 4; })).slice(0, 3).map(function (x) { return x.name + ' (' + x.sym + ')'; });
+      var q = ['Count the electrons: which element is this? (shells: ' + shells(e.z).join(', ') + ')', [e.name + ' (' + e.sym + ')'].concat(wrong), 0, e.name + ': ' + behave(e)]; q.svg = atomSVG(e.z); return q;
+    }));
+  }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } };
+  GAMES.behave = { init: function (g) {
+    var opts = ['Gives electrons (metal)', 'Grabs electrons (nonmetal)', 'Shares electrons', 'Doesn’t react (full shell)'];
+    var pool = shuffle(ELEM.slice()).slice(0, g.n || 10);
+    return mcqInit(pool.map(function (e) { var b = behave(e), k = /full/.test(b) ? 3 : /GIVES/.test(b) ? 0 : /GRABS/.test(b) ? 1 : 2; var q = ['What does ' + e.name + ' (' + e.sym + ') do with its outer electrons?', opts.slice(), k, b]; q.svg = atomSVG(e.z); return q; }));
+  }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } };
   GAMES.matchcards = { init: function (g, t) { return GAMES.match.init({ pairs: shuffle(t.cards).slice(0, g.n || 6) }, t); }, draw: GAMES.match.draw };
   GAMES.match.initOrig = GAMES.match.init;
 
