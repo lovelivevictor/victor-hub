@@ -127,7 +127,7 @@
     if (!c.order) { var k = st.known[t.id] || {}; var a = cards.map(function (_, i) { return i; }); var unk = a.filter(function (i) { return !k[i]; }), kn = a.filter(function (i) { return k[i]; }); c.order = shuffle(unk).concat(shuffle(kn)); c.ci = 0; }
     c.ci = Math.max(0, Math.min(c.ci || 0, c.order.length - 1));
     var idx = c.order[c.ci], card = cards[idx], fl = !!c.flip, known = (st.known[t.id] || {})[idx];
-    tb.innerHTML = '<div class="page"><button class="card' + (fl ? ' flip' : '') + (card[2] ? ' hasimg' : '') + '" data-nav data-act="flip" data-first><small>' + (fl ? 'Answer' : 'Question') + (known ? ' · ✓ known' : '') + '</small>' + (card[2] ? '<img src="img/' + (!fl && card[3] ? card[3] : card[2]) + '" alt="">' : '') + '<span>' + esc(fl ? card[1] : card[0]) + '</span></button>' +
+    tb.innerHTML = '<div class="page"><button class="card' + (fl ? ' flip' : '') + (fl && card[2] ? ' hasimg' : '') + '" data-nav data-act="flip" data-first><small>' + (fl ? 'Answer' : 'Question') + (known ? ' · ✓ known' : '') + '</small>' + (fl && card[2] ? '<img src="img/' + card[2] + '" alt="">' : '') + '<span>' + esc(fl ? card[1] : card[0]) + '</span></button>' +
       '<div class="btns"><button class="big learn" data-nav data-act="rate" data-v="0">Still learning</button><button class="big know" data-nav data-act="rate" data-v="1">Know it ✓</button></div>' +
       '<div class="sub" style="text-align:center;margin:0">' + knownCount(t) + ' of ' + cards.length + ' known · tap card to flip</div></div>';
     pager(c, c.order.length, c.ci, 'ci');
@@ -151,7 +151,8 @@
     var s = subj(c.sid), t = topic(c.sid, c.tid), g = c.g;
     document.documentElement.style.setProperty('--acc', s.color);
     if (!c.gs) c.gs = GAMES[g.type].init(g, t);
-    app.innerHTML = header(esc(g.t), { right: '<span class="cnt" id="gc"></span>' }) + '<div class="body"><div class="page" id="gb"></div></div>';
+    var gp = (g.pic || (g.type === 'quiz' && t.hero)) && !/^(hot|hotorder|paint|label|pick|atomq|behave|punnett)$/.test(g.type) ? (g.pic || t.hero) : '';
+    app.innerHTML = header(esc(g.t), { right: '<span class="cnt" id="gc"></span>' }) + '<div class="body">' + (gp ? '<button class="pic gpic" data-nav data-act="zoom" data-src="img/' + gp + '" data-x="0"><img src="img/' + gp + '" alt=""></button>' : '') + '<div class="page" id="gb"></div></div>';
     GAMES[g.type].draw(c, g, t, c.gs);
   };
   function finish(c, pct) {
