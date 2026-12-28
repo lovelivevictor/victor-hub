@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lesson checks</title>
+<style>body{background:#000;color:#eee;font:16px "Segoe UI",sans-serif;padding:20px}.bad{color:#ff8a7a}.ok{color:#63d68b}</style></head>
+<body><h1>Lesson checks</h1><div id="out">Running…</div>
+<script src="../engine/mathkit.js"></script>
+<script>
+/* Checks answers with plain Math.sin and Math.cos, separately from the code that draws the lessons. */
+let lesson=null,course=null;window.LESSON=f=>lesson=f(MathKit);window.COURSE=c=>course=c;
+</script>
+<script src="../courses/trig/course.js"></script>
+<script>
+const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+const num=t=>{t=t.replace(/−/g,"-");const m=t.match(/^(-?)(√?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/);if(!m)throw Error("cannot read "+t);let v=m[2]?Math.sqrt(+m[3]):+m[3];return (m[1]?-1:1)*v/(+m[4]||1)};
+const radVal=t=>{if(t==="0")return 0;const m=t.match(/^(\d*)π(?:\/(\d+))?$/);return (+m[1]||1)*Math.PI/(+m[2]||1)};
+const near=(a,b)=>Math.abs(a-b)<1e-9,R=Math.PI/180;
+async function check(){
+  const fails=[];let n=0;const T=(ok,msg)=>{n++;if(!ok)fails.push(msg)};
+  for(const [id,,file] of course.units.flatMap(u=>u.lessons).filter(l=>l[2])){
+    await load("../courses/trig/"+file);const L=lesson,K=MathKit;T(L.id===id,"lesson id "+id);
+    for(const d of K.KEY){for(const f of ["sin","cos"])T(near(num(K.exact(d,f)),Math[f](d*R)),`exact ${f} ${d}`);T(near(radVal(K.radName(d)),d*R),`radians ${d}`)}
+    /* figures: wherever a label shows a number, it must match the drawn angle */
+    const figs=[];const walk=o=>{if(!o||typeof o!=="object")return;if(Array.isArray(o))return o.forEach(walk);if(o.show||o.k)figs.push(o);Object.values(o).forEach(walk)};walk(L);
+    for(const f of figs){T(!/undefined|NaN/.test(K.fig(f)),"broken picture "+JSON.stringify(f));
+      for(const [k,fn] of [["cl","cos"],["sl","sin"]])if(f[k]&&f.show.includes(fn+"l")&&/\d/.test(f[k])){ // only labels that are drawn
+const v=num(f[k].replace("+","")),t=Math[fn](f.a*R);T(near(v,t)||(!f.quad&&near(v,Math.abs(t))),`label ${f[k]} at ${f.a}`)}
+      if(f.quad)T(K.quadrant(f.a)===f.quad,"quadrant shading at "+f.a);
+      if(f.k==="wheel"&&f.high)T(near(parseFloat(f.high),f.h+f.r*Math.sin(f.a*R)),"wheel height "+f.high)}
+    for(const v of L.variables)for(let x=v.ctl.min;x<=v.ctl.max+1e-9;x+=v.ctl.step)T(!/undefined|NaN/.test(v.out(Math.round(x*100)/100)+K.fig(v.fig(x))),"variable "+v.sym);
+    /* quiz: independent answers */
+    const mine=["−1","(1/2, √3/2)","Quadrant 2","−√3/2","85 ft"];
+    L.quiz.forEach((q,i)=>{T(q.opts.filter(o=>o===q.check()).length===1,"quiz options "+(i+1));if(id==="11")T(q.check()===mine[i],"quiz answer "+(i+1));T(q.fig&&q.whyFig&&q.why,"quiz picture "+(i+1))});
+    for(const c of L.cards){T(c.fig&&c.back,"card picture "+c.q);if(c.check){const [,f,d]=c.q.match(/(sin|cos) (\d+)/);T(near(num(c.check()),Math[f](d*R)),c.q);T(c.a.includes(":"+c.check()+"}"),"card text "+c.q)}}
+    /* generators: 600 random problems */
+    for(let i=0;i<600;i++)for(const g of L.practice.gens){const p=g(Math.random);T(p.opts.length>=3&&new Set(p.opts).size===p.opts.length&&p.opts.includes(p.right),"options for "+p.q);
+      if(p.fn)T(near(num(p.right),Math[p.fn](p.deg*R)),p.q);
+      if(p.point){const [x,y]=p.q.match(/\((.*)\)/)[1].split(", ").map(num),hit=p.opts.filter(o=>near(Math.cos(parseFloat(o)*R),x)&&near(Math.sin(parseFloat(o)*R),y));T(hit.length===1&&hit[0]===p.right,p.q)}
+      if(/π/.test(p.q))T(near(radVal(p.q.match(/(\d*π(?:\/\d+)?|0)\?$/)[1]),p.deg*R),p.q)}
+    for(const s of L.steps)T(s.lead&&s.li.length===3&&s.key&&s.ctl&&s.d.length&&s.d.every(d=>d[2]),"step parts: "+s.t);
+    T(L.examples.every(e=>e.lines.every(l=>l.fig&&l.t)),"example pictures");T(L.examples[1].lines[3].t.includes("40 ft"),"wheel example = 40 ft");
+  }
+  window.RESULT={checks:n,fails:[...new Set(fails)]};
+  document.getElementById("out").innerHTML=`<p class="${fails.length?"bad":"ok"}">${n} checks, ${fails.length} failed</p>`+RESULT.fails.map(f=>`<p class="bad">${f}</p>`).join("");
+}
+check().catch(e=>{window.RESULT={error:String(e)};document.getElementById("out").innerHTML=`<p class="bad">${e}</p>`});
+</script></body></html>

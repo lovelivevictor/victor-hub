@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Course checks</title>
+<!-- all.html?course=trig checks every lesson. Add &l=4 for one lesson, &sheet to see all of its pictures. -->
+<style>body{background:#000;color:#eee;font:14px "Segoe UI",sans-serif;margin:0;padding:10px}.bad{color:#ff8a7a}.ok{color:#63d68b}#sheet{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}#sheet div{border:1px solid #333}#sheet svg,#sheet canvas{width:100%;aspect-ratio:344/280;display:block}#sheet small{display:block;padding:2px 4px;font-size:11px;line-height:1.2;color:#bbb}#tmp{position:absolute;left:0;top:0;width:344px;height:280px;opacity:.01;pointer-events:none;contain:strict}#tmp svg,#tmp canvas{width:344px;height:280px}</style></head>
+<body><div id="out">Running…</div><div id="sheet"></div><div id="tmp"></div>
+<script>let slip="";addEventListener("error",e=>slip=(e.message||"")+" at "+String(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno);</script><script src="../engine/mathkit.js"></script><script src="../engine/figs.js"></script><script src="../engine/scene.js"></script><script src="../engine/scenes.js"></script>
+<script>
+const args=new URLSearchParams(location.search),cid=args.get("course")||"trig",K=MathKit;let lesson=null,course=null;
+/* same short-form reader as the app */
+const ob=(k,x)=>Array.isArray(x)?Object.fromEntries(k.map((n,i)=>[n,x[i]])):x;
+window.COURSE=c=>course=c;window.LESSON=f=>lesson=f(K);
+const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(Error("cannot load "+src));document.head.append(s)});
+/* "is undefined" is a real math phrase, so only a stray one counts as a mistake */
+const BAD=/(?<!is |are |goes |be )undefined|NaN|Infinity|\[object|null/;
+(async()=>{
+ const fails=[];let n=0,where="";const T=(ok,m)=>{n++;if(!ok)fails.push(where+": "+m);return ok},tmp=document.getElementById("tmp"),done=new Set(),sheet=document.getElementById("sheet"),show=args.has("sheet"),few=args.get("sheet")==="3d";
+ const layout=(f,name)=>{let h;try{h=K.fig(f)}catch(e){T(false,"picture broke ("+e.message+") "+name);return ""}T(!BAD.test(h),"bad value in picture: "+name+" "+(h.match(/.{30}(undefined|NaN|Infinity|\[object|null).{10}/)||[""])[0]);if(f.k==="circle"||!f.k||f.k==="wheel"||f.k==="wave"||f.k==="calc"||f.k==="score"||f.k==="duo")return h;
+   /* an identical picture was already measured; shapes are left out because only text is measured */
+   if(done.has(h)){n++;return h}done.add(h);tmp.innerHTML=h.replace(/<(path|line|circle|rect|polygon|ellipse)\b[^>]*\/>/g,"");const s=tmp.firstChild,vb=s.viewBox.baseVal,t=[...s.querySelectorAll("text")].filter(x=>x.textContent.trim()).map(x=>{const b=x.getBBox();return {x:b.x,y:b.y+b.height*.18,w:b.width,h:b.height*.62,t:x.textContent}});
+   for(const a of t)T(a.x>=vb.x-3&&a.x+a.w<=vb.x+vb.width+3&&a.y>=vb.y-2&&a.y+a.h<=vb.y+vb.height+3,`"${a.t}" runs off the edge: ${name}`);
+   for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const a=t[i],b=t[j],ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);T(!(ox>2&&oy>2),`"${a.t}" sits on "${b.t}": ${name}`)}return h};
+ const words=(s,name)=>T(typeof s==="string"&&s.length&&!BAD.test(s)&&!/\{[a-z]:|\*\*/.test(K.fmt(s)),"words: "+name+" -> "+s);
+ const add=(h,c)=>{if(show&&!(few&&/^(P|A|lab|game|explore)?:|=/.test(c)&&!/^(lab|game)/.test(c))){const d=document.createElement("div");d.innerHTML=h+`<small>${K.fmt(c)}</small>`;sheet.append(d)}};
+ const both=(f,name)=>{const h=layout(f,name);if(!few||f.k==="raw"&&!seen.has(h)){seen.add(h);add(h,name)}},seen=new Set();
+ try{
+ await load(`../courses/${cid}/course.js`);const rows=course.units.flatMap(u=>u.lessons).filter(l=>l[2]&&(!args.has("l")||args.get("l").split(",").includes(l[0])));
+ /* a lesson that is asked for but not registered must fail, not pass with 0 checks */
+ where="Course";T(!slip,"shared code: "+slip);(args.has("l")?args.get("l").split(","):["any"]).forEach(x=>T(rows.some(r=>x==="any"||r[0]===x),"lesson "+x+" is not registered in course.js"));
+ for(const [id,title,file] of rows){where="Lesson "+id;lesson=null;
+  try{await load(`../courses/${cid}/${file}`)}catch(e){T(false,e.message);continue}if(!T(!!lesson,"did not load: "+slip))continue;const L=lesson;try{
+  L.terms=L.terms.map(x=>ob(["t","plain","math","fig"],x));L.cards=L.cards.map(x=>ob(["q","a","fig","back"],x));L.mistakes=L.mistakes.map(x=>ob(["t","why","bad","good","badFig","goodFig"],x));L.examples.forEach(e=>e.lines=e.lines.map(x=>ob(["b","t","fig"],x)));L.quiz=L.quiz.map(x=>ob(["q","right","wrong","fig","why","whyFig"],x));L.variables.forEach(v=>v.ctl=ob(["label","min","max","step","val"],v.ctl));const gens=L.practice.gens||L.practice;
+  T(L.id===id&&L.course===cid,"id and course match");T(L.hook&&L.hook.li.length===3,"hook has three bullets");if(id!=="11"||cid!=="trig")both(L.hook.fig,"hook");["t","q","lead","key"].forEach(k=>words(L.hook[k],"hook "+k));
+  T(L.steps.length>=4&&L.steps.length<=8,"4 to 8 steps");T(L.examples.length>=2,"two examples");T(L.quiz.length===5,"five quiz questions");T(L.cards.length>=6,"six or more cards");T(L.terms.length>=3,"terms");T(L.mistakes.length>=2,"mistakes");T(L.variables.length>=2,"variables");
+  /* 3D scene: draw every step from its own camera */
+  for(const s of L.steps){["t","quick","lead","key","ctl"].forEach(k=>words(s[k],"step "+s.t+" "+k));T(s.li.length===3,"three bullets: "+s.t);T(s.quick.length<=95,"quick line too long ("+s.quick.length+"): "+s.t);s.li.forEach(x=>words(x,s.t));
+   s.d.forEach(([b,t,f])=>{words(t,b);both(f,b)});
+   tmp.innerHTML='<canvas style="width:560px;height:330px"></canvas>';const cv=tmp.firstChild;const sc=new Scene(cv,{def:L.scene,p:L.scene?s.p:{a:s.a},focus:s.f,big:1.35,spin:false});sc.dead=true;sc.view(s.qcam||s.cam||{},true);sc.cam={...sc.cam,...(s.qcam||s.cam||{})};
+   try{sc.g.clearRect(0,0,1,1);const cs=[];const of=sc.text.bind(sc);sc.text=(p,t,...r)=>{T(!BAD.test(String(t)),"scene label "+t);T(isFinite(p[0])&&isFinite(p[1]),"scene point for "+t);sc.g.font=`700 ${(r[5]||16)*sc.u*sc.big}px "Segoe UI"`;const w=cv.width,tw=sc.g.measureText(t).width,X0=p[0]+(r[1]||0)*sc.u,L=r[6]==="left"?X0:r[6]==="right"?X0-tw:X0-tw/2;T(L>-5&&L+tw<w+5&&p[1]+(r[2]||0)*sc.u>-5&&p[1]+(r[2]||0)*sc.u<cv.height+5,`scene label "${t}" is off screen in: ${s.t}`);of(p,t,...r)};sc.draw();const px=sc.g.getImageData(0,0,cv.width,cv.height).data;let on=0;for(let i=3;i<px.length;i+=16)if(px[i])on++;T(on>60,"scene is empty: "+s.t);
+     if(L.scene){const r=L.scene.read(sc.p,false,s.f);r.forEach(([l,v])=>T(!BAD.test(l+v),"scene number "+l));sc.flat=true;sc.draw();sc.flat=false;sc.draw();const A=s.anim===undefined?L.scene.anim:s.anim;if(A)for(const e of [A.lo,(A.lo+A.hi)/2,A.hi]){const old=sc.p[A.k];sc.p[A.k]=e;sc.draw();L.scene.read(sc.p,false,s.f).forEach(([l,v])=>T(!BAD.test(l+v),"scene number "+l+" at "+e));sc.p[A.k]=old}sc.draw()}
+     if(show){const im=document.createElement("div");cv.removeAttribute("style");cv.style.aspectRatio="560/330";im.append(cv);im.insertAdjacentHTML("beforeend",`<small>3D: ${s.t}</small>`);sheet.append(im)}
+   }catch(e){T(false,"scene broke in "+s.t+": "+e.message)}}
+  for(const t of L.terms){words(t.plain,t.t);words(t.math,t.t);both(t.fig,t.t)}
+  for(const v of L.variables){["say","mean","up","down"].forEach(k=>words(v[k],"variable "+v.sym));const c=v.ctl;for(let x=c.min;x<=c.max+1e-9;x+=c.step){const q=Math.round(x*100)/100;words(v.out(q),"variable "+v.sym);const h=layout(v.fig(q),"variable "+v.sym+" at "+q);if(Math.abs(q-c.val)<1e-6)add(h,v.out(q))}}
+  for(const e of L.examples)for(const l of e.lines){words(l.t,l.b);both(l.fig,l.b+": "+l.t)}
+  for(const m of L.mistakes){[m.why,m.bad,m.good].forEach(x=>words(x,m.t));both(m.badFig,"✗ "+m.bad);both(m.goodFig,"✓ "+m.good)}
+  if(L.explore&&L.explore.fig)for(let i=0;i<L.explore.n;i++){words(L.explore.say(i),"explore");const h=layout(L.explore.fig(i),"explore "+i);if(i===(L.explore.at||0))add(h,"explore: "+L.explore.say(i))}
+  const ask=(q,tag)=>{const right=q.right??q.check(),wrong=[...new Set((q.wrong||q.opts).filter(x=>x!==right))];words(q.q,tag);words(q.why,tag);words(String(right),tag);T(wrong.length>=2,tag+" needs two or more wrong answers: "+q.q);if(q.opts)T(q.opts.filter(x=>x===right).length===1,tag+" right answer listed once");wrong.forEach(w=>T(!BAD.test(w),tag+" option "+w));T(q.fig&&q.whyFig,tag+" pictures");
+    if(q.test){T(q.test(right)===true,tag+" independent check of the right answer: "+q.q+" = "+right);wrong.forEach(w=>T(q.test(w)===false,tag+" a wrong answer is also right: "+q.q+" = "+w))}};
+  L.quiz.forEach((q,i)=>{ask(q,"quiz "+(i+1));both(q.fig,"Q: "+q.q);both(q.whyFig,"A: "+(q.right??q.check())+". "+q.why)});
+  gens.forEach((g,gi)=>{let tested=0;const N=show?5:+(args.get("n")||150);for(let i=0;i<N;i++){const p=g(Math.random);ask(p,"practice "+(gi+1));if(p.test)tested++;const a=layout(p.fig,"practice "+(gi+1)+": "+p.q),b=layout(p.whyFig,"practice answer "+(gi+1)+": "+p.q);if(!i){add(a,"P: "+p.q);add(b,"A: "+p.right+". "+p.why)}}if(!(id==="11"&&cid==="trig"))T(tested===N,"practice "+(gi+1)+" has an independent check")});
+  for(const c of L.cards){words(c.q,"card");words(c.a,"card");both(c.fig,"card: "+c.q);both(c.back,"back: "+c.a)}
+  for(const [name,a,b] of L.facts||[])T(typeof a==="number"?Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b)):a===b,`fact: ${name} (${a} vs ${b})`);
+  if(L.lab&&L.lab.ctl){let ok=0;for(let i=0;i<60;i++){const p={};L.lab.ctl.forEach(c=>p[c[0]]=c[6]);const g=L.lab.goal(Math.random,p);const h=layout(L.lab.fig(p,g),"lab");if(!i)add(h,"lab: "+L.lab.say(p,g));words(L.lab.say(p,g),"lab");
+     /* every goal must be reachable */
+     const cs=L.lab.ctl;let hit=false;(function go(k){if(hit)return;if(k===cs.length){if(L.lab.ok(p,g)===true)hit=true;return}const c=cs[k];for(let v=c[3];v<=c[4]+1e-9&&!hit;v+=c[5]){p[c[0]]=Math.round(v*1e4)/1e4;go(k+1)}})(0);T(hit,"lab goal can be reached "+JSON.stringify(g))}}
+  if(L.game.make)for(let i=0;i<60;i++){const g=L.game.make(Math.random);T(g.target>=g.lo&&g.target<=g.hi&&g.tol>=g.step/2-1e-9,"game target in range");words(g.say,"game");const h=layout(g.fig(g.target),"game");layout(g.fig(g.lo),"game low");layout(g.fig(g.hi),"game high");if(g.show)words(g.show(g.target),"game value");if(!i)add(h,"game: "+g.say)}
+  else if(L.game.rounds){for(const r of L.game.rounds){both(r.fig,"game: "+r.t);for(const [q,right,wrong,f,why] of r.steps){words(q,"game");T(!wrong.includes(right)&&wrong.length>=2,"game options "+right);both(f,right)}}}
+  if(L.end)both(L.end.fig,"finish: "+L.end.t);else T(id==="11","has an ending");
+  }catch(e){T(false,"stopped: "+e.message+" "+(e.stack||"").split("\n")[1])}}
+ }catch(e){fails.push("stopped: "+e.message)}
+ const u=[...new Set(fails)];window.RESULT={checks:n,fails:u};document.getElementById("out").innerHTML=`<p class="${u.length?"bad":"ok"}">RESULT ${n} checks, ${u.length} failed</p>`+u.slice(0,60).map(f=>`<p class="bad">${f.replace(/</g,"&lt;")}</p>`).join("")+"<!--END-->";
+})();
+</script></body></html>
