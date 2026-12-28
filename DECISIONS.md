@@ -21,3 +21,9 @@
 - **The calculator reads typed math with its own small reader.** It never runs outside code.
 - **MATH 1324 topics** come from Collin, El Paso, Texas A&M San Antonio and South Plains syllabi.
 - **One commit per course,** because Git was installed after the lessons were built.
+
+- **Moving map comes from Meta Travel Deck by GorgeousBodge (MIT).** The closest Google Maps projects had no license or needed a paid Google key. Google's own picture stays for browsing and as the backup.
+- **Directions never wait for the live map.** If it is slow or the device can't draw it, Google's picture shows instead.
+- **Claude screen borrows from claude-glasses by Rodolfo Alves Patrício da Costa (MIT):** live answers, read-aloud, hands-free talk.
+- **A lesson counts as finished** once its quiz is done or its last screen is reached.
+- **Progress lives on the device first.** The Sheet joins devices: newest place, best score, nothing erased. The Sheet link is never in this repo; it sits in the Sheet locked with the PIN.

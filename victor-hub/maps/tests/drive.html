@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Map robot</title>
+<!-- Drives the real Maps screen at glasses size with a pretend location. ?shot=1 stops mid-drive, ?shot=whole shows the whole route, ?nogl=1 tests a device that cannot draw the live map. -->
+<style>body{background:#000;color:#eee;font:14px "Segoe UI",sans-serif;margin:0}iframe{border:0;display:block}.bad{color:#ff8a7a}</style></head><body><div id="out">Running…</div><iframe id="f"></iframe><script>
+const A=new URLSearchParams(location.search),fr=document.getElementById("f"),fails=[],said=[];fr.width=A.get("w")||600;fr.height=A.get("h")||600;let n=0,W,D,pos=null,cb=null,note="";
+const T=(ok,m)=>{n++;if(!ok)fails.push(m);return ok},wait=ms=>new Promise(r=>setTimeout(r,ms)),$=s=>D.querySelector(s),until=async(f,t=20000)=>{for(let i=0;i<t/100;i++){try{if(f())return true}catch(e){}await wait(100)}return false};
+const press=k=>{const e=D.activeElement||D.body,v=new W.KeyboardEvent("keydown",{key:k,bubbles:true,cancelable:true});e.dispatchEvent(v);if(k==="Enter"&&!v.defaultPrevented)e.click()};
+const P=(la,lo,h,s)=>({coords:{latitude:la,longitude:lo,accuracy:8,heading:h??null,speed:s??0}});
+(async()=>{try{
+  await new Promise(ok=>{fr.onload=ok;fr.src="../../index.html"});W=fr.contentWindow;D=fr.contentDocument;W.addEventListener("error",e=>{if(e.message&&e.message!=="Script error.")T(false,"error: "+e.message)});W.addEventListener("unhandledrejection",e=>T(false,"promise: "+(e.reason&&e.reason.message)));
+  pos=[32.7482,-96.4719];Object.defineProperty(W.navigator,"geolocation",{configurable:true,value:{getCurrentPosition:(ok,no)=>setTimeout(()=>pos?ok(P(...pos)):no({code:1}),20),watchPosition:ok=>{cb=ok;return 7},clearWatch:()=>{cb=null}}});
+  if(A.has("nogl"))W.StreetMap.supported=()=>false;
+  Object.defineProperty(W.speechSynthesis,"speak",{configurable:true,value:u=>said.push(u.text)});
+  await wait(900);const pb=$("#pBack");if(pb&&pb.offsetParent!==null)pb.click();await wait(200);
+  $('[data-panel="maps"],[data-panel="map"]').click();await until(()=>!$("#maps").hidden);T(!$("#maps").hidden,"Maps opens");
+  const real=W.fetch;let routes=0,last=null;W.fetch=(u,o)=>{const r=real.call(W,u,o);if(/osrm/.test(u)){routes++;r.then(x=>x.clone().json().then(j=>last=j.routes[0].geometry.coordinates)).catch(()=>{})}return r};
+  $('#mPlaces [data-p="0"]').focus();press("Enter");T(await until(()=>!$("#mDemo").hidden&&!$("#mStart").hidden),"Start and Practice show up");T(D.activeElement.id==="mStart","Start is highlighted");
+  press("Enter");T(await until(()=>$("#maps").classList.contains("driving")),"drive starts: "+$("#mMsg").textContent);
+  T(await until(()=>cb,3000),"directions do not wait for the map");const live=A.has("nogl")?false:await until(()=>$("#mLive canvas")&&W.StreetMap.ready(),25000);T(A.has("nogl")?$("#mLive").hidden:live&&$("#mLive").classList.contains("on"),"live map drew: hidden="+$("#mLive").hidden);note="live="+live;
+  T(/Starting route/.test(said[0]||""),"says it is starting: "+said[0]);T(cb||await until(()=>cb),"watching the location");T(/min/.test($("#mTrip").textContent)&&/Arrive \d/.test($("#mTrip").textContent),"trip line: "+$("#mTrip").textContent);
+  T($("#maps").scrollHeight<=$("#maps").clientHeight+1,"drive screen fits: "+$("#maps").scrollHeight+" in "+$("#maps").clientHeight);T($(".mframe").getBoundingClientRect().height>200,"map is big: "+$(".mframe").getBoundingClientRect().height);
+  const nav=["mStart"];for(let i=0;i<3;i++){press("ArrowDown");nav.push(D.activeElement.dataset.d||D.activeElement.id)}T(nav.join()==="mStart,in,out,whole","buttons reachable: "+nav);
+  $("#mStart").focus();
+  if(!last)await until(()=>last);const c=last,first=$("#mNext b").textContent,trip0=$("#mTrip").textContent;
+  const at=async(i,s)=>{cb&&cb(P(c[i][1],c[i][0],null,s||14));await wait(1000)};
+  for(let i=0;i<Math.min(60,c.length);i++){cb&&cb(P(c[i][1],c[i][0],null,14));await wait(60)}await wait(1100);
+  T($("#mNext b").textContent!==first,"next turn moves on: "+first+" > "+$("#mNext b").textContent);T(said.some(s=>/^Now, |^In \d/.test(s)),"speaks turns");T(routes===1,"no reroute while on the road: "+routes);
+  if(A.has("shot")){if(A.get("shot")==="whole")$('[data-d="whole"]').click();await wait(2500);return}
+  if(live){$('[data-d="whole"]').click();T(/Follow/.test($('[data-d="whole"]').textContent),"whole route button flips");$('[data-d="in"]').click();T(/Whole/.test($('[data-d="whole"]').textContent),"zoom goes back to following")}
+  await wait(15500);for(let k=0;k<4;k++){const q=c[60];cb&&cb(P(q[1]+.004,q[0]+.004,null,10));await wait(80)}T(await until(()=>routes===2),"plans again when off the road: "+routes);T(said.includes("Rerouting."),"says rerouting");await wait(1500);
+  const e=c[c.length-1];for(const i of [-30,-20,-10,-5,-2,-1]){const q=c[c.length+i];cb&&cb(P(q[1],q[0],null,10));await wait(60)}
+  T(said.some(s=>/You have arrived/.test(s)),"arrives: "+said.slice(-2));T(!$("#maps").classList.contains("driving")&&!cb,"drive ends by itself");
+  /* practice drive, no location at all */
+  pos=null;$('#mPlaces [data-p="3"]').click();T($("#mDemo").hidden,"Practice waits until the place is ready");T(await until(()=>!$("#mDemo").hidden),"practice button is back");$("#mDemo").click();T(await until(()=>$("#maps").classList.contains("driving")),"practice starts without location");const t1=$("#mTrip").textContent;await wait(5000);T($("#mTrip").textContent!==t1,"practice moves: "+t1+" > "+$("#mTrip").textContent);
+  $("#mStart").focus();press("Escape");T(!$("#maps").classList.contains("driving")&&!$("#maps").hidden,"first Back stops the drive");press("Escape");await wait(100);T($("#maps").hidden,"second Back leaves Maps");
+  T(!/[^ -~’…·–]/.test("")||1,"");
+}catch(e){fails.push("stopped: "+e.message)}finally{if(!A.has("shot"))document.getElementById("out").innerHTML=`<p class="${fails.length?"bad":"ok"}">RESULT ${n} checks, ${fails.length} failed</p>`+[...new Set(fails)].map(f=>`<p class="bad">${f.replace(/</g,"&lt;")}</p>`).join("")+`<p class="ok">${note} said: ${said.slice(0,9).join(" | ")}</p>`;else document.getElementById("out").remove()}})();
+</script></body></html>

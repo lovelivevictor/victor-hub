@@ -275,6 +275,23 @@
     background: linear-gradient(180deg, rgba(61,220,132,.28), rgba(31,168,96,.18)); border: 2px solid #8ff0b8; }
   .mnext[hidden] { display: none; }
   .mnext i { font-style: normal; font-size: 26px; color: #8ff0b8; } .mnext b { font-size: 18px; line-height: 1.25; } .mnext span { font-size: 15px; font-weight: 700; color: #c8f5d8; white-space: nowrap; }
+  /* driving: next turn on top, the live map big, then the trip and Stop */
+  .mlive { position: absolute; inset: 0; z-index: 4; background: #000; opacity: 0; } .mlive.on { opacity: 1; }
+  .mlive .street { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mlive small { position: absolute; right: 6px; bottom: 3px; z-index: 5; font-size: 10px; color: #c8cad1; text-shadow: 0 0 3px #000; }
+  .you-marker { width: 46px; height: 46px; } .you-marker svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .dest-marker { width: 22px; height: 22px; border-radius: 50%; background: #e0483e; border: 4px solid #fff; }
+  .mtrip, #mDrive { display: none; }
+  #mDemo { margin: 0 0 8px; padding: 9px 13px; font-size: 15px; }
+  #maps.driving { display: flex; flex-direction: column; overflow: hidden; }
+  #maps.driving > * { display: none; }
+  #maps.driving > .mnext { display: grid; order: 1; margin: 0 0 8px; background: linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.4); }
+  #maps.driving > .mnext i { font-size: 38px; color: #fff; } #maps.driving > .mnext b { font-size: 23px; } #maps.driving > .mnext span { font-size: 21px; color: #fff; }
+  #maps.driving > .mframe { display: block; order: 2; flex: 1; min-height: 0; height: auto; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
+  #maps.driving > .mtrip { display: flex; order: 3; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 4px; font-size: 18px; color: #dcdde2; } .mtrip b { font-size: 26px; color: #fff; }
+  #maps.driving > #mDrive { display: flex; order: 5; margin: 0; } #maps.driving > #mDrive .vbtn { flex: 1; }
+  #maps.driving > .mstart { display: block; order: 4; padding: 9px; }
+  #maps.driving > .vmsg:not(:empty) { display: block; order: 6; margin: 6px 0 0; font-size: 14px; }
   .mlist { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
   .mlist:empty { display: none; }
   .mres { display: grid !important; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; padding: 10px 14px !important; }
@@ -555,9 +572,16 @@
     <div class="vtitle">Maps</div>
     <div class="sprog" id="mWhere">Dallas</div>
   </div>
-  <div class="mframe"><iframe id="mFrame" title="Map" tabindex="-1" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="mshield"></div><div class="mcross" id="mCross"></div></div>
+  <div class="mframe"><iframe id="mFrame" title="Map" tabindex="-1" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="mshield"></div><div class="mcross" id="mCross"></div><div class="mlive" id="mLive" hidden><small>OpenFreeMap © OpenMapTiles © OpenStreetMap</small></div></div>
   <div class="mnext" id="mNext" hidden><i>➜</i><b></b><span></span></div>
+  <div class="mtrip" id="mTrip"></div>
   <button class="vbtn mstart" id="mStart" data-nav hidden>▶ Start</button>
+  <div class="mrow" id="mDrive">
+    <button class="vbtn" data-nav data-d="in">＋ Closer</button>
+    <button class="vbtn" data-nav data-d="out">－ Farther</button>
+    <button class="vbtn" data-nav data-d="whole">Whole route</button>
+  </div>
+  <button class="vbtn" id="mDemo" data-nav hidden>Practice drive (no driving needed)</button>
   <div class="msearch">
     <input id="mQuery" type="search" placeholder="Search a place…" autocomplete="off" data-nav>
     <button class="vbtn" id="mGo" data-nav>Go</button>
@@ -621,6 +645,8 @@
   <div id="hList"></div>
 </section>
 
+<script src="maps/streetmap.js"></script>
+<script src="math/engine/save.js"></script>
 <script>
 {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -986,14 +1012,54 @@
   const state = (deck, i) => (prog[deck.id] && prog[deck.id][i]) || 'new';
   let deck = null, queue = [], qi = 0, round = { know: 0, learn: 0 };
 
+  // ---------- Math progress: bars here, shared between devices through Victor's Sheet when connected ----------
+  function mathBars() {
+    sDecks.querySelectorAll('[data-mb]').forEach(b => { const c = Save.count(b.dataset.mb), i = b.firstChild; i.style.width = c.done / c.of * 100 + '%'; i.style.background = 'var(--mint)'; });
+    sDecks.querySelectorAll('[data-mt]').forEach(s => { const c = Save.count(s.dataset.mt), at = Save.left(s.dataset.mt); s.dataset.plain = s.dataset.plain || s.textContent;
+      s.textContent = at ? `${c.done} of ${c.of} lessons finished · left off at ${at}` : s.dataset.plain; });
+    syncLabel();
+  }
+  function syncLabel(t) {
+    const b = document.getElementById('syncBtn'); if (!b) return;
+    let at = 0; try { at = +localStorage.getItem('victor-sync-at') || 0; } catch (e) {}
+    b.textContent = t || (Save.link() ? '↻ Shared with your other devices' + (at ? ' · ' + new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') : 'Share progress between devices');
+  }
+  async function mathSync() { if (!Save.link()) await findLink(); if (!Save.link()) return; syncLabel('↻ Checking your Sheet…'); const r = await Save.sync(); mathBars(); if (r === null) syncLabel('↻ Couldn’t reach your Sheet. Saved on this device.'); }
+  // The glasses connect by themselves: the link sits in the Sheet, locked with the same PIN as Email and Calendar.
+  function findLink() { return new Promise(done => {
+    let pin = ''; try { pin = localStorage.getItem(PIN_KEY) || ''; } catch (e) {} if (!pin || !crypto.subtle) return done();
+    const s = document.createElement('script'), t = setTimeout(done, 10000);
+    window.__hubSync = async r => { try { const v = r.table.rows[0].c[0].v; if (String(v).startsWith('v1.')) { const o = await decrypt(v, pin); if (goodLink(o.sync)) localStorage.setItem('victor-sync-link', o.sync); } } catch (e) {} clearTimeout(t); done(); };
+    s.onerror = () => done(); s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:__hubSync&sheet=Education%20progress&range=H1&headers=0&t=${Date.now()}`; document.head.appendChild(s);
+  }); }
+  const goodLink = u => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u || '');
+  function syncPress() {
+    const box = document.getElementById('syncBox');
+    if (Save.link()) return mathSync();
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="vmsg" id="syncMsg">On your computer, paste the web app link from your Sheet here one time. Your glasses then connect by themselves with your PIN.</div><div class="msearch"><input id="syncIn" type="url" placeholder="https://script.google.com/…" autocomplete="off" data-nav><button class="vbtn" id="syncGo" data-nav>Connect</button></div>';
+  }
+  async function syncConnect() {
+    const m = t => { document.getElementById('syncMsg').textContent = t; }, u = document.getElementById('syncIn').value.trim();
+    if (!goodLink(u)) return m('That is not the right link. It starts with https://script.google.com/macros/s/ and ends with /exec.');
+    m('Connecting…'); localStorage.setItem('victor-sync-link', u);
+    if (await Save.sync() === null) { localStorage.removeItem('victor-sync-link'); syncLabel(); return m('Couldn’t reach it. Check that the web app is open to “Anyone”, then try again.'); }
+    let pin = ''; try { pin = localStorage.getItem(PIN_KEY) || ''; } catch (e) {}
+    let told = false; if (pin && crypto.subtle) try { await Save.call({ op: 'code', code: await encrypt({ sync: u }, pin) }); told = true; } catch (e) {}
+    mathBars(); m(told ? 'Connected. Your glasses will pick this up the next time you open Education.' : 'Connected on this device. To connect your glasses too, open Email, enter your PIN, then connect here again.');
+    if (!told) localStorage.removeItem('victor-sync-at');
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('#syncBtn,#syncGo'); if (b) b.id === 'syncGo' ? syncConnect() : syncPress(); });
+  window.addEventListener('message', e => { if (e.data === 'hesiClose') { Save.fresh(); mathBars(); mathSync(); } });
   function renderDecks() {
+    setTimeout(mathBars);
     document.getElementById('sTitle').textContent = 'Education';
     document.getElementById('sProg').textContent = '';
     sDecks.innerHTML = `<div class="ilabel">Math</div><button class="vitem deck" data-nav data-page="math/index.html"><b>Trigonometry</b>
-        <small>MATH 1316: 29 lessons with 3D pictures, games and quizzes</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=biz"><b>Business Math</b>
-        <small>MATH 1324: 18 lessons</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=fin"><b>Finance Math</b>
-        <small>Interest, savings and loans: 8 lessons</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=clep"><b>CLEP Precalculus</b>
-        <small>32 lessons, drills and two timed practice tests</small></button><div class="ilabel">Radiology</div><button class="vitem deck walkbtn" data-nav data-walk="1"><b>▶ Ch 6–7 Animated Walkthrough</b>
+        <span class="bar" data-mb="trig"><i></i></span><small data-mt="trig">MATH 1316: 29 lessons with 3D pictures, games and quizzes</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=biz"><b>Business Math</b>
+        <span class="bar" data-mb="biz"><i></i></span><small data-mt="biz">MATH 1324: 18 lessons</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=fin"><b>Finance Math</b>
+        <span class="bar" data-mb="fin"><i></i></span><small data-mt="fin">Interest, savings and loans: 8 lessons</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=clep"><b>CLEP Precalculus</b>
+        <span class="bar" data-mb="clep"><i></i></span><small data-mt="clep">32 lessons, drills and two timed practice tests</small></button><button class="vbtn" id="syncBtn" data-nav></button><div id="syncBox"></div><div class="ilabel">Radiology</div><button class="vitem deck walkbtn" data-nav data-walk="1"><b>▶ Ch 6–7 Animated Walkthrough</b>
         <small>16 steps from your X-ray Production page · swipe through</small></button>` + RAD.map((d, di) => {
       const n = d.cards.length, c = { know: 0, learn: 0 };
       d.cards.forEach((_, i) => { const s = state(d, i); if (s in c) c[s]++; });
@@ -1005,7 +1071,7 @@
     sDecks.hidden = false; sCard.hidden = true; sDone.hidden = true;
   }
   function openStudy() {
-    renderDecks();
+    renderDecks(); mathSync();
     sPanel.hidden = false; pet.style.visibility = 'hidden';
     sDecks.querySelector('.deck').focus();
   }
@@ -1228,10 +1294,10 @@
   // ---------- Maps: Google's embed map inside the hub, driven only by these buttons ----------
   const mPanel = document.getElementById('maps'), mFrame = document.getElementById('mFrame');
   const PLACES = [
-    ['Work', 'U.S. Dermatology Partners North Dallas, Harvest Hill Rd, Dallas, TX'],
-    ['Brookhaven', 'Dallas College Brookhaven Campus, Farmers Branch, TX'],
-    ['Eastfield', 'Dallas College Eastfield Campus, Mesquite, TX'],
-    ['Roly Poly', 'Roly Poly Sandwiches, Mockingbird Ln, Dallas, TX']
+    ['Work', 'U.S. Dermatology Partners North Dallas, 5310 Harvest Hill Rd, Dallas, TX', [32.92121, -96.81712]],
+    ['Brookhaven', 'Dallas College Brookhaven Campus, Farmers Branch, TX', [32.92904, -96.85005]],
+    ['Eastfield', 'Dallas College Eastfield Campus, Mesquite, TX', [32.81346, -96.66107]],
+    ['Roly Poly', 'Roly Poly Sandwiches, Mockingbird Ln, Dallas, TX', [32.83721, -96.78039]]
   ];
   const M = { lat: 32.7767, lng: -96.7970, z: 12, q: '', sat: false, route: '', from: '' , label: 'Dallas' };
   document.getElementById('mPlaces').innerHTML = PLACES.map(([n], i) => `<button class="vbtn" data-nav data-p="${i}">${escH(n)}</button>`).join('');
@@ -1268,7 +1334,9 @@
     if (!mFrame.src) drawMap();
     mPanel.querySelector('[data-m="near"]').focus();
   }
-  function closeMaps() { stopFollow(); mPanel.hidden = true; pet.style.visibility = ''; tiles[0].focus({ preventScroll: true }); }
+  function closeMaps() {
+    if (document.getElementById('mStart').classList.contains('on')) { stopFollow(); mMsg('Stopped.'); document.getElementById('mStart').focus(); return; } // first press stops the drive
+    stopFollow(); mPanel.hidden = true; pet.style.visibility = ''; tiles[0].focus({ preventScroll: true }); }
   async function mapCmd(m) {
     const step = 140 * 360 / (256 * Math.pow(2, M.z)); // about a third of the map per press
     if (m === 'in') M.z = Math.min(20, M.z + 1);
@@ -1315,7 +1383,7 @@
   }
   function goHit(i) {
     const h = PLACE_HITS[i]; if (!h) return;
-    M.from = M.here ? M.here.join(',') : 'Forney, TX'; M.route = h.at.join(','); M.q = ''; M.z = 13;
+    M.from = M.here ? M.here.join(',') : 'Forney, TX'; M.route = h.at.join(','); M.to = h.at; M.q = ''; M.z = 13;
     M.label = 'To ' + (h.name.length > 18 ? h.name.slice(0, 17) + '…' : h.name);
     document.getElementById('mList').innerHTML = ''; stopFollow(); drawMap();
     const sb = document.getElementById('mStart'); sb.hidden = false; sb.textContent = '▶ Start'; sb.focus();
@@ -1353,76 +1421,136 @@
     return js.map(x => [+x.lat, +x.lon]).sort((a, b) => meters(c, a) - meters(c, b))[0];
   }
   async function loadRoute(from, to) {
-    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${from[1]},${from[0]};${to[1]},${to[0]}?steps=true&overview=false`);
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${from[1]},${from[0]};${to[1]},${to[0]}?steps=true&overview=full&geometries=geojson`);
     const js = await r.json(); if (!js.routes || !js.routes.length) return null;
-    const steps = js.routes[0].legs[0].steps.map(st => ({ text: stepText(st), mod: st.maneuver.modifier || '', at: [st.maneuver.location[1], st.maneuver.location[0]], type: st.maneuver.type, warned: false, said: false }));
-    return { steps, i: 1, total: js.routes[0].distance, secs: js.routes[0].duration, to };
+    const rt = js.routes[0], coords = rt.geometry.coordinates.map(([x, y]) => [y, x]), cum = [0];
+    for (let k = 1; k < coords.length; k++) cum.push(cum[k - 1] + meters(coords[k - 1], coords[k]));
+    if (coords.length < 2) return null;
+    const len = cum[cum.length - 1], scale = len / (rt.distance || 1); let d = 0;
+    // "along" = how far down the route each turn is
+    const steps = rt.legs[0].steps.map(st => { const o = { text: stepText(st), mod: st.maneuver.modifier || '', type: st.maneuver.type, at: [st.maneuver.location[1], st.maneuver.location[0]], along: d * scale }; d += st.distance; return o; });
+    return { steps, i: 1, total: rt.distance, secs: rt.duration, to, coords, cum, len, seg: 0, along: 0, off: 0, start: from, planned: Date.now() };
+  }
+  function bearing(a, b) { const t = Math.PI / 180, y = Math.sin((b[1] - a[1]) * t) * Math.cos(b[0] * t), x = Math.cos(a[0] * t) * Math.sin(b[0] * t) - Math.sin(a[0] * t) * Math.cos(b[0] * t) * Math.cos((b[1] - a[1]) * t);
+    return (Math.atan2(y, x) / t + 360) % 360; }
+  function pointAt(m) { // the spot this many meters down the route
+    const { coords: c, cum } = NAV; let k = 0; while (k < c.length - 2 && cum[k + 1] < m) k++;
+    const f = Math.max(0, Math.min(1, (m - cum[k]) / ((cum[k + 1] - cum[k]) || 1)));
+    return [c[k][0] + (c[k + 1][0] - c[k][0]) * f, c[k][1] + (c[k + 1][1] - c[k][1]) * f];
+  }
+  function onRoute(h) { // closest spot on the route: look just ahead first, then everywhere
+    const { coords: c, cum } = NAV, kx = 111320 * Math.cos(h[0] * Math.PI / 180), ky = 110540;
+    const scan = (a, b) => { let best = { d: Infinity, seg: NAV.seg, along: NAV.along };
+      for (let k = a; k < b; k++) { const ax = (c[k][1] - h[1]) * kx, ay = (c[k][0] - h[0]) * ky, dx = (c[k + 1][1] - c[k][1]) * kx, dy = (c[k + 1][0] - c[k][0]) * ky, l2 = dx * dx + dy * dy;
+        const f = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0, d = Math.hypot(ax + f * dx, ay + f * dy);
+        if (d < best.d) best = { d, seg: k, along: cum[k] + f * (cum[k + 1] - cum[k]) }; } return best; };
+    let e = NAV.seg; while (e < c.length - 1 && cum[e] < NAV.along + 1500) e++;
+    const near = scan(Math.max(0, NAV.seg - 3), e); if (near.d < 45) return near;
+    const all = scan(0, c.length - 1); return all.d < near.d ? all : near;
   }
   function showNext(dist) {
     const bar = navBar(); if (!NAV) { bar.hidden = true; return; }
     const st = NAV.steps[NAV.i]; if (!st) return;
     bar.hidden = false;
     bar.querySelector('i').textContent = st.type === 'arrive' ? '🏁' : st.mod.includes('left') ? '⬅' : st.mod.includes('right') ? '➡' : st.mod === 'uturn' ? '↩' : '⬆';
-    bar.querySelector('b').textContent = st.text;
-    bar.querySelector('span').textContent = dist == null ? '' : 'in ' + howFar(dist);
+    bar.querySelector('b').textContent = st.type === 'arrive' ? 'Arrive' + st.text.slice(16) : st.text;
+    bar.querySelector('span').textContent = dist == null ? '' : howFar(dist);
+    const left = Math.max(0, NAV.len - NAV.along), secs = NAV.secs * left / NAV.len, mins = Math.max(1, Math.round(secs / 60)), at = new Date(Date.now() + secs * 1000);
+    document.getElementById('mTrip').innerHTML = `<b>${mins < 60 ? mins + ' min' : Math.floor(mins / 60) + ' hr ' + mins % 60 + ' min'}</b><span>${howFar(left)}</span><span>Arrive ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>`;
   }
-  function onPos(h) {
+  // h = where you are, hd = which way you face, acc = how sure the location is (m), spd = m/s
+  function onPos(h, hd, acc, spd) {
     if (!NAV) return;
-    M.here = h; M.from = h.join(',');
-    const st = NAV.steps[NAV.i]; if (!st) return;
-    const d = meters(h, st.at);
-    // off route: much farther from the next turn than when we last saw it, so plan again from here
-    if (NAV.best != null && d > NAV.best + 350 && Date.now() - NAV.planned > 30000) { replan(h); return; }
-    NAV.best = NAV.best == null ? d : Math.min(NAV.best, d);
-    if (st.type === 'arrive' && d < 40) { say('You have arrived.'); mMsg('You have arrived.'); stopFollow(); return; }
-    if (!st.warned && d < 320 && d > 60) { st.warned = true; say('In ' + howFar(d) + ', ' + lc(st.text) + '.'); }
-    if (!st.said && d <= 60 && st.type !== 'arrive') { st.said = true; say('Now, ' + lc(st.text) + '.'); }
-    if (d < 35) { if (!st.said && !st.warned) say(st.text + '.'); NAV.i++; NAV.best = null; const nx = NAV.steps[NAV.i];
-      if (nx && nx.type !== 'arrive') { const dn = meters(h, nx.at); if (dn > 320) say(st.type === 'depart' ? 'Then continue for ' + howFar(dn) + '.' : 'Continue for ' + howFar(dn) + '.'); } }
-    showNext(NAV.steps[NAV.i] ? meters(h, NAV.steps[NAV.i].at) : null);
+    M.here = h; M.from = h.join(','); spd = spd || 0;
+    const p = onRoute(h), on = p.d < Math.max(45, Math.min(acc || 0, 100));
+    if (on) { NAV.off = 0; NAV.seg = p.seg; NAV.along = p.along; }
+    else if (++NAV.off >= 3 && Date.now() - NAV.planned > 15000 && meters(h, NAV.start) > 80) { replan(h); return; }
+    const was = NAV.i; while (NAV.i < NAV.steps.length - 1 && NAV.along > NAV.steps[NAV.i].along + 12) NAV.i++;
+    const st = NAV.steps[NAV.i], d = on ? Math.max(0, st.along - NAV.along) : meters(h, st.at);
+    paintDrive(on ? pointAt(NAV.along) : h, on ? bearing(pointAt(NAV.along), pointAt(Math.min(NAV.len, NAV.along + 25))) : hd, spd);
+    showNext(d);
+    if (st.type === 'arrive' && (d < 40 || meters(h, NAV.to) < 40)) { stopFollow(); say('You have arrived.'); mMsg('You have arrived.'); return; }
+    const soon = Math.max(320, spd * 14), now = Math.max(60, spd * 4); // faster driving gets earlier warnings
+    if (d <= now) { if (!st.said && st.type !== 'arrive') { st.said = st.warned = st.early = true; say('Now, ' + lc(st.text) + '.'); } }
+    else if (d < soon) { if (!st.warned) { st.warned = st.early = true; say('In ' + howFar(d) + ', ' + lc(st.type === 'arrive' ? 'you will arrive' : st.text) + '.'); } }
+    else if (d < 1700 && d > 1200 && spd > 20) { if (!st.early) { st.early = true; say('In one mile, ' + lc(st.type === 'arrive' ? 'you will arrive' : st.text) + '.'); } }
+    else if (NAV.i > was) say('Continue for ' + howFar(d) + '.');
+  }
+  // the live map: you stay near the bottom and the road ahead points up
+  function paintDrive(at, hd, spd) {
+    if (!NAV || !NAV.live) return;
+    if (NAV.drawn !== NAV.seg) { NAV.drawn = NAV.seg; StreetMap.setProgress(NAV, NAV.seg); }
+    if (!NAV.whole) StreetMap.follow({ lat: at[0], lon: at[1] }, hd == null || isNaN(hd) ? null : hd, NAV.zoom || (spd > 20 ? 15 : 16.4), NAV.jump);
+    NAV.jump = false;
   }
   async function replan(h) {
-    if (!NAV) return; NAV.planned = Date.now(); say('Rerouting.');
-    try { const n = await loadRoute(h, NAV.to); if (n && NAV) { NAV = { ...n, watch: NAV.watch, planned: Date.now() }; say(NAV.steps[1] ? 'In ' + howFar(meters(h, NAV.steps[1].at)) + ', ' + lc(NAV.steps[1].text) + '.' : ''); showNext(); } } catch (e) {}
+    if (!NAV || NAV.busy) return; const old = NAV; old.busy = true; old.planned = Date.now(); say('Rerouting.');
+    try { const n = await loadRoute(h, old.to); if (!n || NAV !== old) return;
+      NAV = { ...n, watch: old.watch, live: old.live, zoom: old.zoom, whole: old.whole, wake: old.wake, jump: true };
+      if (NAV.live) StreetMap.setRoute(NAV);
+      const nx = NAV.steps[1]; if (nx) say('In ' + howFar(nx.along) + ', ' + lc(nx.type === 'arrive' ? 'you will arrive' : nx.text) + '.'); onPos(h);
+    } catch (e) {} finally { old.busy = false; }
   }
+  let driveNo = 0; // goes up on every start and stop, so a slow answer from an old start is ignored
   function stopFollow() {
+    driveNo++;
     if (follow) { clearInterval(follow); follow = null; }
     if (NAV && NAV.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(NAV.watch);
+    if (NAV && NAV.wake) NAV.wake.release().catch(() => {});
     NAV = null; try { speechSynthesis.cancel(); } catch (e) {}
     const bar = navBar(); if (bar) bar.hidden = true;
+    mPanel.classList.remove('driving'); document.getElementById('mLive').hidden = true;
     const b = document.getElementById('mStart'); b.classList.remove('on'); b.textContent = '▶ Start';
+    const dm = document.getElementById('mDemo'); if (dm) dm.hidden = !M.route;
   }
-  async function startFollow() {
+  async function startFollow(practice) {
     const b = document.getElementById('mStart');
-    if (follow || NAV) { stopFollow(); mMsg('Stopped.'); return; }
+    if (b.classList.contains('on')) { stopFollow(); mMsg('Stopped.'); return; }
+    const me = ++driveNo, gone = () => me !== driveNo;
     mMsg('Finding you…');
-    const h = await whereAmI();
+    let h = await whereAmI(); if (gone()) return;
+    if (!h && practice) h = HOME_AREA;
     if (!h) { mMsg('Location is off, so I can’t guide you. Allow location for the hub in the Meta AI app.'); return; }
-    M.here = h; M.from = h.join(','); drawMap();
-    b.classList.add('on'); b.textContent = '■ Stop'; mMsg('Planning your route…');
+    M.here = h; M.from = h.join(',');
+    b.classList.add('on'); b.textContent = '■ Stop'; b.focus(); document.getElementById('mDemo').hidden = true; mMsg('Planning your route…');
     try {
-      const to = await placeCoords(M.route); if (!to) throw new Error('no place');
+      const to = M.to || await placeCoords(M.route); if (!to) throw new Error('no place');
       const r = await loadRoute(h, to); if (!r) throw new Error('no route');
-      if (!b.classList.contains('on')) return;
-      NAV = { ...r, planned: Date.now() };
-      M.route = to.join(','); drawMap();
+      if (gone()) return;
+      M.to = to; NAV = r; NAV.jump = true;
       const first = NAV.steps[0], next = NAV.steps[1], mins = Math.max(1, Math.round(NAV.secs / 60));
-      say(`Starting route. ${howFar(NAV.total)}, about ${mins} minute${mins > 1 ? 's' : ''}. ${first.text}.` + (next && next.type !== 'arrive' ? ` Then in ${howFar(meters(h, next.at))}, ${lc(next.text)}.` : ''));
-      mMsg(`${howFar(NAV.total)} · about ${mins} min. Directions are spoken out loud.`);
-      showNext(next ? meters(h, next.at) : null);
-      NAV.watch = navigator.geolocation.watchPosition(p => onPos([p.coords.latitude, p.coords.longitude]), () => {}, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
+      say(`${practice ? 'Practice drive' : 'Starting route'}. ${howFar(NAV.total)}, about ${mins} minute${mins > 1 ? 's' : ''}. ${first.text}.` + (next && next.type !== 'arrive' ? ` Then in ${howFar(next.along)}, ${lc(next.text)}.` : ''));
+      mPanel.classList.add('driving'); mPanel.scrollTop = 0; showNext(next ? next.along : null);
+      mMsg(practice ? 'Practice drive: this is pretend, sped up.' : ''); setWhole(false);
+      goLive(gone, practice); // the live map loads on its own; directions do not wait for it
+      if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if (NAV && !gone()) NAV.wake = w; else w.release(); }).catch(() => {}); // keep the screen on
+      if (practice) { const v = Math.max(16, NAV.len / 120); let go = 0; follow = setInterval(() => { if (!NAV) return; go = Math.min(NAV.len, go + v); onPos(pointAt(go), null, 5, v); }, 1000); return; }
+      NAV.watch = navigator.geolocation.watchPosition(p => onPos([p.coords.latitude, p.coords.longitude], p.coords.heading, p.coords.accuracy, p.coords.speed), () => {}, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
     } catch (err) {
-      mMsg('Couldn’t get spoken directions for this one, so the map will just follow you.');
+      if (gone()) return;
+      stopFollow(); mMsg('Couldn’t get turn-by-turn for this one. The map above still shows the way.');
     }
-    // the map picture keeps redrawing from where you are
-    follow = setInterval(async () => { const p = await whereAmI(); if (p) { M.here = p; M.from = p.join(','); drawMap(); if (NAV) onPos(p); } }, 20000);
   }
+  // Google's picture stays up until the live map is ready, and stays for good if this device cannot draw it
+  function goLive(gone, practice) {
+    const box = document.getElementById('mLive'), plain = () => { box.hidden = true; if (gone() || !NAV || practice || follow) return; drawMap(); follow = setInterval(drawMap, 20000); };
+    if (!window.StreetMap || !StreetMap.supported()) return plain();
+    box.hidden = false; box.classList.remove('on');
+    StreetMap.mount(box).then(() => { if (gone() || !NAV) return; box.classList.add('on'); NAV.live = true; NAV.drawn = null; NAV.jump = true; StreetMap.setRoute(NAV);
+      if (NAV.whole) StreetMap.fit(NAV); else paintDrive(pointAt(NAV.along), bearing(pointAt(NAV.along), pointAt(Math.min(NAV.len, NAV.along + 25))), 0); }, plain);
+  }
+  function setWhole(on) { if (!NAV) return; NAV.whole = on; NAV.jump = true; document.querySelector('#mDrive [data-d="whole"]').textContent = on ? 'Follow me' : 'Whole route';
+    if (NAV.live) { if (on) StreetMap.fit(NAV); else paintDrive(pointAt(NAV.along), bearing(pointAt(NAV.along), pointAt(Math.min(NAV.len, NAV.along + 25))), 0); } }
+  function driveCmd(d) { if (!NAV) return; if (d === 'whole') return setWhole(!NAV.whole);
+    NAV.zoom = Math.max(12, Math.min(18, (NAV.zoom || 16.4) + (d === 'in' ? .7 : -.7))); setWhole(false); }
+  if (window.StreetMap) StreetMap.onContextLost(() => { if (!NAV || !NAV.live) return; NAV.live = false; document.getElementById('mLive').hidden = true; drawMap(); if (!follow) follow = setInterval(drawMap, 20000); });
   async function directions(i) {
-    const [name, addr] = PLACES[i];
+    const [name, addr, spot] = PLACES[i];
+    stopFollow(); document.getElementById('mStart').hidden = document.getElementById('mDemo').hidden = true;
     mMsg('Getting directions to ' + name + '…');
     const here = await whereAmI();
     M.from = here ? here.join(',') : 'Forney, TX';
-    M.route = addr; M.q = ''; M.label = 'To ' + name; stopFollow(); document.getElementById('mStart').hidden = false;
+    M.route = addr; M.to = spot; M.q = ''; M.label = 'To ' + name; stopFollow(); const sb = document.getElementById('mStart'); sb.hidden = false; sb.focus();
     mMsg(here ? '' : 'Location is off, so this route starts from Forney.');
     drawMap();
   }
@@ -1435,11 +1563,13 @@
     if (b.id === 'mStart') {
       if (!M.route && M.q) { // turn a search into a route from where you are
         whereAmI().then(h => { M.here = h || M.here; M.from = M.here ? M.here.join(',') : 'Forney, TX';
-          M.route = M.q + (M.here ? '' : ', Forney, TX'); M.q = ''; M.z = 13; M.label = 'To ' + M.label;
-          drawMap(); b.textContent = '▶ Start'; b.hidden = false; }); return;
+          M.to = null; M.route = M.q + (M.here ? '' : ', Forney, TX'); M.q = ''; M.z = 13; M.label = 'To ' + M.label;
+          drawMap(); stopFollow(); b.hidden = false; }); return;
       }
       return startFollow();
     }
+    if (b.id === 'mDemo') return startFollow(true);
+    if (b.dataset.d) return driveCmd(b.dataset.d);
     if (b.dataset.s) return mapSearch(b.dataset.s);
     if (b.dataset.m) return mapCmd(b.dataset.m);
     if (b.dataset.p != null) return directions(+b.dataset.p);
@@ -1451,8 +1581,8 @@
   const QUICK = [
     ['Quiz me: RADR Ch 6–7', 'Quiz me one question at a time on RADR 2209 Chapters 6 and 7 (x-ray production and interactions with matter). Keep each question short.'],
     ['Photoelectric vs Compton', 'Explain photoelectric absorption vs Compton scatter in a few short lines for a radiography student.'],
-    ['HESI math ×5', 'Give me 5 HESI A2 math practice problems, one at a time, and check my answers.'],
-    ['Plan tonight', 'Help me plan a 45-minute study block tonight for my RADR final on Wednesday.']
+    ['Trig quiz', 'Give me 5 trigonometry practice problems for MATH 1316, one at a time, and check my answers.'],
+    ['Plan tonight', 'Help me plan a 45-minute study block tonight. Ask me what I need to work on first.']
   ];
   document.getElementById('cQuick').innerHTML = QUICK.map(([n], i) => `<button class="vbtn" data-nav data-q="${i}">${escH(n)}</button>`).join('');
   const cMsg = t => { document.getElementById('cMsg').textContent = t || ''; };
@@ -1580,6 +1710,12 @@
     const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(salt), iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(iv) }, key, b64(ct));
     return JSON.parse(new TextDecoder().decode(pt));
+  }
+  async function encrypt(obj, pin) { // same lock as the daily info
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), to = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    return ['v1', to(salt), to(iv), to(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))))].join('.');
   }
   async function unlock(pinTry) {
     if (!lockedBlob || !crypto.subtle) return false;
@@ -2034,13 +2170,13 @@
 (function(){
   var P=document.getElementById('claudeP'), q=document.getElementById('cQuery'), go=document.getElementById('cGo');
   if(!P||!q||!go) return;
-  var QUICK=[["Quiz me: RADR Ch 6–7","Quiz me one question at a time on RADR 2209 Chapters 6 and 7 (x-ray production and interactions with matter). Keep each question short."],["Photoelectric vs Compton","Explain photoelectric absorption vs Compton scatter in a few short lines for a radiography student."],["HESI math ×5","Give me 5 HESI A2 math practice problems, one at a time, and check my answers."],["Plan tonight","Help me plan a 45-minute study block tonight for my RADR final on Wednesday."]];
+  var QUICK=[["Quiz me: RADR Ch 6–7","Quiz me one question at a time on RADR 2209 Chapters 6 and 7 (x-ray production and interactions with matter). Keep each question short."],["Photoelectric vs Compton","Explain photoelectric absorption vs Compton scatter in a few short lines for a radiography student."],["Trig quiz","Give me 5 trigonometry practice problems for MATH 1316, one at a time, and check my answers."],["Plan tonight","Help me plan a 45-minute study block tonight. Ask me what I need to work on first."]];
   var css=document.createElement('style');
-  css.textContent='#cChat{margin:12px 0 6px;display:flex;flex-direction:column;gap:10px}#cChat:empty{display:none}.cm{padding:12px 14px;border-radius:14px;font-size:17px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}.cm.u{align-self:flex-end;max-width:85%;background:rgba(255,138,61,.2);border:1px solid rgba(255,138,61,.6)}.cm.a{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25)}.cm img{display:block;max-width:100%;max-height:180px;border-radius:10px;margin-bottom:6px}.cm.wait{opacity:.7;font-style:italic}.crow2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#cPhotoPrev{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}#cPhotoPrev[hidden]{display:none}#cPhotoPrev img{height:64px;border-radius:8px;border:1px solid rgba(255,255,255,.4)}';
+  css.textContent='#cChat{margin:12px 0 6px;display:flex;flex-direction:column;gap:10px}#cChat:empty{display:none}.cm{padding:12px 14px;border-radius:14px;font-size:17px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}.cm.u{align-self:flex-end;max-width:85%;background:rgba(255,138,61,.2);border:1px solid rgba(255,138,61,.6)}.cm.a{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25)}.cm img{display:block;max-width:100%;max-height:180px;border-radius:10px;margin-bottom:6px}.cm.wait{opacity:.7;font-style:italic}.cm small{display:block;margin-top:6px;font-size:12px;opacity:.6}.cm:focus{outline:none;border-color:#fff;box-shadow:0 0 0 2px #fff}.crow2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#cPhotoPrev{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}#cPhotoPrev[hidden]{display:none}#cPhotoPrev img{height:64px;border-radius:8px;border:1px solid rgba(255,255,255,.4)}';
   document.head.appendChild(css);
   var ask=P.querySelector('.cask');
   var row=document.createElement('div'); row.className='crow2';
-  row.innerHTML='<button class="vbtn hot" data-nav id="cCam">📷 Picture</button><button class="vbtn" data-nav id="cSay" hidden>🔊 Read answer</button><button class="vbtn" data-nav id="cClear" hidden>New chat</button><button class="vbtn" data-nav id="cModel" hidden></button>';
+  row.innerHTML='<button class="vbtn hot" data-nav id="cCam">📷 Picture</button><button class="vbtn" data-nav id="cTalk" hidden>🎙 Talk</button><button class="vbtn hot" data-nav id="cStop" hidden>■ Stop</button><button class="vbtn" data-nav id="cSay" hidden>🔊 Read answer</button><button class="vbtn" data-nav id="cClear" hidden>Clear chat</button><button class="vbtn" data-nav id="cSpeak" hidden></button><button class="vbtn" data-nav id="cModel" hidden></button>';
   var prev=document.createElement('div'); prev.id='cPhotoPrev'; prev.hidden=true; prev.innerHTML='<img alt="Photo to send"><span>Photo ready. Ask a question or tap Ask.</span><button class="vbtn clr" data-nav id="cPhotoX" aria-label="Remove photo">✕</button>';
   var tag=document.createElement('div'); tag.className='ilabel'; tag.textContent='Answers in the hub by Claude · 📷 to ask about a picture'; ask.parentNode.insertBefore(tag, ask); var chat=document.createElement('div'); chat.id='cChat'; chat.setAttribute('aria-live','polite');
   var file=document.createElement('input'); file.type='file'; file.accept='image/*'; file.setAttribute('capture','environment'); file.hidden=true;
@@ -2054,52 +2190,112 @@
   setup.innerHTML='<div style="font-size:15px;margin-bottom:8px">Claude in the hub: paste your Claude API key once (platform.claude.com → API keys). It stays only on this device. <b>No key yet?</b> Ask still works – it opens regular Claude.</div><input id="gKeyIn" data-nav autocomplete="off" spellcheck="false" placeholder="sk-ant-… Claude key" style="width:100%;font-size:17px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:inherit"><div class="crow2"><button class="vbtn hot" data-nav id="gKeySave">Save key</button></div>';
   function showSetup(){ setup.hidden=!!gkey(); }
   ask.parentNode.insertBefore(setup, ask); showSetup();
-  setup.addEventListener('click',function(e){ if(e.target.id!=='gKeySave') return; e.stopImmediatePropagation(); var v=document.getElementById('gKeyIn').value.replace(/\s+/g,''); if(v.length<20||v.indexOf('sk-ant-')!==0){ msg('That key looks too short. Check it and try again.'); return; } try{ localStorage.setItem(GK,v); }catch(err){} document.getElementById('gKeyIn').value=''; showSetup(); msg('Claude key saved. Ask away – 📷 works now too.'); var mb=document.getElementById('cModel'); if(mb) mb.hidden=false; q.focus(); },true);
-  var SYSTEM='You are a study helper inside Victor\'s smart-glasses hub. Victor is a Dallas College student preparing for the HESI A2 (Dec 22, 2026) and the radiology program. Keep answers short and easy to read on a tiny screen: two or three short points at a time, plain words, no tables.';
+  setup.addEventListener('click',function(e){ if(e.target.id!=='gKeySave') return; e.stopImmediatePropagation(); var v=document.getElementById('gKeyIn').value.replace(/\s+/g,''); if(v.length<20||v.indexOf('sk-ant-')!==0){ msg('That key looks too short. Check it and try again.'); return; } try{ localStorage.setItem(GK,v); }catch(err){} document.getElementById('gKeyIn').value=''; showSetup(); msg('Claude key saved. Ask away – 📷 works now too.'); buttons(); q.focus(); },true);
+  var SYSTEM='You are a study helper inside Victor\'s smart-glasses hub. Victor is a Dallas College student working on radiology and math. Answers are shown on a tiny screen and may be read out loud: two or three short points at a time, plain words, no tables, no markdown.';
   function toGemini(list){ return list.map(function(m){ var parts; if(typeof m.content==='string') parts=[{text:m.content}]; else parts=m.content.map(function(c){ return c.type==='image'?{inline_data:{mime_type:c.source.media_type,data:c.source.data}}:{text:c.text}; }); return {role:m.role==='assistant'?'model':'user',parts:parts}; }); }
   function msg(t){ var m=document.getElementById('cMsg'); if(m) m.textContent=t; }
   function bubble(cls, text, img){ var d=document.createElement('div'); d.className='cm '+cls; if(img){ var i=new Image(); i.src=img; d.appendChild(i); } d.appendChild(document.createTextNode(text)); chat.appendChild(d); d.scrollIntoView({block:'nearest'}); return d; }
   function shrink(f){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ var im=new Image(); im.onload=function(){ var s=Math.min(1,1280/Math.max(im.width,im.height)); var c=document.createElement('canvas'); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.82)); }; im.onerror=rej; im.src=r.result; }; r.onerror=rej; r.readAsDataURL(f); }); }
   file.addEventListener('change', async function(){ var f=file.files&&file.files[0]; file.value=''; if(!f) return; try{ photo=await shrink(f); prev.querySelector('img').src=photo; prev.hidden=false; q.focus(); msg(''); }catch(e){ msg('Couldn’t read that picture. Try another.'); } });
-  async function send(text){
+  /* ---- Live answers, read-aloud and hands-free talk: adapted from claude-glasses by Rodolfo Alves Patrício da Costa (MIT, see claude/LICENSE.txt) ---- */
+  var HK='victor-claude-chat', SK='victor-claude-speak', ctl=null, hands=false, empty=0;
+  var canTalk='speechSynthesis' in window, SR=window.SpeechRecognition||window.webkitSpeechRecognition, el=function(id){ return document.getElementById(id); };
+  var speakOn=function(){ try{ return localStorage.getItem(SK)==='1'; }catch(e){ return false; } };
+  function keepChat(){ hist=hist.slice(-20); while(hist.length&&hist[0].role!=='user') hist.shift(); try{ localStorage.setItem(HK,JSON.stringify(hist)); }catch(e){} }
+  // reading out loud, one sentence at a time, while the rest is still being written
+  var voice={line:[],on:false,open:false,guard:0,now:null};
+  function speakable(s){ return s.replace(/[*_#`>]+/g,'').replace(/\s+/g,' ').trim(); }
+  function speak(s){ s=speakable(s); if(s&&canTalk){ voice.line.push(s); pump(); } }
+  function pump(){
+    if(voice.on) return;
+    if(!voice.line.length){ if(!voice.open) spoken(); return; }
+    var s=voice.line.shift(), u=new SpeechSynthesisUtterance(s), done=false; voice.on=true; voice.now=u; u.rate=1.02;
+    var v=speechSynthesis.getVoices().filter(function(x){ return /^en/i.test(x.lang); }), best=v.filter(function(x){ return /natural|neural|premium|enhanced|google us|samantha|aria|jenny/i.test(x.name); })[0]||v[0]; if(best) u.voice=best;
+    function next(){ if(done) return; done=true; clearTimeout(voice.guard); voice.on=false; pump(); }
+    u.onend=next; u.onerror=next; voice.guard=setTimeout(next,Math.max(5000,s.length*130)); // some devices never say a sentence is over
+    try{ speechSynthesis.speak(u); }catch(e){ next(); }
+  }
+  function hush(){ voice.line=[]; voice.open=false; clearTimeout(voice.guard); if(voice.now){ voice.now.onend=voice.now.onerror=null; } voice.now=null; voice.on=false; if(canTalk) try{ speechSynthesis.cancel(); }catch(e){} }
+  function spoken(){ if(hands&&!busy) setTimeout(function(){ if(hands&&!busy) listen(); },350); else buttons(); }
+  // listening
+  var ear=null;
+  function listen(){
+    if(!SR||ear) return; hush(); var r, text='', heard=false, t=0; try{ r=new SR(); }catch(e){ return; }
+    ear=r; r.lang='en-US'; r.interimResults=true; r.maxAlternatives=1; msg('🎙 Listening…'); buttons();
+    var quiet=function(ms){ clearTimeout(t); t=setTimeout(function(){ try{ r.stop(); }catch(e){} },ms); }; quiet(9000);
+    r.onresult=function(e){ text=''; for(var i=0;i<e.results.length;i++) text+=e.results[i][0].transcript+' '; q.value=text.trim(); heard=true; quiet(1800); };
+    r.onerror=function(e){ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ hands=false; msg('The microphone is blocked here. Tap the box and speak into it instead.'); } };
+    r.onend=function(){ clearTimeout(t); if(ear!==r) return; ear=null; text=text.trim();
+      if(heard&&text){ empty=0; msg(''); if(/^(stop|stop talking|that'?s all|goodbye)\.?$/i.test(text)){ q.value=''; quit(); return; } send(text,true); }
+      else if(hands&&++empty<2) listen(); else { if(hands) msg('I stopped listening. Press Talk to go again.'); hands=false; buttons(); } };
+    try{ r.start(); }catch(e){ ear=null; buttons(); }
+  }
+  function quit(){ hands=false; if(ear){ var r=ear; ear=null; try{ r.abort(); }catch(e){} } if(ctl) ctl.abort(); hush(); msg(''); buttons(); }
+  function buttons(){
+    var live=busy||hands||!!ear||voice.on||voice.line.length>0;
+    el('cStop').hidden=!live; el('cSay').hidden=live||!lastAnswer||!canTalk; el('cClear').hidden=!hist.length||busy; el('cTalk').hidden=!SR||!gkey()||live; el('cSpeak').hidden=!canTalk||!gkey(); el('cSpeak').textContent=speakOn()?'🔊 Speaks answers: on':'🔈 Speaks answers: off'; el('cModel').hidden=!gkey();
+  }
+  // a finished answer is cut into short pages, so the arrows move through it a page at a time
+  function pages(box,text){
+    var out=[], cur=''; text.replace(/\*\*|__|^#+ /gm,'').split(/\n+/).forEach(function(p){ if(cur&&(cur+p).length>300){ out.push(cur); cur=''; } cur+=(cur?'\n':'')+p; while(cur.length>420){ var k=cur.lastIndexOf('. ',400); k=k>120?k+1:400; out.push(cur.slice(0,k)); cur=cur.slice(k).trim(); } }); if(cur) out.push(cur);
+    var made=out.map(function(p,i){ var d=document.createElement('div'); d.className='cm a'; d.tabIndex=0; d.setAttribute('data-nav',''); d.textContent=p; if(out.length>1){ var n=document.createElement('small'); n.textContent=(i+1)+' of '+out.length; d.appendChild(n); } return d; });
+    made.forEach(function(d){ box.parentNode.insertBefore(d,box); }); box.remove(); return made;
+  }
+  function trouble(status,type,text){
+    if(status===401){ try{ localStorage.removeItem(GK); }catch(e){} showSetup(); return 'Claude didn’t accept that key. Add it again above.'; }
+    if(/credit|billing|balance/i.test(text||'')) return 'Your Claude account needs credits first (platform.claude.com → Billing). Until then, use Open Claude below.';
+    if(status===429||status===529||type==='overloaded_error'||type==='rate_limit_error') return 'Claude is busy right now. Try again in a minute.';
+    if(status===413) return 'That picture is too big. Try another.';
+    return 'Claude couldn’t answer: '+(text||('error '+status));
+  }
+  async function send(text,aloud){
     if(busy) return;
     text=(text||'').trim();
     if(!text && !photo){ msg('Tap the box and speak your question, or add a picture.'); q.focus(); return; }
-    var key=gkey(); if(!key){ showSetup(); msg('Pictures need your Claude key (one time) – add it above. Without a key, Ask opens regular Claude.'); document.getElementById('gKeyIn').focus(); return; }
+    var key=gkey(); if(!key){ showSetup(); msg('Pictures need your Claude key (one time) – add it above. Without a key, Ask opens regular Claude.'); el('gKeyIn').focus(); return; }
     if(!text) text='What is in this picture? Explain what matters for my studying.';
-    var content=text;
+    var content=text; hush(); aloud=(aloud||hands||speakOn())&&canTalk;
     if(photo) content=[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:photo.split(',')[1]}},{type:'text',text:text}];
     bubble('u', text, photo);
-    var sendHist=hist.concat([{role:'user',content:content}]);
-    hist.push({role:'user',content:photo?('[sent a picture] '+text):text});
+    var past=hist.slice(-16); while(past.length&&past[0].role!=='user') past.shift();
+    var sendHist=past.concat([{role:'user',content:content}]), mine={role:'user',content:photo?('[sent a picture] '+text):text};
     photo=null; prev.hidden=true; q.value=''; msg('');
-    busy=true; var w=bubble('a wait','Thinking…');
+    busy=true; ctl=new AbortController(); voice.open=aloud; buttons(); el('cStop').focus();
+    var w=bubble('a wait','Thinking…'), answer='', rest='', why='', problem='', me=ctl;
+    function piece(p){ answer+=p; if(w.classList.contains('wait')) w.className='cm a'; w.textContent=answer.replace(/\*\*/g,''); w.scrollIntoView({block:'end'}); if(!aloud) return; rest+=p; var m; while((m=rest.match(/^([\s\S]*?[.!?:;]["')\]]?)(\s+)/))){ speak(m[1]); rest=rest.slice(m[0].length); } }
+    function lines(block){ block.split('\n').forEach(function(l){ if(l.indexOf('data:')!==0) return; var ev; try{ ev=JSON.parse(l.slice(5)); }catch(e){ return; }
+      if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta') piece(ev.delta.text); else if(ev.type==='message_delta'&&ev.delta) why=ev.delta.stop_reason||why; else if(ev.type==='error') problem=trouble(0,ev.error&&ev.error.type,ev.error&&ev.error.message); }); }
     try{
-      var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model()[0],max_tokens:800,system:SYSTEM,messages:sendHist})});
-      var g={}; try{ g=await r.json(); }catch(e){}
-      var d={text:(g.content||[]).filter(function(x){return x.type==='text'}).map(function(x){return x.text}).join('').trim(), error:g.error&&g.error.message};
-      if(r.ok && d.text){ w.className='cm a'; w.textContent=d.text; lastAnswer=d.text; hist.push({role:'assistant',content:d.text}); document.getElementById('cSay').hidden=!('speechSynthesis' in window); document.getElementById('cClear').hidden=false; document.getElementById('cSay').focus(); }
-      else { hist.pop(); w.className='cm a';
-        if(r.status===401||r.status===403){ try{ localStorage.removeItem(GK); }catch(e){} showSetup(); w.textContent='Claude didn’t accept that key. Add it again above.'; }
-        else if(/credit|billing|balance/i.test(d.error||'')) w.textContent='Your Claude account needs credits first (platform.claude.com → Billing). Until then, Ask without a picture opens regular Claude.';
-        else if(r.status===429||r.status===529) w.textContent='Claude is busy right now. Try again in a minute.';
-        else w.textContent='Claude couldn’t answer: '+(d.error||('error '+r.status)); }
-    }catch(e){ hist.pop(); w.className='cm a'; w.textContent='No connection. Try again in a moment.'; }
-    busy=false;
+      var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:me.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model()[0],max_tokens:4000,stream:true,output_config:{effort:'low'},system:SYSTEM,messages:sendHist})});
+      if(!r.ok){ var g={}; try{ g=await r.json(); }catch(e){} problem=trouble(r.status,g.error&&g.error.type,g.error&&g.error.message); }
+      else { var rd=r.body.getReader(), dec=new TextDecoder(), buf=''; for(;;){ var x=await rd.read(); if(x.done) break; buf+=dec.decode(x.value,{stream:true}); var cut=buf.lastIndexOf('\n'); if(cut>=0){ lines(buf.slice(0,cut)); buf=buf.slice(cut+1); } } lines(buf); }
+      if(why==='refusal'){ problem='Claude can’t help with that one. Try asking another way.'; answer=''; }
+      else if(why==='max_tokens'&&answer) piece(' … (say “go on” for more)');
+    }catch(e){ if(!me.signal.aborted) problem=answer?'The connection dropped partway.':'No connection. Try again in a moment.'; }
+    busy=false; ctl=null; answer=answer.trim();
+    if(answer){ if(rest.trim()&&!me.signal.aborted) speak(rest); lastAnswer=answer; hist.push(mine,{role:'assistant',content:answer}); keepChat(); var ps=pages(w,answer); if(problem) msg(problem); ps[0].focus({preventScroll:true}); ps[0].scrollIntoView({block:'start'}); }
+    else { hush(); hands=false; if(me.signal.aborted&&!problem){ w.remove(); msg('Stopped.'); } else w.className='cm a',w.textContent=problem||'Claude sent back nothing. Try again.'; q.focus(); }
+    voice.open=false; buttons(); if(answer&&!voice.on&&!voice.line.length) spoken();
   }
   // Take over Ask, Enter and Quick asks so answers show right here in the hub
   P.addEventListener('click',function(e){
-    var b=e.target.closest('button'); if(!b) return;
-    if(b.id==='cGo'){ if(!gkey() && !photo) return; e.stopImmediatePropagation(); e.preventDefault(); send(q.value); return; }
-    if(b.dataset.q!=null && QUICK[+b.dataset.q]){ if(!gkey()) return; e.stopImmediatePropagation(); e.preventDefault(); send(QUICK[+b.dataset.q][1]); return; }
-    if(b.id==='cModel'){ e.stopImmediatePropagation(); var i=(MODELS.indexOf(model())+1)%MODELS.length; try{ localStorage.setItem(MK,MODELS[i][0]); }catch(err){} b.textContent='Model: '+MODELS[i][1]; return; }
-    if(b.id==='cCam'){ e.stopImmediatePropagation(); file.click(); return; }
-    if(b.id==='cPhotoX'){ e.stopImmediatePropagation(); photo=null; prev.hidden=true; return; }
-    if(b.id==='cSay'){ e.stopImmediatePropagation(); try{ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(lastAnswer)); }catch(err){} return; }
-    if(b.id==='cClear'){ e.stopImmediatePropagation(); hist=[]; chat.innerHTML=''; lastAnswer=''; document.getElementById('cSay').hidden=true; b.hidden=true; q.focus(); return; }
+    var b=e.target.closest('button'); if(!b) return; var own=function(){ e.stopImmediatePropagation(); e.preventDefault(); };
+    if(b.id==='cBack'){ quit(); return; }
+    if(b.id==='cGo'){ if(!gkey() && !photo) return; own(); send(q.value); return; }
+    if(b.dataset.q!=null && QUICK[+b.dataset.q]){ if(!gkey()) return; own(); send(QUICK[+b.dataset.q][1]); return; }
+    if(b.id==='cTalk'||(b.dataset.c==='voice'&&SR&&gkey())){ own(); if(canTalk) try{ var u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(err){} hands=true; empty=0; listen(); el('cStop').focus(); return; }
+    if(b.id==='cStop'){ own(); quit(); q.focus(); return; }
+    if(b.id==='cSpeak'){ own(); try{ localStorage.setItem(SK,speakOn()?'0':'1'); }catch(err){} if(!speakOn()) hush(); buttons(); return; }
+    if(b.id==='cModel'){ own(); var i=(MODELS.indexOf(model())+1)%MODELS.length; try{ localStorage.setItem(MK,MODELS[i][0]); }catch(err){} b.textContent='Model: '+MODELS[i][1]; return; }
+    if(b.id==='cCam'){ own(); file.click(); return; }
+    if(b.id==='cPhotoX'){ own(); photo=null; prev.hidden=true; q.focus(); return; }
+    if(b.id==='cSay'){ own(); hush(); lastAnswer.split(/(?<=[.!?])\s+/).forEach(speak); buttons(); el('cStop').focus(); return; }
+    if(b.id==='cClear'){ own(); hist=[]; keepChat(); chat.innerHTML=''; lastAnswer=''; buttons(); q.focus(); return; }
   },true);
+  document.addEventListener('keydown',function(e){ if(!P.hidden&&e.key==='Escape'&&(busy||ear||hands||voice.on)){ e.preventDefault(); e.stopImmediatePropagation(); quit(); q.focus(); } },true); // first Back stops Claude, the next leaves
   q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ if(!gkey() && !photo) return; e.preventDefault(); e.stopImmediatePropagation(); send(q.value); } },true);
-  (function(){ var mb=document.getElementById('cModel'); mb.textContent='Model: '+model()[1]; mb.hidden=!gkey(); })();
+  // the last chat is still here when you come back
+  (function(){ try{ hist=JSON.parse(localStorage.getItem(HK))||[]; }catch(e){ hist=[]; } hist.forEach(function(m){ if(m.role==='user') bubble('u',m.content); else { lastAnswer=m.content; pages(bubble('a',''),m.content); } }); el('cModel').textContent='Model: '+model()[1]; buttons(); })();
 })();
 </script>
 <script>
