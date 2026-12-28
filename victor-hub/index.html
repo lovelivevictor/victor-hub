@@ -451,9 +451,6 @@
       <div>
         <div class="clock" id="clock"></div>
         <div class="date" id="date"></div>
-        <div class="counts">
-          <div class="count"><b id="cHesi">–</b><span>days to HESI</span></div>
-        </div>
       </div>
     </div>
     <div class="focus-row"><span class="tag">Focus</span><span id="focus"></span></div>
@@ -464,7 +461,7 @@
   <!-- To add a shortcut: copy one <a class="tile"> line, change href, data-icon, --c colour and name. -->
   <nav class="grid" id="grid">
     <a class="pane tile" style="--c:#ff3b30" data-icon="yt" data-panel="videos" href="#videos">Videos</a>
-    <a class="pane tile" style="--c:#30c75a" data-icon="cap" data-panel="study" href="#study">Radiology</a>
+    <a class="pane tile" style="--c:#30c75a" data-icon="cap" data-panel="study" href="#study">Education</a>
     <a class="pane tile" style="--c:#2f7bff" data-icon="doc" data-panel="homework" href="#homework">Homework</a>
     <a class="pane tile" style="--c:#ff8a3d" data-icon="ai" data-panel="claude" href="#claude">Claude</a>
     <a class="pane tile" style="--c:#ffbf1f" data-icon="mail" data-panel="email" href="#email">Email</a>
@@ -497,10 +494,10 @@
 </section>
 
 <!-- Radiology study: flashcards built for the glasses (D-pad, big text, bright focus) -->
-<section id="study" class="vpanel" hidden aria-label="Radiology flashcards">
+<section id="study" class="vpanel" hidden aria-label="Education">
   <div class="vbar">
     <button class="vbtn" id="sBack" data-nav>‹ Back</button>
-    <div class="vtitle" id="sTitle">Radiology</div>
+    <div class="vtitle" id="sTitle">Education</div>
     <div class="sprog" id="sProg"></div>
     <button class="vbtn spk" data-nav data-say="study" aria-label="Read aloud">🔊</button>
   </div>
@@ -662,8 +659,6 @@
     const h = now.getHours();
     greeting.textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Victor';
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const days = d => Math.max(0, Math.round((d - today) / 86400000));
-    cHesi.textContent = days(new Date(2026, 11, 22));
     const focusLines = [ // Sunday first
       'Plan the week, then Heartland Blues at 4 PM.',
       '20 minutes of HESI vocab before work.',
@@ -992,9 +987,13 @@
   let deck = null, queue = [], qi = 0, round = { know: 0, learn: 0 };
 
   function renderDecks() {
-    document.getElementById('sTitle').textContent = 'Radiology';
+    document.getElementById('sTitle').textContent = 'Education';
     document.getElementById('sProg').textContent = '';
-    sDecks.innerHTML = `<button class="vitem deck walkbtn" data-nav data-walk="1"><b>▶ Ch 6–7 Animated Walkthrough</b>
+    sDecks.innerHTML = `<div class="ilabel">Math</div><button class="vitem deck" data-nav data-page="math/index.html"><b>Trigonometry</b>
+        <small>MATH 1316: 29 lessons with 3D pictures, games and quizzes</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=biz"><b>Business Math</b>
+        <small>MATH 1324: 18 lessons</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=fin"><b>Finance Math</b>
+        <small>Interest, savings and loans: 8 lessons</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=clep"><b>CLEP Precalculus</b>
+        <small>32 lessons, drills and two timed practice tests</small></button><div class="ilabel">Radiology</div><button class="vitem deck walkbtn" data-nav data-walk="1"><b>▶ Ch 6–7 Animated Walkthrough</b>
         <small>16 steps from your X-ray Production page · swipe through</small></button>` + RAD.map((d, di) => {
       const n = d.cards.length, c = { know: 0, learn: 0 };
       d.cards.forEach((_, i) => { const s = state(d, i); if (s in c) c[s]++; });
@@ -1223,7 +1222,7 @@
     const f = () => { try { wFrame.contentWindow.focus(); } catch (err) {} };
     wFrame.addEventListener('load', f, { once: true }); setTimeout(f, 300);
   }
-  function closeWalk() { wPanel.hidden = true; sDecks.querySelector('.deck').focus(); }
+  function closeWalk() { wPanel.hidden = true; sDecks.querySelector('[data-walk]').focus(); }
   addEventListener('message', e => { if (e.data && e.data.hub === 'closeWalk') closeWalk(); });
 
   // ---------- Maps: Google's embed map inside the hub, driven only by these buttons ----------
@@ -2024,7 +2023,7 @@
     if(!decks||decks.querySelector('.hentry')) return;
     var b=document.createElement('button'); b.className='vbtn hentry'; b.setAttribute('data-nav','');
     b.innerHTML='HESI A2 Study Hub<span>A&amp;P · Chemistry · Math · English · games · practice test</span>';
-    b.setAttribute('data-page','hesi/index.html'); decks.insertBefore(b,decks.firstChild);
+    b.setAttribute('data-page','hesi/index.html'); decks.insertBefore(b,decks.querySelector('[data-walk]')||decks.firstChild);
   }
   if(decks){ addEntry(); new MutationObserver(addEntry).observe(decks,{childList:true}); }
   if(location.hash==='#hesi') setTimeout(function(){ var e=document.querySelector('.hentry'); if(e) e.click(); },400);
@@ -2110,7 +2109,7 @@
   css.textContent='#hesiFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#11141b}.hnew{border-color:#ffbf1f!important}';
   document.head.appendChild(css);
   var last=null;
-  function openPage(p){ var f=document.getElementById('hesiFrame'); if(!f){ f=document.createElement('iframe'); f.id='hesiFrame'; f.title='HESI study'; document.body.appendChild(f); } f.src=p+'?v='+Date.now(); f.hidden=false; setTimeout(function(){ try{ f.focus(); f.contentWindow.focus(); }catch(e){} },400); }
+  function openPage(p){ var f=document.getElementById('hesiFrame'); if(!f){ f=document.createElement('iframe'); f.id='hesiFrame'; f.title='Study page'; document.body.appendChild(f); } f.src=p+(p.indexOf('?')<0?'?':'&')+'v='+Date.now(); f.hidden=false; setTimeout(function(){ try{ f.focus(); f.contentWindow.focus(); }catch(e){} },400); }
   function closePage(){ var f=document.getElementById('hesiFrame'); if(f){ f.remove(); } if(last&&document.body.contains(last)) last.focus(); }
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-page]'); if(!b) return; e.preventDefault(); e.stopPropagation(); last=b; openPage(b.getAttribute('data-page')); },true);
   window.addEventListener('message',function(e){ if(e.data==='hesiClose') closePage(); });
