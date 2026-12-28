@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Walk through the app</title>
+<!-- app.html?course=trig&l=4,5 opens lessons in the real app at glasses size and computer size, presses everything and reports. &l=home tests the menu, reviews and final test. -->
+<style>body{background:#000;color:#eee;font:14px "Segoe UI",sans-serif;margin:0}.bad{color:#ff8a7a}.ok{color:#63d68b}iframe{border:0;display:block}</style></head>
+<body><div id="out">Running…</div><iframe id="f" width="600" height="600"></iframe>
+<script>
+const A=new URLSearchParams(location.search),cid=A.get("course")||"trig",fr=document.getElementById("f"),fails=[];let n=0,where="";
+const T=(ok,m)=>{n++;if(!ok)fails.push(where+": "+m);return ok},wait=ms=>new Promise(r=>setTimeout(r,ms));
+let W,D;const $$=s=>[...D.querySelectorAll(s)],$=s=>D.querySelector(s);
+async function open(q,w){fr.width=w;fr.height=w===600?600:850;await new Promise(ok=>{fr.onload=ok;fr.src=`../index.html?still&course=${cid}${q}`});W=fr.contentWindow;D=fr.contentDocument;W.addEventListener("error",e=>T(false,"page error: "+e.message));W.addEventListener("unhandledrejection",e=>T(false,"page error: "+(e.reason&&e.reason.message)));for(let i=0;i<80&&!(W.MathApp&&!/Loading/.test($("#app").textContent)&&$("button"));i++)await wait(25)}
+const key=k=>{const e=D.activeElement||D.body;e.dispatchEvent(new W.KeyboardEvent("keydown",{key:k,bubbles:true,cancelable:true}));if(k==="Enter"&&e.click)e.click()};
+/* one glasses screen: picture there, words there, nothing cut off, highlight on a button, every button reachable with arrows */
+function look(name){
+  const pic=$(".pic");if(pic){const c=pic.querySelector("canvas"),s=pic.querySelector("svg");T(!!(c||s),name+" has no picture");const r=pic.getBoundingClientRect();T(r.width>150&&r.height>110,name+` picture is too small (${r.width|0}x${r.height|0})`)}
+  T(!/undefined|NaN|\[object|\{[scatb]:/.test($("#app").innerText.replace(/(is|are|it) undefined/g,"")),name+" shows a stray word");
+  for(const b of $$("button,h2,.say p,.say small")){if(b.offsetParent===null)continue;const r=b.getBoundingClientRect();if(!r.width)continue;T(r.left>=-1&&r.right<=601&&r.top>=-1&&r.bottom<=601,`${name}: "${b.textContent.slice(0,40)}" is cut off (${r.top|0} to ${r.bottom|0})`);if(b.tagName==="BUTTON")T(b.scrollWidth<=b.clientWidth+2,`${name}: words spill out of the button "${b.textContent.slice(0,40)}"`)}
+  const say=$(".say h2"),sp=$(".say p"),bt=$(".btns .btn");if(sp&&bt)T(sp.getBoundingClientRect().bottom<=bt.getBoundingClientRect().top+1,name+" words run into the buttons");if(say&&pic)T(say.getBoundingClientRect().top>=pic.getBoundingClientRect().bottom-1||say.getBoundingClientRect().left>=pic.getBoundingClientRect().right-1,name+" title sits on the picture");
+  T(D.activeElement&&D.activeElement.tagName==="BUTTON",name+" has no highlight")}
+const reach=name=>{const all=$$("button").filter(b=>!b.disabled&&b.offsetParent!==null),seen=new Set();for(let i=0;i<60;i++)key("ArrowUp");for(let i=0;i<all.length+1;i++){seen.add(D.activeElement);key("ArrowDown")}T(all.every(b=>seen.has(b)),name+": arrows cannot reach every button")};
+const press=t=>{const b=$$(".btns .btn").find(b=>typeof t==="number"?b.dataset.i===String(t):b.textContent.includes(t));if(!T(!!b,"no button "+t))return false;b.click();return true};
+async function lesson(id){where="Lesson "+id;await open(`&l=${id}&view=quick`,600);const M=W.MathApp,S=M.screens;if(!T(S&&S.length>20,"opens in Quick view"))return;
+  for(let i=0;i<S.length;i++){const s=S[i],nm=`screen ${i+1} ${s.name}`;M.quick(i);look(nm);if(i%6===0||s.act)reach(nm);
+    if(s.run&&!s.act)for(let k=0;k<4;k++){press(k%2);look(nm+" pressed")}
+    if(s.name==="Quiz"){for(let k=0;k<5;k++){press(0);look(nm+" answer");press(k<4?"Next":"score")}look(nm+" score");T(/You got \d of 5/.test($(".say").innerText),"quiz shows a score")}
+    if(s.name==="Practice")for(let k=0;k<12;k++){look(nm+" problem "+k);press(k%Math.min(3,$$(".btns .btn").length));look(nm+" explained "+k);press("New problem")}
+    if(s.name==="Flashcards"){const c=M.lesson.cards.length;for(let k=0;k<c;k++){look(nm+" front");press("Flip");look(nm+" back");press(k%3?"Know":"Still")}T(/still learning/i.test($(".say").innerText),"cards end with a count");press("Replay");look(nm+" replay")}
+    if(s.name==="Game"){press("Start");for(let k=0;k<140;k++){look(nm+" turn "+k);if(/Best|right the first time/.test($(".say p").innerText))break;const b=$$(".btns .btn");(b.find(x=>/Lock in|Next|score|Try again/i.test(x.textContent)&&(k%2||!/Lock/.test(x.textContent)))||b[k%b.length]).click()}T(/Play again/.test($(".btns").innerText),"game reaches its end")}
+    if(M.lesson.lab&&s.first&&s.act&&s.name===(M.lesson.lab.nav||"Wheel lab")){const c=$$(".btns .btn").length;for(let k=0;k<c;k++){press(k);look(nm+" button "+k)}}
+    if(i%8===0)await wait(1)}
+  /* leave in the middle and come back */
+  M.quick(7);const m=W.Save.lesson(cid,id);T(m.screen===7&&m.quiz&&m.practice.tried>=12,"progress is saved");await open(`&l=${id}&view=quick`,600);T(W.MathApp.screens.length&&new RegExp("^8/").test($(".qtop span").textContent),"comes back to the same screen");
+  /* full lecture, small and large */
+  for(const w of [600,1360]){await open(`&l=${id}&view=full`,w);const st=W.MathApp.lesson.steps.length;T($$("section").length===8+!!W.MathApp.lesson.explore+!!W.MathApp.lesson.lab,"Full lecture has all its parts at "+w);T(D.documentElement.scrollWidth<=w+1,`Full lecture is wider than the screen at ${w} (${D.documentElement.scrollWidth})`);
+    for(let k=0;k<=st;k++){W.MathApp.full(k);W.MathApp.scene.draw();T($("#panel h2").textContent.length>2,"step "+k);T($$("#panel .def svg").length>=(k?1:0),"step "+k+" pictures its words");T(!/undefined|NaN/.test($(".read").innerText),"step "+k+" numbers");const p=W.MathApp.lesson.steps[k-1];if(k&&p.p)for(const q in p.p)T(W.MathApp.scene.p[q]===p.p[q],"step "+k+" sets "+q)}
+    $$("[data-ctl]").forEach(x=>{for(const v of [x.min,x.max]){x.value=v;x.dispatchEvent(new W.Event("input",{bubbles:true}));W.MathApp.scene.draw();T(!/undefined|NaN/.test($(".read").innerText),"slider "+x.dataset.ctl+" at "+v)}});$$("[data-v],[data-m],[data-z]").forEach(b=>{b.click();W.MathApp.scene.draw()});
+    $$("[data-var]").forEach(x=>{for(const v of [x.min,x.max]){x.value=v;x.dispatchEvent(new W.Event("input",{bubbles:true}));T(!!x.closest("figure").querySelector("svg"),"variable slider picture")}});await wait(1)}}
+async function menu(){where="Menu";await open("",600);const rows=$$("[data-l]"),rv=$$("[data-rv]:not(:disabled)");T(rows.length>5,"lists lessons");T(D.documentElement.scrollWidth<=601,"fits across");reach("menu");
+  for(const k of rv.map(b=>b.dataset.rv)){where="Review "+k;W.MathApp.home();$(`[data-rv="${k}"]`).click();for(let i=0;i<200&&/Loading/.test($("#host").innerText);i++)await wait(20);const N=k==="final"?25:10;for(let i=0;i<N;i++){look("question "+(i+1));T($("#rn").textContent===`${i+1}/${N}`,"counts questions");press(i%2);look("answer "+(i+1));press(i<N-1?"Next":"score")}look("score");T($(".btns").innerText.includes("New set"),"offers a new set");key("Escape");T(!!$("[data-l]"),"Escape goes back to the menu");T(/Best \d/.test($(`[data-rv="${k}"]`).innerText),"saves the best score")}
+  where="Computer size menu";await open("",1360);T(D.documentElement.scrollWidth<=1361,"fits across")}
+(async()=>{try{for(const l of (A.get("l")||"home").split(","))l==="home"?await menu():await lesson(l)}catch(e){fails.push(where+": stopped: "+e.message+" "+(e.stack||"").split("\n")[1])}
+const u=[...new Set(fails)];document.getElementById("out").innerHTML=`<p class="${u.length?"bad":"ok"}">RESULT ${n} checks, ${u.length} failed</p>`+u.slice(0,60).map(f=>`<p class="bad">${f.replace(/</g,"&lt;")}</p>`).join("")+"<!--END-->"})();
+</script></body></html>

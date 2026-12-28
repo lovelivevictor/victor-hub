@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hub robot</title>
+<!-- Opens the real hub at glasses size, goes hub > Education > each math course > a lesson > back, and opens the other hub sections. ?w=1280&h=800 for a computer. ?shot=edu stops on the Education list. -->
+<style>body{background:#000;color:#eee;font:14px "Segoe UI",sans-serif;margin:0}.bad{color:#ff8a7a}.ok{color:#63d68b}iframe{border:0;display:block}</style></head>
+<body><div id="out">Running…</div><iframe id="f"></iframe>
+<script>
+const A=new URLSearchParams(location.search),fr=document.getElementById("f"),fails=[];fr.width=A.get("w")||600;fr.height=A.get("h")||600;let n=0,W,D;const T=(ok,m)=>{n++;if(!ok)fails.push(m);return ok},wait=ms=>new Promise(r=>setTimeout(r,ms)),KEY="victor-math-v1";
+const $=s=>D.querySelector(s),$$=s=>[...D.querySelectorAll(s)],until=async f=>{for(let i=0;i<160;i++){try{if(f())return true}catch(e){}await wait(50)}return false};
+const press=(w,k)=>{const d=w.document,e=d.activeElement||d.body,v=new w.KeyboardEvent("keydown",{key:k,bubbles:true,cancelable:true});e.dispatchEvent(v);if(k==="Enter"&&!v.defaultPrevented&&e.click)e.click()};
+(async()=>{const keep=localStorage.getItem(KEY);try{
+  await new Promise(ok=>{fr.onload=ok;fr.src="../../index.html"});W=fr.contentWindow;D=fr.contentDocument;W.addEventListener("error",e=>{if(e.message&&e.message!=="Script error.")T(false,"hub error: "+e.message)});await wait(900);
+  const pb=$("#pBack");if(pb&&pb.offsetParent!==null)pb.click();await wait(200);
+  T(!/days? (to|until|left)[^.]{0,20}HESI|HESI[^.]{0,20}days? (to|left|until)/i.test(D.body.innerText),"HESI countdown is gone");
+  const tiles=$$("[data-panel]").map(t=>t.dataset.panel);T(tiles.includes("study"),"Education tile is there: "+tiles);T(/Education/.test($('[data-panel="study"]').textContent),"tile says Education");
+  $('[data-panel="study"]').click();await wait(1500);T($("#study")&&!$("#study").hidden,"Education opens");
+  const want=[["trig","Trigonometry",29],["biz","Business Math",18],["fin","Finance Math",8],["clep","CLEP Precalculus",32]],pages=()=>$$('#sDecks [data-page^="math/"]');T(pages().length===4,"four math buttons: "+pages().length);T(/radiology/i.test($("#sDecks").innerText)&&$$("#sDecks [data-deck]").length>0&&!!$("#sDecks [data-walk]"),"radiology is still there");T($("#study").scrollWidth<=$("#study").clientWidth+1,"sticks out sideways: "+D.documentElement.scrollWidth+" "+$$("body *").filter(e=>e.getBoundingClientRect().right>+fr.width+1).slice(0,6).map(e=>e.tagName+"."+(e.className.baseVal??e.className)+"#"+e.id+" in "+(e.closest("section")||{}).id+" "+(e.getBoundingClientRect().right|0)).join("; "));
+  if(A.has("shot")){if(A.get("shot")!=="edu"){pages()[+A.get("shot")].click();await wait(1500)}else{pages()[0].focus();pages()[0].scrollIntoView({block:"center"})}return}
+  for(let i=0;i<4;i++){const [id,name,count]=want[i],b=pages()[i];b.focus();T(D.activeElement===b,name+" can be highlighted");press(W,"Enter");
+    if(!T(await until(()=>$("#hesiFrame").contentDocument.querySelector("[data-l]")),name+" opens inside the hub"))continue;const f=$("#hesiFrame"),w=f.contentWindow,d=f.contentDocument;w.addEventListener("error",e=>T(false,name+" error: "+e.message));T(d.querySelector("h1").innerText.includes(name),name+" is the right course: "+d.querySelector("h1").innerText);const real=[...d.querySelectorAll("[data-l]")].filter(x=>/^\d+$/.test(x.dataset.l));T(real.length===count,`${name} lists ${count} lessons: ${real.length}`);
+    const l=real[Math.min(4,count-1)];l.focus();press(w,"Enter");T(await until(()=>w.MathApp.lesson&&d.querySelector("canvas,svg")),name+" lesson opens");for(let j=0;j<6&&$("#hesiFrame");j++){press(w,"Escape");await wait(120)}T(!$("#hesiFrame"),name+": Escape gets back to the hub");T(!$("#study").hidden,name+": back on the Education list")}
+  const dk=$("#sDecks [data-deck]");dk.click();await wait(200);T(!$("#sCard").hidden,"radiology cards still open");
+  /* every other page the hub opens must still be there */
+  const src=await (await fetch("../../index.html")).text(),links=[...new Set([...src.matchAll(/data-page(?:="|',')([\w\/.-]+\.html)/g)].map(m=>m[1]))];for(const p of links)T((await fetch("../../"+p,{method:"HEAD"})).ok,p+" is missing");
+  await new Promise(ok=>{fr.onload=ok;fr.src="about:blank"});await new Promise(ok=>{fr.onload=ok;fr.src="../../index.html"});W=fr.contentWindow;D=fr.contentDocument;await wait(700);if($("#pBack")&&$("#pBack").offsetParent!==null)$("#pBack").click();
+  for(const p of tiles){const t=$(`[data-panel="${p}"]`);if(!T(!!t,p+" tile is gone"))continue;const before=$$(".vpanel").filter(x=>!x.hidden).map(x=>x.id).join();t.click();await wait(1500);const after=$$(".vpanel").filter(x=>!x.hidden).map(x=>x.id).join();T(after!==""||after!==before,`tile ${p} still opens something`);for(let j=0;j<3;j++){press(W,"Escape");await wait(60)}}
+  T(true,"done");document.title="tiles "+tiles.join()+" links "+links.join()
+}catch(e){fails.push("stopped: "+e.message)}finally{if(keep===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,keep)}
+document.getElementById("out").innerHTML=`<p class="${fails.length?"bad":"ok"}">RESULT ${n} checks, ${fails.length} failed</p>`+[...new Set(fails)].map(f=>`<p class="bad">${f.replace(/</g,"&lt;")}</p>`).join("")+`<p class="ok">${document.title}</p>`})();
+</script></body></html>
