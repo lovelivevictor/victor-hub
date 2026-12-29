@@ -9,13 +9,13 @@
 
 **CLEP question bank:** 133 question patterns with changing numbers, 41 skills. Each full test has 48 questions (25 + 23). No pattern is in both tests.
 
-| Moving map, progress bars, shared progress, new Claude screen | | On branch `maps-progress-claude`, not live | Built and tested on this computer |
-| Lecture videos | 87 math lessons, 24 radiology topics | 408 videos: lectures plus short worked examples | On the same branch, not live |
-| X-ray circuit in Education | 3D walkthrough, flashcards, game | | On the same branch, not live |
+| Moving map, progress bars, shared progress, new Claude screen | | Live | Built and tested on this computer |
+| Lecture videos | 87 math lessons, 24 radiology topics | 408 videos: lectures plus short worked examples | Live |
+| X-ray circuit in Education | 3D walkthrough, flashcards, game | | Live |
 | Claude without a key | Private page on claude.ai, button in the hub | | Built. Needs Victor to press Allow once |
 
 **Next**
-1. Victor looks at the draft and says yes, then it goes live.
+1. Done: Victor said yes and it went live Dec 28, 2026.
 2. Victor tests on the glasses: courses, Practice drive, Claude.
 3. Connect the Sheet once (script in `progress-sync/Code.gs`): add it to the Sheet, deploy as a web app, paste its link in Education.
 
