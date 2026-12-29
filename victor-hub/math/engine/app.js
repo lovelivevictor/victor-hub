@@ -51,6 +51,13 @@ async function review(key,name,rows,n){
     const m=[...miss.values()].slice(0,3);h.set({fig:{k:"score",n:right,of:n},t:right===n?"Every one right":right/n>=.7?"Good work":"Worth another pass",x:m.length?"Look again at: "+m.map(r=>r[1]).join("; ")+".":"Nothing to go back over.",btns:[...(m.length?[{l:"Open "+m[0][0]+": "+m[0][1],f:()=>openLesson(m[0][0]),c:"opt"}]:[]),{l:"New set",f:()=>review(key,name,rows,n)}]})};next()}
 
 /* ---------- A host shows one picture, a line of text and buttons. Every activity runs in one, in either view. ---------- */
+/* ---------- Lecture videos: the list is in courses/videos.js, the player in engine/watch.js ---------- */
+const vids=k=>((window.VIDEOS||{})[L.course+"-"+L.id]||{})[k]||[];
+const VT={w:["Watch the lecture","real teachers"],x:["Helpful examples","worked step by step"]};
+function watchList(h,k){const v=vids(k);h.el.innerHTML=`<div class="say vsay"><h2>${VT[k][0]}</h2><small>${Watch.total(v)} total, ${VT[k][1]}</small></div>${Watch.tiles(v,k)}`;$$("[data-w]",h.el).forEach((b,i)=>b.onclick=()=>watch(k,i));if(h.q){const b=$(`[data-i="${lastVid[k]||0}"]`,h.el)||$("[data-w]",h.el);b.focus({preventScroll:true})}}
+const lastVid={};
+function watch(k,i){const from=mode,n=at;stopScene();mode="watch";Watch.open({el:app,list:vids(k),i,kind:k,cat:course.name+", lesson "+L.id,back:j=>{lastVid[k]=j;from==="full"?full(mem().step,k==="w"?"watch":"helpful"):quick(n)}})}
+
 const layout=b=>{const n=Math.max(0,...b.map(x=>K.plain(x.l).length)),opt=b.some(x=>x.c==="opt");return opt&&n>26?"one":opt&&(n>11||(n>8&&b.length>3))?"pair":b.length>3?"four":""};
 class Host{
   constructor(el,q){this.el=el;this.q=q}
@@ -119,11 +126,13 @@ function lab(h){if(L.lab.ctl)return labGen(h); // wheel console: buttons only, s
 function screens(){
   const o=[],sec=(name,deep,list)=>list.forEach((x,i)=>o.push({name,deep,first:!i,...x}));
   sec("Start","s0",[{fig:L.hook.fig||{k:"wheel",a:130,up:"?"},t:L.hook.t,x:L.hook.q}]);
+  if(vids("w").length)sec("Watch","watch",[{run:h=>watchList(h,"w"),vid:"w"}]);
   sec("Variables","vars",L.variables.flatMap(v=>[{fig:v.fig(v.ctl.val),t:`<span class="${v.cls}">${v.sym}</span>: ${v.name}`,x:`Say “${v.say}”. ${v.mean}`},{run:h=>variable(h,v)}]));
   sec("Terms","terms",L.terms.map(t=>({fig:t.fig,t:t.t,x:t.plain})));
   sec("The idea","s1",L.steps.map((s,i)=>({deep:"s"+(i+1),step:s,t:s.t,x:s.quick})));
   if(L.explore)sec(L.explore.nav||"Whole circle","explore",[{run:explore}]);
   sec("Examples","examples",L.examples.flatMap(e=>e.lines.map((l,i)=>({fig:l.fig,t:`${i+1}. ${l.b}`,x:l.t,tag:e.t}))));
+  if(vids("x").length)sec("Helpful examples","helpful",[{run:h=>watchList(h,"x"),vid:"x"}]);
   sec("Watch out","mistakes",L.mistakes.flatMap(m=>[{fig:m.badFig,t:m.t,x:m.bad,tag:"Common mistake"},{fig:m.goodFig,t:"Do this instead",x:m.good,tag:m.t}]));
   if(L.lab)sec(L.lab.nav||"Wheel lab","lab",[{run:lab,act:1}]);
   sec("Practice","practice",[{run:practice,act:1}]);
@@ -150,7 +159,7 @@ function parts(){stopScene();mode="parts";app.className="home";const f=S.filter(
 const pics=o=>fig({...o,f:o.f||26,vb:o.k?undefined:(o.show||[]).includes("tan")?"-135 -134 335 268":"-150 -134 300 268",...(o.show&&o.show.includes("arc")&&!o.al?{al:"θ"}:{})});
 function full(n,jump){
   stopScene();mode="full";Save.view="full";document.title=L.title;const ST=[{hook:1,...L.hook},...L.steps];let cur=0;
-  const D=L.scene||CIRCLE,VW=D.views||[["Front",{y:0,p:0}],["Side",{y:60,p:14}],["Above",{y:0,p:80}]],NAV=[["idea","Idea"],["vars","Variables"],["terms","Terms"],...(L.explore?[["explore",L.explore.nav||"Whole circle"]]:[]),["examples","Examples"],["mistakes","Watch out"],...(L.lab?[["lab",L.lab.nav||"Wheel lab"]]:[]),["practice","Practice"],["game","Game"],["quiz","Quiz"],["cards","Flashcards"]];
+  const D=L.scene||CIRCLE,VW=D.views||[["Front",{y:0,p:0}],["Side",{y:60,p:14}],["Above",{y:0,p:80}]],NAV=[["idea","Idea"],...(vids("w").length?[["watch","Watch"]]:[]),["vars","Variables"],["terms","Terms"],...(L.explore?[["explore",L.explore.nav||"Whole circle"]]:[]),["examples","Examples"],...(vids("x").length?[["helpful","Helpful examples"]]:[]),["mistakes","Watch out"],...(L.lab?[["lab",L.lab.nav||"Wheel lab"]]:[]),["practice","Practice"],["game","Game"],["quiz","Quiz"],["cards","Flashcards"]];
   app.className="full";
   app.innerHTML=`<div class="head"><button class="btn" id="home">‹ ${course.name}</button><h1><small>Unit ${L.unit}, Lesson ${L.id}</small>${L.title}</h1><div class="sp"><button class="btn" id="toQ">Quick view</button><button class="btn" aria-pressed="true">Full lecture</button></div></div>
   <nav class="jump" aria-label="Lesson parts">${NAV.map(([k,t])=>`<button class="btn" data-j="${k}">${t}</button>`).join("")}</nav>
@@ -159,10 +168,12 @@ function full(n,jump){
    <div class="ctl">${D.ctl.slice(0,D.shown).map(c=>`<label for="ct-${c.k}" class="${c.c||"a"}">${c.label}</label><input id="ct-${c.k}" data-ctl="${c.k}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" style="accent-color:${K.C(c.c||"a")}">`).join("")}</div>
    <div class="read"></div></div>
    <div class="panel glass" id="panel" aria-live="polite"></div></div>
+  ${vids("w").length?`<section id="watch"><h3>Watch the lecture</h3><p>${Watch.total(vids("w"))} total. Opens right here and saves your spot.</p>${Watch.tiles(vids("w"),"w")}</section>`:""}
   <section id="vars"><h3>Variables you can move</h3><p>Drag each slider and watch what changes.</p><div class="strip">${L.variables.map((v,i)=>`<figure class="glass"><div class="vp"></div><figcaption class="rs"><b><span class="${v.cls}">${v.sym}</span>: ${v.name}</b><em>Say “${v.say}”</em>${fmt(v.mean)}<span class="ud"><b>Up:</b> ${v.up}<br><b>Down:</b> ${v.down}</span></figcaption><label>${v.ctl.label}<input type="range" data-var="${i}" min="${v.ctl.min}" max="${v.ctl.max}" step="${v.ctl.step}" value="${v.ctl.val}"></label><output></output></figure>`).join("")}</div></section>
   <section id="terms"><h3>Terms in pictures</h3><p>Plain words first, then the proper math wording.</p><div class="strip">${L.terms.map(t=>`<figure class="glass rs">${pics(t.fig)}<figcaption><b>${t.t}</b>${fmt(t.plain)}<span class="ud">${fmt(t.math)}</span></figcaption></figure>`).join("")}</div></section>
   ${L.explore?`<section id="explore"><h3>${L.explore.t}</h3><p>${L.explore.x}${L.explore.fig?"":" You can click a dot too."}</p><div class="act glass"></div></section>`:""}
   <section id="examples"><h3>Worked examples</h3><p>Each line of the work is a picture.</p>${L.examples.map((e,i)=>`<div class="ex"><div class="exh"><h4>Example ${i+1}: ${e.t}</h4><button class="btn" data-ex="${i}">Play line by line</button></div><div class="strip">${e.lines.map((l,j)=>`<figure class="glass rs"><div class="ep">${pics(l.fig)}</div><figcaption><b>${j+1}. ${l.b}</b>${fmt(l.t)}</figcaption></figure>`).join("")}</div></div>`).join("")}</section>
+  ${vids("x").length?`<section id="helpful"><h3>Helpful examples</h3><p>Short videos, worked step by step.</p>${Watch.tiles(vids("x"),"x")}</section>`:""}
   <section id="mistakes"><h3>Watch out</h3>${L.mistakes.map(m=>`<div class="ex"><h4>${m.t}</h4><p>${fmt(m.why)}</p><div class="strip two"><figure class="glass rs badf">${pics({...m.badFig,f:20})}<figcaption><b>Mistake</b>${fmt(m.bad)}</figcaption></figure><figure class="glass rs okf">${pics({...m.goodFig,f:20})}<figcaption><b>Do this</b>${fmt(m.good)}</figcaption></figure></div></div>`).join("")}</section>
   ${L.lab?`<section id="lab"><h3>${L.lab.t}</h3><p>${L.lab.x}</p><div class="act glass"></div></section>`:""}
   <section id="practice"><h3>Practice</h3><p>Three starters, then as many new ones as you like.</p><div class="act glass"></div></section>
@@ -194,12 +205,13 @@ function full(n,jump){
   $$("[data-var]").forEach(inp=>{const v=L.variables[+inp.dataset.var],f=inp.closest("figure"),go=()=>{$(".vp",f).innerHTML=pics(v.fig(+inp.value));$("output",f).innerHTML=fmt(v.out(+inp.value))};inp.oninput=go;go()});
   /* examples */
   $$("[data-ex]").forEach(b=>b.onclick=()=>{const e=L.examples[+b.dataset.ex],figs=$$("figure",b.closest(".ex"));if(b._t)clearInterval(b._t);figs.forEach(f=>f.classList.add("wait"));let i=0;const one=()=>{if(i>=figs.length||!b.isConnected){clearInterval(b._t);b._t=0;return}figs[i].classList.remove("wait");const l=e.lines[i].fig;put($(".ep",figs[i]),{...l,f:26,vb:l.k?undefined:"-150 -134 300 268"},true);i++};one();b._t=setInterval(one,2300)});
+  $$("#watch [data-w]").forEach((b,i)=>b.onclick=()=>watch("w",i));$$("#helpful [data-w]").forEach((b,i)=>b.onclick=()=>watch("x",i));
   const act=(id,f)=>f(new Host($(`#${id} .act`),false));if(L.explore)act("explore",explore);if(L.lab)act("lab",lab);act("practice",practice);act("game",game);act("quiz",quiz);act("cards",cards);
-  const to=k=>{const t=$("#"+k);t.scrollIntoView({behavior:K.still?"auto":"smooth",block:"start"});if(small()){const f=$("button:not(:disabled),input,.rs",t);f&&f.focus({preventScroll:true})}};
+  const to=k=>{const t=$("#"+k);t.scrollIntoView({behavior:K.still?"auto":"smooth",block:"start"});if(small()){const f=$(".vt",t)||$("button:not(:disabled),input,.rs",t);f&&f.focus({preventScroll:true})}};
   $$("[data-j]").forEach(b=>b.onclick=()=>to(b.dataset.j));
   $("#home").onclick=home;$("#toQ").onclick=()=>{const deep=cur?"s"+cur:"s0";quick(S.findIndex(s=>s.deep===deep))};
   step(n||0,true);if(args.get("m")==="2")$('[data-m="2"]').click();read();dpad();scrollTo(0,0);
-  if(jump)setTimeout(()=>{$("#"+jump).scrollIntoView({block:"start"});if(small()){const f=$("#"+jump+" .rs,#"+jump+" .btn");f&&f.focus({preventScroll:true})}},30);else if(small())$('[data-nx="next"]').focus({preventScroll:true})}
+  if(jump)setTimeout(()=>{$("#"+jump).scrollIntoView({block:"start"});if(small()){const f=$("#"+jump+" .vt[data-i=\""+(lastVid[jump==="watch"?"w":"x"]||0)+"\"],#"+jump+" .rs,#"+jump+" .btn");f&&f.focus({preventScroll:true})}},30);else if(small())$('[data-nx="next"]').focus({preventScroll:true})}
 /* On the small screen the reading blocks can take the highlight, so arrows alone can read the whole page. */
 const dpad=()=>$$(".rs").forEach(e=>small()?e.tabIndex=0:e.removeAttribute("tabindex"));
 addEventListener("resize",dpad);

@@ -1,0 +1,18 @@
+/* Video tiles and player. Shared by the math courses and the radiology page. */
+.vts{display:grid;gap:10px;width:100%}
+.vt{display:grid;grid-template-columns:168px 1fr;gap:14px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid var(--line,rgba(255,255,255,.18));color:inherit;font:inherit;outline:none;cursor:pointer}
+.vt:hover{background:rgba(255,255,255,.14)}.vt:focus{border-color:#fff;box-shadow:0 0 0 3px #fff}
+.vt i{position:relative;display:block;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:#000}.vt img{width:100%;height:100%;object-fit:cover;display:block}
+.vt u{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.82);color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:1px 6px;border-radius:6px}
+.vt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:18px;line-height:1.22;margin:2px 0}.vt small{display:block;font-size:15px;color:var(--muted,#a9abb3)}.vt em{font-style:normal;color:#fff;font-weight:700}
+.quick .say.vsay{flex:none}.quick .vts{flex:1;align-content:start;min-height:0;padding:3px}
+.watch{width:100%;max-width:600px;margin:0 auto;padding:10px 14px 14px;display:flex;flex-direction:column;gap:11px;min-height:100vh;box-sizing:border-box}
+.wtop{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.wtop .btn{font-size:18px;padding:8px 14px}
+.wtop small{display:block;font-size:15px;color:var(--muted,#a9abb3)}.wtop b{display:block;font-size:19px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wtop div{min-width:0}
+.wv{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.wv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.wrest{position:absolute;inset:0;background:transparent;border:0;border-radius:inherit;pointer-events:none;outline:none}.wrest:focus{box-shadow:inset 0 0 0 3px rgba(255,255,255,.4)}
+.wbar{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.wbar[hidden],.wparts[hidden]{display:none}.wbar .btn{font-size:24px;padding:6px 2px;min-height:64px;line-height:1}.wbar small{display:block;font-size:14px;margin-top:3px}
+.wparts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px}.wparts .btn{font-size:19px;padding:9px}
+.whint{margin:0;text-align:center;font-size:17px;color:var(--muted,#a9abb3)}.wmsg{text-align:center;font-size:19px;font-weight:600}
+.watch .btn:focus{background:#fff;color:#000;box-shadow:0 0 0 3px #000,0 0 0 6px #fff}
+@media(min-width:900px) and (min-height:680px){.watch{max-width:1060px}}

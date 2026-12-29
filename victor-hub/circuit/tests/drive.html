@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Circuit page robot</title>
+<!-- Opens ../index.html at 600x600 and works it with keydown events only, the way the glasses do.
+     drive.html runs every check. drive.html?shot=NAME stops on one screen for a picture (see SHOTS). -->
+<style>body{margin:0;background:#000;color:#ddd;font:14px system-ui,sans-serif}iframe{width:600px;height:600px;border:0;display:block}#out{padding:8px}p{margin:2px 0}.bad{color:#ff8a7a}.ok{color:#63d68b}</style></head>
+<body><iframe id="f"></iframe><div id="out"></div>
+<script>
+const Q=new URLSearchParams(location.search),f=document.getElementById("f"),out=document.getElementById("out"),KEY="victor-circuit-v1",was=localStorage.getItem(KEY);
+let n=0,bad=0,closed=0,W,D;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const line=(t,c)=>{const p=document.createElement("p");if(c)p.className=c;p.textContent=t;out.append(p)};
+const T=(ok,m)=>{n++;if(!ok){bad++;line("FAILED: "+m,"bad")}return ok};
+addEventListener("message",e=>{if(e.data==="hesiClose")closed++});
+const load=()=>new Promise(r=>{f.onload=()=>{W=f.contentWindow;D=W.document;W.addEventListener("error",e=>T(false,"script error: "+e.message));setTimeout(r,300)};f.src="../index.html?r="+Math.random()});
+const $=id=>D.getElementById(id),A=()=>D.activeElement,vis=e=>e&&e.offsetParent!==null;
+const key=k=>(A()||D.body).dispatchEvent(new W.KeyboardEvent("keydown",{key:k,bubbles:true,cancelable:true}));
+const scr=()=>vis($("fcCard"))?"cards":[...D.querySelectorAll(".gs")].find(vis).dataset.s;
+const root=()=>scr()==="cards"?$("fc"):D.querySelector(`[data-s="${scr()}"]`);
+const btns=()=>[...root().querySelectorAll("button")].filter(vis);
+const by=x=>typeof x==="string"?btns().find(b=>b.matches(x)):x;
+/* walk the focus to a control with arrows only */
+function walk(x){const t=by(x);if(!t){T(false,"no control "+x+" on "+scr());return false}
+  for(let k=0;k<16&&A()!==t;k++){const a=A().getBoundingClientRect(),b=t.getBoundingClientRect(),o=A();
+    if(b.top>=a.bottom-6)key("ArrowDown");else if(b.bottom<=a.top+6)key("ArrowUp");else key(b.left>a.left?"ArrowRight":"ArrowLeft");if(A()===o)break}
+  return A()===t}
+const press=x=>{const ok=walk(x);T(ok,`arrows reach ${typeof x==="string"?x:x.textContent.trim()} on ${scr()}`);if(ok)key("Enter")};
+/* one screen: nothing cut off, nothing small, focus visible */
+function look(m){const r=root(),de=D.documentElement,a=A(),b=a.getBoundingClientRect();
+  T(a!==D.body&&r.contains(a)&&vis(a),m+": focus is on a control");
+  T(b.left>=0&&b.top>=0&&b.right<=600&&b.bottom<=600,m+": focused control inside the screen");
+  T(de.scrollWidth<=600&&r.scrollWidth<=600,m+": no sideways overflow");
+  T(r.scrollHeight<=r.clientHeight+1,m+": screen fits, "+r.scrollHeight+" of "+r.clientHeight);
+  const g=[...r.querySelectorAll(".gbody")].find(vis);if(g)T(g.scrollHeight<=g.clientHeight+1&&g.scrollWidth<=g.clientWidth+1,m+": text fits, "+g.scrollHeight+" of "+g.clientHeight);
+  const B=btns().map(e=>({e,r:e.getBoundingClientRect()}));
+  B.forEach(({e,r})=>T(r.height>=47.5&&r.left>=0&&r.right<=600&&r.top>=0&&r.bottom<=600&&(e.id==="fcCard"||e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1),`${m}: button "${e.textContent.trim().slice(0,30)}" is whole and tall enough`));
+  for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const p=B[i].r,q=B[j].r;if(Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1)T(false,m+": buttons overlap: "+B[i].e.textContent+" / "+B[j].e.textContent)}
+  const w=D.createTreeWalker(r,4);let small="";while(w.nextNode()){const e=w.currentNode.parentElement;if(w.currentNode.data.trim()&&vis(e)&&!e.closest("svg,#tags3")&&parseFloat(W.getComputedStyle(e).fontSize)<18)small=w.currentNode.data}T(!small,m+": text is 18px or more ("+small.trim().slice(0,30)+")")}
+/* every button on a screen can be reached from every other row by arrows */
+function reach(m){btns().forEach(b=>{if(b.dataset.tab===undefined||b.getAttribute("aria-selected")==="true")T(walk(b),`${m}: arrows reach "${b.textContent.trim().slice(0,30)}"`)});
+  const t=btns().filter(b=>b.dataset.tab!==undefined);if(t.length){walk(btns().find(b=>b.getAttribute("aria-selected")==="true"));t.forEach(()=>key("ArrowLeft"));t.forEach((b,k)=>{T(A()===b&&b.getAttribute("aria-selected")==="true",m+": swipe opens tab "+b.textContent);key("ArrowRight")});t.forEach(()=>key("ArrowLeft"))}}
+const cam=()=>W.V3.cam().map(v=>v.toFixed(2)).join(),box=()=>[$("svg"),$("zoom")].find(s=>!s.hasAttribute("hidden")).getAttribute("viewBox");
+const until=async(t,ms)=>{for(let k=0;k<ms/50&&!t();k++)await wait(50);return t()};
+const num=()=>parseInt($("gCount").textContent.replace(/\D*(\d+) of.*/,"$1"));
+
+const SHOTS={main:3,d2:3,s1d2:1,auto2:2,zoom:10,zoom2:10,whole:11,wholeview:11,whole2:11,terms:9,points:7,key:11,control:1,view:7,view2:7,steps:1,about:1,credits:1,resources:1,cards:1,answer:1,game:12,shot:12,game2:12,prep:12};
+async function shot(s){localStorage.setItem(KEY,JSON.stringify({step:(+Q.get("step")||SHOTS[s])-1}));await load();out.hidden=true;
+  if(/2$/.test(s)){press('[data-a="view"]');press("#gV2");if(!["view2"].includes(s))key("Escape")}
+  if(s==="view"||s==="wholeview")press('[data-a="view"]');
+  if(s==="terms")press('[data-a="read3"]');if(s==="points")press('[data-a="read0"]');if(s==="key")press('[data-a="read1"]');if(s==="control")press('[data-a="read2"]');
+  if(["steps","about","credits","resources"].includes(s))press('[data-a="steps"]');if(["about","credits","resources"].includes(s)){press('[data-a="about"]');for(let k=0;k<["about","credits","resources"].indexOf(s);k++)key("ArrowRight")}
+  if(s==="cards"||s==="answer")press('[data-a="cards"]');if(s==="answer")key("Enter");
+  if(s==="shot"||s==="prep"){press("#bPrep");await until(()=>$("bExp").getAttribute("aria-disabled")==="false",4000);if(s==="shot"){press("#bExp");await until(()=>/^Done/.test($("pStatus").textContent),6000)}}
+  if(bad)out.hidden=false}
+
+async function all(){localStorage.removeItem(KEY);await load();const has3=W.V3.ok;line("3D drawing available here: "+(has3?"yes":"no, testing the 2D fallback"));
+  T(D.documentElement.innerHTML.search(/googleapis|jsdelivr|claude\.hot|claude:/)<0&&!performance.getEntriesByType("resource").concat(W.performance.getEntriesByType("resource")).some(r=>!r.name.startsWith(location.origin)),"nothing is loaded from outside");
+  T(num()===1&&A()===$("next"),"opens on step 1 with focus on Next");look("step 1");reach("main");
+  // before step 1: Back is grey but keeps focus
+  walk("#prev");key("Enter");T(num()===1&&A()===$("prev"),"Back at step 1 does nothing and keeps focus");
+  for(const mode of has3?["3d","2d"]:["2d"]){
+    press('[data-a="steps"]');press([...D.querySelectorAll(".gstep")][1]);
+    press('[data-a="view"]');T(scr()==="view","View opens");look("view "+mode);
+    if(!has3)T(!vis($("gV3"))&&$("v3").hidden,"3D buttons are hidden without WebGL");else{press(mode==="3d"?"#gV3":"#gV2");T(D.querySelector(".stage").classList.contains("is3d")===(mode==="3d"),"switched to "+mode)}
+    reach("view "+mode);const now=mode==="3d"?cam:box;
+    press('[data-a="reset"]');for(const a of ["in","in","left","right","up","down","out","all","reset"]){const b=now();press(`[data-a="${a}"]`);T(now()!==b,`${mode} ${a} changes the view`)}
+    if(mode==="3d"){press('[data-a="right"]');const b=cam();key("Escape");await wait(200);T(cam()===b,"turned view is kept on the main screen");T(A().dataset.a==="view","focus returns to View")}else{key("Escape");T(scr()==="main","Back from View")}
+    // all the steps with Next, reading everything
+    press('[data-a="steps"]');press(btns().find(b=>b.classList.contains("gstep")));T(num()===1&&A()===$("next"),"picked step 1");
+    for(let k=0;k<11;k++){const nm="step "+(k+1)+" "+mode;T(D.querySelectorAll(".gstep")[k].hasAttribute("aria-current"),nm+" reached with Next");look(nm);
+      press('[data-a="read0"]');T(scr()==="read","reading screen");let seen=0;look(nm+" points");if(k===0)reach("reading");
+      T(root().textContent.includes($("what").children[2].textContent),nm+" shows every point");walk('[data-tab="0"]');key("ArrowRight");look(nm+" key point");T($("gRbody").textContent.includes($("key").textContent.replace("Key point","")),nm+" shows the key point");
+      key("ArrowRight");look(nm+" control");T($("gRbody").textContent.includes($("ctrl").textContent),nm+" shows the control");key("ArrowRight");
+      for(;;){look(nm+" terms");seen+=$("gRbody").querySelectorAll("dt").length;const b=by('[data-a="pgN"]');if(!b||b.getAttribute("aria-disabled")==="true")break;press(b)}
+      T(seen===$("terms").querySelectorAll("dt").length,nm+" shows all "+seen+" terms");key("Backspace");T(scr()==="main"&&A().dataset.a==="read0","Back from reading");press("#next")}
+    T(scr()==="game","Next after the summary opens the game");key("Escape");T(scr()==="main"&&/Summary/.test($("gCount").textContent),"Back from the game to the summary")}
+  // step picker
+  press('[data-a="steps"]');look("steps");reach("steps");T(btns().filter(b=>b.classList.contains("gstep")).length===12,"12 steps listed");
+  press('[data-a="about"]');look("about");key("ArrowRight");look("credits");T(/Victor Epunam/.test(root().textContent),"credits name Victor");key("ArrowRight");look("resources");T(/Bushong/.test(root().textContent),"resources listed");key("Escape");T(scr()==="steps","Back: about to steps");key("Escape");T(scr()==="main","Back: steps to main");
+  for(let k=0;k<11;k++){press('[data-a="steps"]');press([...D.querySelectorAll(".gstep")][k]);T(scr()==="main"&&(k===10?/Summary/.test($("gCount").textContent):num()===k+1),"jump to step "+(k+1))}
+  press('[data-a="steps"]');press([...D.querySelectorAll(".gstep")][3]);
+  // reading screen steps on its own
+  press('[data-a="read3"]');press("#gStN");T(/^5\./.test($("gRtitle").textContent)&&A().id==="gStN","Next step inside reading");press("#gStB");T(/^4\./.test($("gRtitle").textContent),"Back a step inside reading");key("Escape");
+  // play and pause
+  press("#play");T($("play").getAttribute("aria-label")==="Pause","plays");const p0=num();T(await until(()=>num()!==p0,14000),"play moves to the next step by itself");look("playing");T(A()===$("play"),"focus stays on Pause");key("Enter");T($("play").getAttribute("aria-label")!=="Pause","pauses");
+  // flashcards
+  press('[data-a="cards"]');T(scr()==="cards"&&A()===$("fcCard"),"flashcards open on the card");look("cards");reach("cards");walk("#fcCard");const c=$("fcNum").textContent;key("Enter");T($("fcCard").classList.contains("flip"),"Enter flips the card");key("Enter");T(!$("fcCard").classList.contains("flip"),"and back");
+  for(let k=0;k<12;k++){const q=$("fcQ"),a=$("fcA");T(q.scrollHeight<=q.clientHeight+1&&a.scrollHeight<=a.clientHeight+1,"card "+(k+1)+" fits");key("ArrowRight");T(A()===$("fcCard"),"swipe right gives the next card")}T($("fcNum").textContent===c,"12 cards go round");
+  key("ArrowLeft");T(/^12/.test($("fcNum").textContent),"swipe left goes back");press("#fcNext");T(/^1 /.test($("fcNum").textContent),"Next button");press("#fcPrev");T(/^12/.test($("fcNum").textContent),"Back button");press("#fcShuf");T(/^1 /.test($("fcNum").textContent),"Shuffle starts at 1");key("Escape");T(scr()==="main"&&A().dataset.a==="cards","Back closes the cards");
+  press('[data-a="cards"]');press("#fcClose");T(scr()==="main","close button closes the cards");
+  // game
+  const at=num();press('[data-a="game"]');T(scr()==="game"&&A()===$("bPrep"),"game opens on Prep");look("game");reach("game");
+  T($("rKvp").textContent==="70"&&$("rMas").textContent==="10","default technique");walk("#bExp");key("Enter");T(!/Exposing/.test($("pStatus").textContent),"Exposure waits for Prep");
+  press("#bPrep");T(A()===$("bPrep"),"focus kept while Prep runs");look("prep");T(await until(()=>/READY/.test($("pStatus").textContent),5000),"READY");T(A()===$("bExp"),"focus moves to Exposure when ready");key("Enter");T(/Exposing/.test($("pStatus").textContent),"exposes");look("exposing");
+  T(await until(()=>/^Done/.test($("pStatus").textContent),8000),"exposure ends");T($("verdict").textContent==="Good exposure!","default settings give: "+$("verdict").textContent);T(vis($("verdict")),"result is on screen");T(A()===$("bPrep"),"focus back on Prep");look("result");
+  press('[data-k="10"]');T($("rKvp").textContent==="80","kVp +10");press('[data-k="-1"]');T($("rKvp").textContent==="79","kVp −1");press('[data-k="1"]');press('[data-k="-10"]');T($("rKvp").textContent==="70","kVp back to 70");
+  press('[data-v="400"]');T($("rMa").textContent==="400"&&$("rMas").textContent==="20","mA 400");press('[data-t="1"]');T($("rT").textContent==="0.08","longer time");press('[data-t="-1"]');press('[data-t="-1"]');T($("rT").textContent==="0.03","shorter time");
+  for(let k=0;k<7;k++){walk('[data-k="-10"]');key("Enter")}press('[data-v="100"]');for(let k=0;k<4;k++){walk('[data-t="-1"]');key("Enter")}press("#bPrep");await until(()=>/READY/.test($("pStatus").textContent),5000);key("Enter");await until(()=>/^Done/.test($("pStatus").textContent),8000);T(/Too light/.test($("verdict").textContent),"weak technique is too light");look("longest result");
+  press('[data-a="view"]');T(scr()==="view","View from the game");key("Escape");T(scr()==="game","Back: view to game");key("Escape");T(scr()==="main"&&num()===at,"Back: game to the step it came from");
+  // saved place
+  press("#next");const sv=num();await load();T(num()===sv,"reopens on step "+sv);
+  // back order, then the hub
+  press('[data-a="read0"]');key("Escape");T(scr()==="main"&&!closed,"Back closes reading, not the page");key("Escape");await wait(100);T(closed===1,"Back on the main screen posts hesiClose");walk('[data-a="back"]');key("Enter");await wait(100);T(closed===2,"the Hub button posts hesiClose")}
+
+(async()=>{try{if(Q.has("shot"))await shot(Q.get("shot"));else await all()}catch(e){T(false,"robot stopped: "+e.message+" "+(e.stack||"").split("\n")[1])}
+  if(was===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,was);if(!Q.has("shot"))line(`RESULT: ${n} checks, ${bad} failed`,bad?"bad":"ok");document.title="done"})();
+</script></body></html>

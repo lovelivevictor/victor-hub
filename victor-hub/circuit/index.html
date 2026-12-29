@@ -1,0 +1,1193 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>X-Ray Circuit Walkthrough</title>
+<style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+
+<style>
+/* Layout: lightbox-style schematic on top/left, a step "film reader" panel beside it; current flow animated on the wires */
+:root{
+  --bg:#0f151c; --panel:#17202a; --ink:#e7edf3; --muted:#93a1ae; --wire:#2f3b47; --rule:#283340;
+  --red:#ef6a5f; --blue:#5aa8f0; --purple:#b884e0; --hi:#ffb733; --hi-soft:rgba(255,183,51,.14);
+
+  --f-display:"Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif;
+  --f-body:system-ui, "Segoe UI", Roboto, sans-serif;
+  --f-mono:ui-monospace, Consolas, Menlo, monospace;
+}
+
+
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;margin-bottom:14px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(22px,3.2vw,30px);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:0;font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow-x:auto}
+svg{display:block;width:100%;min-width:560px;height:auto}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.count{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--hi)}
+.panel h2{font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1.2;margin:0;text-wrap:balance}
+.panel p{margin:0}
+.what{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.key{background:var(--hi-soft);border-radius:8px;padding:10px 12px;font-size:14px}
+.key b{font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:block;color:var(--muted);margin-bottom:2px}
+.flowtag{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+button{font:inherit;font-size:14px;font-weight:600;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+button.primary{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.dots button{width:30px;height:30px;padding:0;font-family:var(--f-mono);font-size:12px;font-weight:500}
+.dots button[aria-current="step"]{background:var(--hi);color:#1a1200;border-color:var(--hi)}
+.bar{height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--hi)}
+.ctrl{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.ctrl .btn{flex:none;font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--panel);border-radius:5px;padding:3px 7px;margin-top:2px}
+.terms{margin:0;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--rule);padding-top:10px}
+.terms h3{margin:0;font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.terms dt{font-weight:600;font-size:14px}
+.terms dd{margin:0 0 2px;font-size:14px;color:var(--muted)}
+/* Play console: deliberately one dark operator-console look in both themes */
+:root{--con-bg:#1b2530;--con-fg:#eef2f6;--con-dim:rgba(238,242,246,.14);--lamp-on:#3ccf6e}
+.con{background:var(--con-bg);color:var(--con-fg);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.con-read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.con-read div{background:var(--con-dim);border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;min-width:0}
+.con-read span{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.con-read b{font-family:var(--f-mono);font-size:20px;font-weight:500;color:#ffb733;font-variant-numeric:tabular-nums}
+.con label,.con .lab{font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.con small{font-weight:400;opacity:.65}
+.con input[type=range]{width:100%;accent-color:#ffb733;margin:0}
+.seg{display:flex;gap:6px}
+.con .seg button{flex:1;background:transparent;color:var(--con-fg);border:1px solid rgba(238,242,246,.35);padding:6px}
+.con .seg button[aria-pressed="true"]{background:#ffb733;color:#1a1200;border-color:#ffb733}
+.fire{display:flex;align-items:center;gap:10px}
+.con .b-prep,.con .b-exp{flex:1;padding:14px 10px;font-size:16px;font-weight:700;border-radius:999px;border:none}
+.con .b-prep{background:#ffb733;color:#1a1200}
+.con .b-exp{background:#e2483d;color:#fff}
+.lamp{width:18px;height:18px;border-radius:50%;background:var(--con-dim);flex:none;border:2px solid rgba(238,242,246,.3)}
+.lamp.wait{background:#ffb733;animation:pulse .45s ease-in-out infinite alternate}
+.lamp.ready{background:var(--lamp-on)}
+.status{font-family:var(--f-mono);font-size:12px;opacity:.9;min-height:1.5em}
+.result{display:flex;gap:12px;align-items:center}
+#film{width:140px;min-width:0;height:auto;flex:none;border-radius:4px;display:block}
+.result b{font-size:15px}
+.result p{margin:2px 0 0;font-size:13px;opacity:.8}
+.stage{position:relative}
+.stage.flash{animation:flash .7s ease-out}
+@keyframes flash{0%{box-shadow:inset 0 0 0 999px var(--hi-soft)}100%{box-shadow:inset 0 0 0 999px transparent}}
+.byline{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.byline b{color:var(--ink);font-weight:600}
+.credits{margin-top:20px;border-top:1px solid var(--rule);padding-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px 32px;font-size:14px;color:var(--muted)}
+@media (max-width:700px){.credits{grid-template-columns:minmax(0,1fr)}}
+.credits h3{margin:0 0 6px;font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.credits p{margin:0}
+.credits b{color:var(--ink)}
+.credits ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.dots button.playdot{width:auto;height:44px;padding:0 24px;font-family:var(--f-body);font-size:16px;font-weight:700;border-radius:999px;background:var(--hi);color:#1a1200;border-color:var(--hi)}
+.dots button.playdot[aria-current="step"]{box-shadow:0 0 0 3px var(--hi-soft)}
+/* Flashcards */
+.fc-open{background:var(--hi);color:#1a1200;border-color:var(--hi);border-radius:999px;font-weight:700;padding:8px 18px}
+.fc{position:fixed;inset:0;z-index:50;background:rgba(10,15,20,.55);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.fc-box{background:var(--panel);border:1px solid var(--rule);border-radius:14px;width:min(460px,100%);padding:16px;display:flex;flex-direction:column;gap:12px}
+.fc-top{display:flex;align-items:center;gap:10px}
+.fc-top b{font-family:var(--f-display);font-size:18px}
+.fc-num{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-left:auto}
+#fcClose{padding:4px 10px}
+.fc-card{perspective:900px;background:none;border:none;padding:0;height:220px;width:100%;cursor:pointer;border-radius:12px}
+.fc-inner{position:relative;display:block;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc-card.flip .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:19px;line-height:1.4;font-weight:600}
+.fc-q{background:var(--bg);color:var(--ink);border:2px solid var(--rule);flex-direction:column;gap:10px}
+.fc-tag{font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--panel);padding:4px 10px;border-radius:999px}
+.fc-a{background:var(--hi);color:#1a1200;transform:rotateY(180deg);font-weight:500;font-size:17px}
+.fc-hint{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+.fc-nav{display:flex;gap:8px}
+.fc-nav button{flex:1}
+@media (prefers-reduced-motion:reduce){.fc-inner{transition:none}}
+.top-btns{display:flex;gap:8px;flex-wrap:wrap}
+.game-open{background:#e2483d;border-color:#e2483d;color:#fff}
+/* Zoom slide */
+.zfade{transition:opacity .4s}
+/* 3D view */
+.stage{overflow:hidden}
+.scroll2d{overflow-x:auto}
+.stage.is3d .scroll2d{display:none}
+.stage:not(.is3d) #box3d,.stage:not(.is3d) .only3{display:none}
+#box3d{position:relative;height:clamp(300px,68vh,640px);background:linear-gradient(#2c4156,#17232f 60%,#101a24);overflow:hidden}
+#box3d canvas{display:block;width:100%;height:100%;cursor:grab}
+#box3d canvas:active{cursor:grabbing}
+.tools{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:8px;border-bottom:1px solid var(--rule)}
+.tools div{display:flex;gap:6px}
+.tools button{min-width:44px;min-height:40px;padding:6px 12px}
+.tools button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#tags3{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag3{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:500;color:#e7edf3;background:rgba(16,26,36,.78);border-radius:5px;padding:2px 7px}
+.tag3.on{background:#ffb733;color:#1a1200;font-weight:600}
+#cap3{position:absolute;left:0;right:0;bottom:0;background:rgba(16,26,36,.85);padding:10px 14px 12px;text-align:center;color:#e7edf3;pointer-events:none}
+#cap3 b{display:block;font-family:var(--f-display);font-size:18px;line-height:1.25}
+#cap3 span{font-size:13px;color:#b4c0cb}
+#hint3{position:absolute;left:10px;bottom:10px;margin:0;background:rgba(16,26,36,.78);border-radius:5px;padding:2px 8px;font-size:13px;color:#b4c0cb;pointer-events:none}
+@media (min-width:901px){.stage{position:sticky;top:12px}}
+@media (max-width:520px){#zall,.stage.playing #tools3d{display:none}.tools{flex-wrap:nowrap}.tools button{padding:6px 10px;white-space:nowrap}}
+@media (max-width:900px){#box3d{height:clamp(260px,46vh,460px)}
+  .stage.is3d.playing{position:sticky;top:env(safe-area-inset-top,0px);z-index:5}.stage.is3d.playing #box3d{height:clamp(200px,36vh,360px)}}
+/* SVG */
+.lbl{font-family:var(--f-body);font-size:12px;fill:var(--muted)}
+.lbl.big{font-family:var(--f-display);font-weight:800;font-size:13px;letter-spacing:.08em;fill:var(--muted);opacity:.7}
+.lbl.on{fill:var(--ink);font-weight:600}
+.base{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;opacity:.38}
+.base.on{opacity:1}
+.flow{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:3 11;opacity:0;stroke:var(--hi)}
+.flow.on{opacity:1}
+.flow.ac.on{animation:ac .5s ease-in-out infinite alternate}
+.flow.dc.on{animation:dc var(--dcs,.55s) linear infinite}
+.flow.fast.on{animation:dc var(--fs,.3s) linear infinite}
+@keyframes ac{from{stroke-dashoffset:0}to{stroke-dashoffset:-28}}
+@keyframes dc{from{stroke-dashoffset:0}to{stroke-dashoffset:-14}}
+.halo{fill:var(--hi-soft);stroke:var(--hi);stroke-width:1.5;stroke-dasharray:5 4;opacity:0;transition:opacity .3s}
+.halo.on{opacity:1}
+.part{fill:var(--panel);stroke:var(--muted);stroke-width:1.4}
+.coil-red{fill:var(--red)} .coil-blue{fill:var(--blue)} .coil-purple{fill:var(--purple)}
+.glow{fill:var(--hi);opacity:0;transition:opacity .4s}
+.glow.on{opacity:.55;animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.3}to{opacity:.75}}
+.xray{fill:none;stroke:var(--hi);stroke-width:2.4;stroke-dasharray:4 5;opacity:0}
+.xray.on{opacity:1;animation:dc .35s linear infinite}
+.rotarrow{opacity:0;transition:opacity .3s}.rotarrow.on{opacity:1}
+#stripes{transform-box:view-box}
+#stripes.on{animation:spin .35s linear infinite}
+@keyframes spin{from{transform:translateY(0)}to{transform:translateY(8px)}}
+.blade{transform-box:view-box;transition:transform .55s cubic-bezier(.5,0,.3,1.35)}
+.blade.open{transform:rotate(-30deg)}
+.swstate{font-family:var(--f-mono);font-size:9px;letter-spacing:.08em;fill:var(--muted)}
+.swstate.on{fill:var(--hi);font-weight:500}
+@media (prefers-reduced-motion:reduce){.blade{transition:none}#stripes.on{animation:none}.flow.on,.xray.on,.glow.on{animation:none}}
+/* ---------- Hub / smart-glasses layout (700px and narrower): one fixed screen at a time ---------- */
+button[aria-disabled="true"]{opacity:.4;cursor:default}
+#g{display:none}
+body.g{overflow:hidden;position:fixed;inset:0;background:#0b1117;font-size:18px;line-height:1.4}
+body.g .wrap{display:none}
+body.g #g{display:block;position:fixed;inset:0}
+.gs{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;
+  padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px));overflow-x:hidden;overflow-y:auto}
+.gs[hidden]{display:none}
+body.g button{min-height:48px;box-sizing:border-box;font-size:18px;line-height:1.2;font-weight:600;border-radius:14px;padding:4px 12px;color:var(--ink);
+  background:linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.17);-webkit-tap-highlight-color:transparent}
+body.g button:focus{outline:3px solid #fff;outline-offset:-1px;background:rgba(255,255,255,.26)}
+body.g button[aria-pressed="true"],body.g button[aria-selected="true"],body.g .gstep[aria-current]{background:#ffb733;color:#1a1200;border-color:#ffb733}
+.grow{display:flex;gap:8px;flex:none}
+.grow>button,.grow .take>button{flex:1 1 0;min-width:0}
+.gtop{display:flex;gap:8px;align-items:center;flex:none}
+.gtop b{flex:1;min-width:0;font-size:20px;line-height:1.15}
+.gtop .sp{flex:1}
+.gtop button{flex:none}
+.take{display:contents}
+/* the model fills whatever height is left */
+.gstage{flex:1 1 0;min-height:150px;display:flex;min-width:0}
+body.g .stage{position:relative;top:auto;flex:1;width:100%;min-width:0;border-radius:16px;border-color:rgba(255,255,255,.17);display:flex;background:#121b24}
+body.g .stage .tools,body.g #hint3{display:none}
+body.g .stage #box3d,body.g .stage.is3d.playing #box3d{flex:1;height:auto;min-width:0;min-height:0}
+body.g .stage #box3d canvas{position:absolute;inset:0}
+body.g .stage .scroll2d{flex:1;min-width:0;position:relative;overflow:hidden}
+body.g .stage .scroll2d svg{position:absolute;inset:0;width:100%;height:100%;min-width:0}
+body.g .tag3{font-size:17px;padding:2px 8px}
+body.g #cap3{padding:5px 10px 7px}
+body.g #cap3 b{font-size:20px}
+body.g #cap3 span{font-size:18px;line-height:1.25;display:block}
+body.g .lbl.on{font-size:var(--lf,15px)}
+body.g .swstate{font-size:12px}
+body.g #parts text[font-size="10"]{font-size:11px}
+body.g #zoom .lbl{font-size:21px;fill:#cfd8e0}
+body.g #gz1{font-size:30px}
+body.g #gz2{font-size:22px;fill:#cfd8e0;font-family:var(--f-body)!important}
+body.g svg.few .lbl:not(.on):not(.big),body.g svg.few #parts text[font-size="10"],body.g svg.few .swstate:not(.on){opacity:0}
+body.g svg.every .lbl:not(.big){font-size:14.5px;fill:var(--ink)}
+/* main screen */
+.gtext{flex:none}
+.gtext h2{font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1.15;margin:0 0 3px;letter-spacing:-.01em}
+.gtext p{margin:0;font-size:18px;line-height:1.3;color:#cfd8e0}
+body.g .bar{flex:none;height:4px;margin:-3px 0}
+body.g #play{background:var(--ink);color:#10161d;border-color:var(--ink)}
+body.g #play::after{content:" Play"}
+body.g #play[aria-label="Pause"]::after{content:" Pause"}
+body.g #play:focus{background:#fff;outline-color:#ffb733}
+/* reading screens */
+.gbody{flex:1 1 0;min-height:0;overflow-y:auto;background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 18px;font-size:20px;line-height:1.38}
+.gbody ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
+.gbody p{margin:0 0 12px}
+.gbody .big{font-size:24px;line-height:1.38}
+.gbody small{display:block;font-size:18px;color:#a9b6c2;margin-bottom:6px}
+.gbody dl{margin:0}
+.gbody dt{font-weight:700;font-size:20px;color:#ffcf73}
+.gbody dd{margin:0 0 12px;font-size:19px;line-height:1.33}
+.gbody.sm{font-size:18px;line-height:1.36;padding:12px 16px}
+.gbody.sm ul{gap:9px}
+.gbody .sub,.gbody .byline{font-size:19px;color:#cfd8e0}
+.gleg{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.gleg i{width:44px;height:6px;border-radius:3px;flex:none}
+.gpage{flex:1;text-align:center;align-self:center;font-size:18px;color:#cfd8e0}
+.gsteps{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-height:0}
+body.g .gstep{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 12px}
+.gstep b{font-size:20px;min-width:24px}
+/* game screen */
+.gduo{flex:1 1 0;min-height:176px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.gduo .gstage{min-height:0}
+.ginfo{min-width:0;align-self:center}
+.ginfo p{margin:0;font-size:18px;line-height:1.24;color:#dbe3ea}
+.gs:not(.shot) .result,.gs.shot #lead{display:none}
+body.g .result{display:grid;grid-template-columns:118px minmax(0,1fr);gap:6px 10px}
+body.g .result>div{display:contents}
+body.g .result b{font-size:20px;line-height:1.15}
+body.g .result p{grid-column:1/-1;opacity:1}
+body.g #film{width:118px}
+body.g .con-read{flex:none}
+body.g .con-read div{flex-direction:row;align-items:baseline;justify-content:space-between;padding:5px 10px;border-radius:12px}
+body.g .con-read span{font-family:var(--f-body);font-size:18px;letter-spacing:0;text-transform:none;opacity:.85}
+body.g .con-read b{font-size:22px}
+.gset{display:flex;gap:8px;align-items:center;flex:none}
+.gset>span{flex:0 0 172px;font-size:18px;font-weight:700;line-height:1.1}
+.gset small{display:block;font-weight:400;font-size:18px;color:#b9c5d0}
+.gset .take>*{flex:1}
+.gset>button{flex:1 1 0;min-width:0;padding:4px}
+body.g .gset .seg{gap:8px}
+body.g .seg button{flex:1}
+body.g .fire{flex:none}
+body.g #bPrep,body.g #bExp{flex:1;min-height:52px;font-size:20px;font-weight:700;border-radius:26px;border:none}
+body.g #bPrep{background:#ffb733;color:#1a1200}
+body.g #bExp{background:#c9402f;color:#fff}
+body.g #bPrep:focus,body.g #bExp:focus{outline:4px solid #fff;outline-offset:1px}
+body.g .lamp{width:26px;height:26px}
+.lamp.ready{box-shadow:none}
+body.g .status{flex:none;font-family:var(--f-body);font-size:18px;line-height:24px;min-height:24px;opacity:1;text-align:center}
+/* flashcards fill the screen */
+body.g .fc{background:#0b1117;padding:8px}
+body.g .fc-box{width:100%;height:100%;box-sizing:border-box;padding:0;border:none;background:none;gap:8px}
+body.g .fc-top b{font-size:20px}
+body.g .fc-num{font-size:20px;color:var(--ink)}
+body.g #fcClose{order:-1;padding:4px 12px}
+body.g .fc-card{flex:1;height:auto;min-height:0;padding:0;background:none;border:none;border-radius:20px}
+body.g .fc-card:focus{background:none;outline:3px solid #fff;outline-offset:-1px}
+body.g .fc-face{font-size:30px;line-height:1.3;padding:26px;border-radius:20px}
+body.g .fc-a{font-size:28px;font-weight:600}
+body.g .fc-tag{font-size:22px;text-transform:none;letter-spacing:0;padding:6px 18px}
+body.g .fc-hint{font-size:18px;color:#cfd8e0}
+body.g .fc-card.snap .fc-inner{transition:none}
+@media (max-width:480px){
+  body.g button{font-size:16px;padding:4px 8px}body.g .gtop{gap:5px}body.g .gtop button{font-size:14px;padding:4px 7px}
+  .gset>span{flex-basis:104px;font-size:16px}.gset small{font-size:13px}
+  body.g .con-read span{font-size:14px}body.g .con-read b{font-size:17px}body.g .con-read div{padding:5px 7px}
+  .gduo{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,1fr) auto;flex:1 0 auto}
+  body.g .fc-face{font-size:24px}body.g .fc-a{font-size:22px}.gbody .big{font-size:21px}
+}
+</style></head><body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>X-Ray Circuit Walkthrough</h1>
+      <p class="sub">Follow the current from the wall to the tube, one component at a time.</p>
+      <p class="byline">Put together by <b>Victor Epunam</b> · RADR 2209, Radiographic Imaging Equipment · Dallas College</p>
+    </div>
+    <div class="legend" aria-label="Wire colors">
+      <span><i style="background:var(--red)"></i>Primary (low V)</span>
+      <span><i style="background:var(--blue)"></i>Secondary (high V)</span>
+      <span><i style="background:var(--purple)"></i>Filament</span>
+      <span><i style="background:var(--hi)"></i>Current moving</span>
+    </div>
+    <div class="top-btns"><button type="button" id="hubBtn">‹ Hub</button><button type="button" id="gameOpen" class="fc-open game-open">▶ Play X-ray game</button><button type="button" id="fcOpen" class="fc-open">Flashcards</button></div>
+  </header>
+
+  <div class="grid">
+    <div class="stage">
+      <div class="tools">
+        <div role="group" aria-label="View"><button type="button" id="v3" aria-pressed="false">3D</button><button type="button" id="v2" aria-pressed="true">2D diagram</button></div>
+        <div id="tools3d" class="only3"><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zall">Whole circuit</button><button type="button" id="zreset">Reset</button></div>
+      </div>
+      <div id="box3d" role="img" aria-label="3D model of the X-ray circuit with animated current flow"><div id="tags3" aria-hidden="true"></div><div id="cap3" hidden><b></b><span></span></div><p id="hint3">Drag to turn it. Click a part to open its step.</p></div>
+      <div class="scroll2d">
+      <svg id="svg" viewBox="0 0 800 520" role="img" aria-label="Schematic of the X-ray circuit with animated current flow">
+        <g id="halos"></g>
+        <g id="wires"></g>
+        <g id="parts"></g>
+        <g id="labels"></g>
+      </svg>
+      <svg id="zoom" viewBox="0 0 800 420" role="img" aria-label="Close-up of the X-ray tube: electrons are freed at the hot filament, then pulled across to the anode when the voltage switches on" hidden></svg>
+      </div>
+    </div>
+
+    <section class="panel" aria-live="polite">
+      <div class="bar"><i id="bar"></i></div>
+      <div class="count" id="count"></div>
+      <h2 id="title"></h2>
+      <p id="lead"></p>
+      <ul class="what" id="what"></ul>
+      <div class="key" id="key"></div>
+      <div class="flowtag" id="flowtag"></div>
+      <div class="ctrl"><span class="btn">Control</span><span id="ctrl"></span></div>
+      <div id="console" class="con" hidden>
+        <div class="con-read">
+          <div><span>kVp</span><b id="rKvp">70</b></div>
+          <div><span>mA</span><b id="rMa">200</b></div>
+          <div><span>Time s</span><b id="rT">0.05</b></div>
+          <div><span>mAs</span><b id="rMas">10</b></div>
+        </div>
+        <label for="inKvp">kVp <small>how strong (quality)</small></label>
+        <input type="range" id="inKvp" min="40" max="120" step="1" value="70">
+        <div class="lab">mA station <small>how many electrons</small></div>
+        <div class="seg" id="segMa"><button type="button" data-v="100" aria-pressed="false">100</button><button type="button" data-v="200" aria-pressed="true">200</button><button type="button" data-v="400" aria-pressed="false">400</button></div>
+        <label for="inT">Time <small>seconds</small></label>
+        <input type="range" id="inT" min="0" max="11" step="1" value="3">
+        <div class="fire">
+          <button type="button" id="bPrep" class="b-prep">Prep</button>
+          <span class="lamp" id="lamp" title="Ready light"></span>
+          <button type="button" id="bExp" class="b-exp" aria-disabled="true">Exposure</button>
+        </div>
+        <div class="status" id="pStatus">Set your technique, then press Prep.</div>
+        <div class="result">
+          <svg id="film" viewBox="0 0 140 100" role="img" aria-label="Your X-ray image"></svg>
+          <div><b id="verdict">No image yet</b><p id="vnote">Take an exposure to see your forearm X-ray.</p></div>
+        </div>
+      </div>
+      <dl class="terms" id="terms"></dl>
+      <div class="controls">
+        <button id="prev" type="button">Back</button>
+        <button id="play" type="button" class="primary" aria-label="Play walkthrough" title="Play walkthrough" style="min-width:48px">▶</button>
+        <button id="next" type="button">Next</button>
+      </div>
+      <div class="dots" id="dots" aria-label="Jump to step"></div>
+    </section>
+  </div>
+  <footer class="credits">
+    <div>
+      <h3>Credits</h3>
+      <p>Put together by <b>Victor Epunam</b>, Dallas College radiography student (RADR 2209, Radiographic Imaging Equipment). Built with help from Claude (Anthropic). Distributed by Netlify at victorepunamxraycircuit.netlify.app.</p>
+    </div>
+    <div>
+      <h3>Resources</h3>
+      <ul>
+        <li>Circuit diagram adapted from RADR 2209 course material.</li>
+        <li>Bushong, S. C. <i>Radiologic Science for Technologists: Physics, Biology, and Protection</i>. Elsevier. Chapters on the X-ray imaging system, the X-ray tube, and X-ray production.</li>
+        <li>Carlton, R. R., &amp; Adler, A. M. <i>Principles of Radiographic Imaging: An Art and a Science</i>. Cengage.</li>
+        <li>Values shown (turns, kVp, mA, times, image) are simplified for teaching. Follow your instructor and textbook for exam answers.</li>
+      </ul>
+    </div>
+  </footer>
+</div>
+
+<div id="fc" class="fc" hidden role="dialog" aria-modal="true" aria-labelledby="fcTitle">
+  <div class="fc-box">
+    <div class="fc-top"><b id="fcTitle">Flashcards</b><span id="fcNum" class="fc-num"></span><button type="button" id="fcClose" aria-label="Close flashcards">✕</button></div>
+    <button type="button" class="fc-card" id="fcCard"><span class="fc-inner"><span class="fc-face fc-q" id="fcQ"></span><span class="fc-face fc-a" id="fcA"></span></span></button>
+    <p class="fc-hint">Tap the card to flip it.</p>
+    <div class="fc-nav"><button type="button" id="fcPrev">Back</button><button type="button" id="fcShuf">Shuffle</button><button type="button" id="fcNext" class="primary">Next</button></div>
+  </div>
+</div>
+
+<!-- Hub / smart-glasses screens. They borrow the page's own model, text and buttons (class "take"), so there is one copy of everything. -->
+<div id="g">
+  <section class="gs" data-s="main">
+    <div class="gtop"><button type="button" data-a="back">‹ Hub</button><button type="button" data-a="steps" id="gCount" aria-label="Jump to a step"></button><span class="sp"></span><button type="button" data-a="view">View</button><button type="button" data-a="cards">Cards</button><button type="button" data-a="game">Game</button></div>
+    <div class="gstage"><span class="take" data-take=".stage"></span></div>
+    <span class="take" data-take=".bar"></span>
+    <div class="gtext"><span class="take" data-take="#title"></span><span class="take" data-take="#lead"></span></div>
+    <div class="grow"><span class="take" data-take="#prev"></span><span class="take" data-take="#play"></span><span class="take" data-take="#next"></span></div>
+    <div class="grow"><button type="button" data-a="read0">Points</button><button type="button" data-a="read1">Key point</button><button type="button" data-a="read2">Control</button><button type="button" data-a="read3">Terms</button></div>
+  </section>
+  <section class="gs" data-s="view" hidden>
+    <div class="gtop"><button type="button" data-a="back">‹ Back</button><b>View</b><button type="button" data-a="v3" id="gV3">3D</button><button type="button" data-a="v2" id="gV2">2D diagram</button></div>
+    <div class="gstage"><span class="take" data-take=".stage"></span></div>
+    <div class="grow"><button type="button" data-a="left">◀ <span>Turn</span></button><button type="button" data-a="right" id="gRight"><span>Turn</span> ▶</button><button type="button" data-a="up">▲ <span>Tilt</span></button><button type="button" data-a="down">▼ <span>Tilt</span></button></div>
+    <div class="grow"><button type="button" data-a="out">− Zoom</button><button type="button" data-a="in">+ Zoom</button><button type="button" data-a="all">Whole circuit</button><button type="button" data-a="reset">Reset</button></div>
+  </section>
+  <section class="gs" data-s="read" hidden>
+    <div class="gtop"><button type="button" data-a="back">‹ Back</button><b id="gRtitle"></b></div>
+    <div class="grow" role="tablist" id="gRtabs"><button type="button" role="tab" data-tab="0">Points</button><button type="button" role="tab" data-tab="1">Key point</button><button type="button" role="tab" data-tab="2">Control</button><button type="button" role="tab" data-tab="3">Terms</button></div>
+    <div class="gbody" id="gRbody"></div>
+    <div class="grow" id="gRpage"><button type="button" data-a="pgB">‹ Terms</button><span class="gpage" id="gRnum"></span><button type="button" data-a="pgN">More terms ›</button></div>
+    <div class="grow"><button type="button" data-a="stB" id="gStB">‹ Back a step</button><button type="button" data-a="stN" id="gStN">Next step ›</button></div>
+  </section>
+  <section class="gs" data-s="steps" hidden>
+    <div class="gtop"><button type="button" data-a="back">‹ Back</button><b>X-Ray Circuit Walkthrough</b><button type="button" data-a="about">About</button></div>
+    <div class="gsteps" id="gSteps"></div>
+  </section>
+  <section class="gs" data-s="about" hidden>
+    <div class="gtop"><button type="button" data-a="back">‹ Back</button><b>X-Ray Circuit Walkthrough</b></div>
+    <div class="grow" role="tablist" id="gAtabs"><button type="button" role="tab" data-tab="0">Wire colors</button><button type="button" role="tab" data-tab="1">Credits</button><button type="button" role="tab" data-tab="2">Resources</button></div>
+    <div class="gbody sm" id="gAbody"></div>
+  </section>
+  <section class="gs" data-s="game" hidden>
+    <div class="gtop"><button type="button" data-a="back">‹ Back</button><b>Play: take an X-ray</b><button type="button" data-a="view">View</button></div>
+    <div class="gduo"><div class="gstage"><span class="take" data-take=".stage"></span></div><div class="ginfo"><span class="take" data-take="#lead"></span><span class="take" data-take=".result"></span></div></div>
+    <span class="take" data-take=".con-read"></span>
+    <div class="gset"><span>kVp <small>how strong (quality)</small></span><button type="button" data-k="-10" aria-label="kVp down 10">−10</button><button type="button" data-k="-1" aria-label="kVp down 1">−1</button><button type="button" data-k="1" aria-label="kVp up 1">+1</button><button type="button" data-k="10" aria-label="kVp up 10">+10</button></div>
+    <div class="gset"><span>mA station <small>how many electrons</small></span><span class="take" data-take="#segMa"></span></div>
+    <div class="gset"><span>Time <small>seconds</small></span><button type="button" data-t="-1" aria-label="Shorter time">− Shorter</button><button type="button" data-t="1" aria-label="Longer time">+ Longer</button></div>
+    <span class="take" data-take=".fire"></span>
+    <span class="take" data-take="#pStatus"></span>
+  </section>
+</div>
+
+<script>
+const G={on:false,big:false}; // shared with the hub / glasses layout at the end of the file
+const dis=(e,b)=>e.setAttribute("aria-disabled",!!b); // greyed out but still focusable, so the focus ring is never lost
+const NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+
+/* ---------- wires ---------- */
+const W={
+  in1:{d:"M80 234 V200 H175 V105 H200",c:"red",m:"ac"},
+  in2:{d:"M80 266 V300 H175 V440 H200",c:"red",m:"ac"},
+  p1:{d:"M222 110 H320",c:"red",m:"ac"},
+  p2:{d:"M380 110 H396",c:"red",m:"ac"},
+  pb:{d:"M222 300 H396",c:"red",m:"ac"},
+  kv:{d:"M290 110 V189 M290 221 V300",c:"red",m:"ac"},
+  s1:{d:"M442 110 H550 V205 H560",c:"blue",m:"ac"},
+  s2:{d:"M442 300 H632 V205 H620",c:"blue",m:"ac"},
+  e1:{d:"M560 205 L590 130",c:"blue",m:"dc"},
+  e2:{d:"M620 205 L590 130",c:"blue",m:"dc"},
+  e3:{d:"M590 280 L560 205",c:"blue",m:"dc"},
+  e4:{d:"M590 280 L620 205",c:"blue",m:"dc"},
+  dp:{d:"M590 130 V86 H648 V202 H652",c:"blue",m:"dc"},
+  dn:{d:"M740 222 V322 H590 V280",c:"blue",m:"dc"},
+  f1:{d:"M222 440 H300 V395 H340 l4 -8 l8 16 l8 -16 l8 16 l8 -16 l4 8 H402",c:"purple",m:"ac"},
+  f2:{d:"M402 475 H260 V460 H222",c:"purple",m:"ac"},
+  f3:{d:"M448 395 H760 V215 H729",c:"purple",m:"ac"},
+  f4:{d:"M448 475 H776 V205 H729",c:"purple",m:"ac"},
+  beam:{d:"M714 210 H686",c:"blue",m:"fast"}
+};
+const wg=$("wires"),flows={},bases={};
+for(const k in W){
+  const w=W[k];
+  bases[k]=el("path",{d:w.d,class:"base",stroke:`var(--${w.c})`},wg);
+  flows[k]=el("path",{d:w.d,class:"flow "+w.m},wg);
+}
+bases.beam.style.opacity=0;
+
+/* ---------- parts ---------- */
+const pg=$("parts");
+// AC source
+el("circle",{cx:80,cy:250,r:16,class:"part"},pg);
+el("path",{d:"M70 250 q5 -9 10 0 t10 0",fill:"none",stroke:"var(--ink)","stroke-width":1.6},pg);
+// main switch box + blades
+el("rect",{x:112,y:184,width:42,height:132,rx:4,fill:"none",stroke:"var(--red)","stroke-dasharray":"4 3","stroke-width":1.2,opacity:.7},pg);
+const blades={main:[],timer:[]};
+function blade(px,py,len,grp){const l=el("line",{x1:px,y1:py,x2:px+len,y2:py,stroke:"var(--ink)","stroke-width":1.9,"stroke-linecap":"round",class:"blade open"},pg);l.style.transformOrigin=px+"px "+py+"px";blades[grp].push(l)}
+[200,300].forEach(y=>{el("circle",{cx:122,cy:y,r:3,class:"part"},pg);el("circle",{cx:144,cy:y,r:3,class:"part"},pg);blade(122,y,19,"main")});
+const stMain=el("text",{x:133,y:172,"text-anchor":"middle",class:"swstate"},pg);
+// breaker
+el("rect",{x:169,y:140,width:12,height:32,rx:2,fill:"var(--panel)",stroke:"var(--red)","stroke-width":1.6},pg);
+// coils
+// spring: n real turns between y1 and y2; front of each loop solid, back faint
+function spring(x,y1,y2,w,n,color,sw){const p=(y2-y1)/n;let f="",b="";
+  for(let k=0;k<n;k++){const y=y1+k*p;
+    f+=`M${x} ${y} Q${x+w/2} ${y+p*1.05} ${x+w} ${y+p/2} `;
+    b+=`M${x+w} ${y+p/2} Q${x+w/2} ${y-p*0.05} ${x} ${y+p} `;}
+  el("path",{d:b,fill:"none",stroke:color,"stroke-width":sw,opacity:.35},pg);
+  el("path",{d:f,fill:"none",stroke:color,"stroke-width":sw,"stroke-linecap":"round"},pg);}
+function core(x,y1,y2,w){el("rect",{x,y:y1,width:w,height:y2-y1,rx:1.5,fill:"var(--muted)",opacity:.35},pg)}
+// autotransformer: one long coil on an iron core
+core(207,84,476,8); spring(200,88,472,22,40,"var(--red)",2);
+// step-up: primary 6 turns, secondary 30 turns (1:5 drawn; real is ~1:500+)
+spring(396,110,300,18,6,"var(--red)",2.2); core(417,100,310,4); spring(424,110,300,18,30,"var(--blue)",1.6);
+// step-down: primary 12 turns, secondary 4 turns (3:1)
+spring(402,395,475,18,12,"var(--purple)",1.6); core(422,388,482,4); spring(430,395,475,18,4,"var(--purple)",2.2);
+const tc=(t,x,y,a)=>{const e=el("text",{x,y,"text-anchor":a||"middle","font-size":10,fill:"var(--muted)","font-family":"ui-monospace, Consolas, monospace"},pg);e.textContent=t};
+tc("6 turns",405,322);tc("30 turns",433,334);tc("12 turns",392,438,"end");tc("4 turns",454,438,"start");
+// tap arrows on autotransformer
+[[110],[300],[440]].forEach(([y])=>el("path",{d:`M234 ${y-5} L224 ${y} L234 ${y+5}`,fill:"none",stroke:"var(--ink)","stroke-width":1.6},pg));
+// rheostat arrow
+el("path",{d:"M360 418 V403 M355 409 L360 402 L365 409",fill:"none",stroke:"var(--ink)","stroke-width":1.5},pg);
+// timer
+el("rect",{x:320,y:96,width:60,height:28,rx:3,fill:"var(--panel)",stroke:"var(--red)","stroke-width":1.6},pg);
+el("circle",{cx:336,cy:112,r:2.5,class:"part"},pg);el("circle",{cx:364,cy:112,r:2.5,class:"part"},pg);blade(336,112,26,"timer");
+const stTimer=el("text",{x:350,y:138,"text-anchor":"middle",class:"swstate"},pg);
+// kVp meter
+el("circle",{cx:290,cy:205,r:16,class:"part"},pg);
+el("line",{x1:282,y1:212,x2:296,y2:198,stroke:"var(--ink)","stroke-width":1.6},pg);
+el("text",{x:290,y:219,"text-anchor":"middle","font-size":7,fill:"var(--muted)","font-family":"ui-monospace, Consolas, monospace"},pg).textContent="kV";
+// rectifier box + diodes
+el("rect",{x:538,y:66,width:104,height:268,rx:4,fill:"none",stroke:"var(--blue)","stroke-dasharray":"5 4","stroke-width":1.2,opacity:.6},pg);
+function diode(x1,y1,x2,y2){const mx=(x1+x2)/2,my=(y1+y2)/2,a=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+  const g=el("g",{transform:`translate(${mx} ${my}) rotate(${a})`},pg);
+  el("path",{d:"M-6 -6 L6 0 L-6 6 Z",fill:"var(--blue)"},g);el("line",{x1:6,y1:-7,x2:6,y2:7,stroke:"var(--blue)","stroke-width":2},g)}
+diode(560,205,590,130);diode(620,205,590,130);diode(590,280,560,205);diode(590,280,620,205);
+// tube
+el("ellipse",{cx:695,cy:210,rx:46,ry:34,class:"part"},pg);
+// rotor + stem (motor that spins the anode)
+// rotating anode seen edge-on: rotor -> stem -> disc with beveled rim; axis at y=198, beam hits lower bevel (focal track)
+el("rect",{x:652,y:193,width:10,height:18,rx:2,fill:"var(--muted)",opacity:.65},pg);
+el("rect",{x:662,y:200,width:4,height:4,fill:"var(--muted)"},pg);
+const DISC="M666 182 L680 182 L686 196 L686 208 L680 222 L666 222 Z";
+el("path",{d:DISC,fill:"var(--blue)"},pg);
+{const cp=el("clipPath",{id:"anodeClip"},pg);el("path",{d:DISC},cp);
+ const g=el("g",{"clip-path":"url(#anodeClip)"},pg);const st=el("g",{id:"stripes"},g);
+ for(let y=166;y<240;y+=8)el("rect",{x:664,y,width:24,height:3,fill:"var(--panel)",opacity:.45},st);}
+el("path",{d:"M680 182 L686 196 M686 208 L680 222",fill:"none",stroke:"var(--hi)","stroke-width":1.8},pg);
+el("path",{id:"rot",d:"M661 190 A6 13 0 1 0 667 190",fill:"none",stroke:"var(--hi)","stroke-width":1.6,"marker-end":"url(#arr)",class:"rotarrow"},pg);
+{const e=el("text",{x:657,y:236,"text-anchor":"middle","font-size":8,fill:"var(--muted)","font-family":"ui-monospace, Consolas, monospace"},pg);e.textContent="rotor"}
+{const m=el("marker",{id:"arr",viewBox:"0 0 6 6",refX:3,refY:3,markerWidth:5,markerHeight:5,orient:"auto"},pg);el("path",{d:"M0 0 L6 3 L0 6 Z",fill:"var(--hi)"},m);}
+el("circle",{cx:685,cy:210,r:2.4,fill:"var(--hi)"},pg);
+{const e=el("text",{x:692,y:272,"font-size":10,fill:"var(--muted)","font-family":"ui-monospace, Consolas, monospace"},pg);e.textContent="beveled rim"}
+el("circle",{id:"glow",cx:722,cy:210,r:11,class:"glow"},pg);
+el("path",{d:"M729 203 l-3 0 l2 3 l-4 2 l4 2 l-2 3 l3 0 M729 203 V217",fill:"none",stroke:"var(--purple)","stroke-width":1.8},pg);
+el("rect",{x:713,y:203,width:3,height:14,fill:"var(--ink)",opacity:.7},pg);
+const xr=["M685 212 L664 280","M685 212 L680 284","M685 212 L698 280"].map(d=>el("path",{d,class:"xray"},pg));
+
+/* ---------- halos ---------- */
+const H={src:[58,228,44,44],sw:[106,178,54,144],cb:[162,132,26,48],auto:[192,80,38,400],kvp:[268,183,44,44],
+  timer:[312,88,76,44],su:[388,96,62,248],rect:[532,60,116,280],tube:[644,172,102,78],rheo:[332,372,56,50],sd:[394,383,62,104]};
+const halos={};for(const k in H){const[x,y,w,h]=H[k];halos[k]=el("rect",{x,y,width:w,height:h,rx:8,class:"halo"},$("halos"))}
+
+/* ---------- labels ---------- */
+const L=[["Incoming power",80,290,"middle","src"],["supply",80,304,"middle","src"],["Main switch",133,334,"middle","sw"],
+ ["Circuit breaker",160,152,"end","cb"],["Autotransformer",211,492,"middle","auto"],["kVp meter",312,209,"start","kvp"],
+ ["Exposure timer",343,86,"middle","timer"],["Step-up transformer",448,92,"middle","su"],["Rectifiers",590,56,"middle","rect"],
+ ["X-ray tube",695,170,"middle","tube"],["Anode +",650,186,"end","tube"],["Cathode −",745,254,"middle","tube"],
+ ["Rheostat",360,366,"middle","rheo"],["Step-down transformer",435,505,"middle","sd"]];
+const lbls={};L.forEach(([t,x,y,a,k])=>{const e=el("text",{x,y,"text-anchor":a,class:"lbl"},$("labels"));e.textContent=t;(lbls[k]=lbls[k]||[]).push(e)});
+[["PRIMARY CIRCUIT",320,262],["SECONDARY",495,240],["FILAMENT CIRCUIT",610,440]].forEach(([t,x,y])=>{const e=el("text",{x,y,"text-anchor":"middle",class:"lbl big"},$("labels"));e.textContent=t});
+el("text",{x:668,y:292,"text-anchor":"middle",class:"lbl"},$("labels")).textContent="X-rays";
+
+/* ---------- steps ---------- */
+const PRIM=["in1","in2","p1","p2","pb"],FIL=["in1","in2","f1","f2","f3","f4"],SEC=["s1","s2"],RECT=["e1","e2","e3","e4","dp","dn"];
+const S=[
+ {t:"Power comes in from the wall",c:["src","sw","cb"],w:["in1","in2"],
+  lead:"Everything starts with ordinary alternating current (AC) from the building. Watch the main switch close and current start to flow.",anim:"main",
+  what:["The hospital supplies about 220 V AC at 60 Hz.","AC reverses direction 120 times a second. Watch the current rock back and forth.","The main power switch turns the machine on. The circuit breaker opens if too much current flows, protecting the equipment."],
+  key:"Incoming line voltage is too low for X-rays. The rest of the circuit exists to change it.",flow:"AC · back and forth"},
+ {t:"Autotransformer selects the voltage",c:["auto"],w:["in1","in2"],
+  lead:"This is the first stop. It sets how much voltage goes on to the rest of the circuit.",
+  what:["It is a single coil of wire on an iron core. It works by self-induction.","When you pick a kVp on the control panel, you are moving taps (the arrows) to choose more or fewer turns.","More turns between the taps means higher voltage is sent to the step-up transformer."],
+  key:"Autotransformer law: Vs / Vp = Ns / Np. Output voltage changes in step with the number of turns tapped.",flow:"AC · back and forth"},
+ {t:"kVp meter reads before the exposure",c:["kvp"],w:["in1","in2","p1","pb","kv"],
+  lead:"The meter sits across the primary circuit, between the autotransformer and the step-up transformer.",
+  what:["It measures low voltage here, but its scale is calibrated to show the kVp the tube will receive.","Because it reads before you expose, it is called a prereading voltmeter.","It is placed on the low-voltage side because measuring tens of thousands of volts directly would be unsafe."],
+  key:"kVp controls beam quality: how penetrating the X-rays are.",flow:"AC · back and forth"},
+ {t:"Rheostat sets the filament current",c:["rheo"],w:["in1","in2","f1","f2"],
+  lead:"A separate branch, the filament circuit, also draws power from the autotransformer.",
+  what:["The rheostat is a variable resistor. Choosing mA on the console changes its resistance.","Lower resistance lets more current reach the filament. More current heats it more.","Hotter filament means more electrons are available, so tube current (mA) goes up."],
+  key:"mA selection really means filament heat. mA × time = mAs, which controls the quantity of X-rays.",flow:"AC · back and forth"},
+ {t:"Step-down transformer heats the filament",c:["sd","tube"],w:FIL,glow:true,
+  lead:"Now the filament current reaches the cathode of the X-ray tube.",
+  what:["The secondary coil has fewer turns than the primary, so it lowers voltage to about 10 to 12 V. In the drawing: 12 turns in, 4 turns out.","Lowering voltage raises current, to about 3 to 6 A. That high current heats the tungsten filament.","The glowing filament boils off electrons. This is thermionic emission. The electrons form a cloud called the space charge."],
+  key:"This happens when the tech presses the prep (rotor) button, before the exposure.",flow:"AC · back and forth"},
+ {t:"Exposure timer closes the circuit",c:["timer"],w:["in1","in2","p1","p2","pb"],glow:true,
+  lead:"Pressing the exposure button lets the timer complete the primary circuit. Watch its switch close and current reach the step-up transformer.",anim:"timer",
+  what:["Current can now reach the step-up transformer, but only for the set time.","When time runs out, the timer opens the circuit and the exposure ends.","The timer sits in the primary circuit because switching low voltage is safer and easier than switching kilovolts."],
+  key:"Exposure times are often fractions of a second, such as 0.05 s (50 ms).",flow:"AC · back and forth"},
+ {t:"Step-up transformer makes kilovolts",c:["su"],w:PRIM.concat(SEC),glow:true,
+  lead:"This is where low voltage becomes the high voltage the tube needs.",
+  what:["Changing current in the primary coil creates a changing magnetic field. It induces current in the secondary coil. This is mutual induction.","The secondary has far more turns than the primary, so voltage is multiplied into the kilovolt range (for example, 80 kVp). The drawing shows 6 turns in and 30 out; a real one has hundreds of times more on the secondary.","Current is reduced by the same ratio, so amperes become milliamperes (mA)."],
+  key:"Turns ratio is about 500:1 to 1000:1. Volts go up, current goes down by the same factor.",flow:"AC · still back and forth, now at high voltage"},
+ {t:"Rectifiers turn AC into DC",c:["rect"],w:SEC.concat(RECT),glow:true,
+  lead:"The tube only works if electrons always travel cathode to anode. AC would push them the wrong way half the time.",
+  what:["Rectifiers are diodes. Each lets current pass in one direction only.","Four diodes in a bridge send both halves of the AC wave the same way. This is full-wave rectification.","Result: the anode is always positive and the cathode always negative. Watch the flow stop rocking and move one way."],
+  key:"Rectification protects the filament and tube from current flowing backward.",flow:"DC · one direction only"},
+ {t:"The X-ray tube produces X-rays",c:["tube"],w:["dp","dn","f3","f4","beam"],glow:true,xray:true,
+  lead:"High voltage across the tube pulls the electron cloud from the cathode straight into the anode.",
+  what:["Electrons accelerate across the tube to about half the speed of light.","They strike the tungsten target on the anode and suddenly lose energy.","Less than 1% of that energy becomes X-rays (bremsstrahlung and characteristic). Over 99% becomes heat."],
+  key:"kVp sets how hard electrons hit (quality). mAs sets how many hit (quantity).",flow:"DC · electrons cathode → anode"},
+ {t:"Zoom in: how electrons get pulled",zoom:true,c:[],w:[],
+  lead:"A close-up of the tube. First the filament frees electrons. Then the voltage switches on and yanks them across.",
+  what:["Prep: the hot filament frees electrons. They float in a cloud called the space charge. Nothing pulls them yet.","Exposure: the high voltage makes the cathode negative and the anode positive. The electrons rush across the vacuum and speed up the whole way.","They hit the anode's beveled rim and make X-rays. When the exposure ends, the pull stops."],
+  key:"The filament frees the electrons. The kVp pulls them across.",flow:"Electrons: cathode → anode, only during the exposure"},
+ {t:"The whole exposure at once",c:[],w:Object.keys(W),glow:true,xray:true,
+  lead:"All three circuits work together during an exposure.",
+  what:["Primary circuit (red): low-voltage AC. Sets and times the voltage.","Filament circuit (purple): heats the cathode to supply electrons (sets mA).","Secondary circuit (blue): kilovolts, rectified to DC, drives electrons into the anode to make X-rays."],
+  key:"Order to remember: Power → Autotransformer → kVp meter → Timer → Step-up → Rectifiers → Tube. Filament branch: Rheostat → Step-down → Cathode.",flow:"AC in the primary and filament · DC to the tube"},
+ {t:"Play: take an X-ray",play:true,c:[],w:[],what:[],key:"",flow:"",
+  lead:"Your turn at the console. Set kVp, mA and time, press Prep, wait for the green READY light, then press Exposure. Aim for a good forearm image at about 10 mAs and 70 kVp, then experiment."}
+];
+
+const CTRL=[
+ "Main ON/OFF power switch on the control console. The circuit breaker trips on its own; you reset it, you don't operate it.",
+ "kVp selector (major and minor kVp knobs, or +/− buttons on digital consoles).",
+ "No button of its own. It shows the value you set with the kVp selector.",
+ "mA selector (mA station buttons such as 100, 200, 300 mA), or the mAs selector on newer units.",
+ "Prep / rotor button: the first stage of the two-stage exposure switch. Pressing it boosts filament heat and spins the anode.",
+ "Time selector (seconds or ms) plus the exposure button, the second stage of the switch. With AEC, the machine ends the exposure for you.",
+ "Exposure button. Current flows here only while it is held for the set time. Voltage level comes from the kVp selector.",
+ "No button. Rectification happens automatically during every exposure.",
+ "Exposure button. The tube produces X-rays only during the exposure time.",
+ "Prep frees the electrons (filament). Exposure turns on the kVp that pulls them across.",
+ "Typical order: ON switch → set kVp, mA and time (or AEC) → press Prep → press Exposure and hold until the beep.",
+ "Use the console."
+];
+const TERMS=[
+ [["AC (alternating current)","Current that regularly reverses direction."],["Voltage (V)","The electrical push that drives current through a circuit."],["Hertz (Hz)","Cycles per second. 60 Hz = 60 full back-and-forth cycles each second."],["Circuit breaker","Safety device that opens the circuit if current gets too high."]],
+ [["Autotransformer","A transformer with one coil that both receives and sends voltage. Used to select kVp."],["Self-induction","A changing current in a coil induces a voltage in that same coil."],["Tap","A connection point on the coil. Moving it changes how many turns are used."],["Turns ratio","Number of turns on the output side compared with the input side. It sets how much voltage changes."]],
+ [["kVp (kilovolt peak)","The highest voltage across the X-ray tube during an exposure. 1 kV = 1,000 V."],["Prereading voltmeter","A meter that shows the voltage before the exposure happens."],["Primary circuit","The low-voltage side of the circuit, from the incoming power to the step-up transformer."]],
+ [["Rheostat","A variable resistor that controls how much current flows."],["Resistance (Ω, ohm)","Opposition to current flow. More resistance = less current."],["mA (milliampere)","1/1000 of an ampere. Measures tube current: how many electrons cross the tube."],["mAs","mA × exposure time (s). Controls the quantity of X-rays and image density/brightness."]],
+ [["Step-down transformer","Fewer turns on the secondary than the primary. Lowers voltage and raises current."],["Filament","Small coil of tungsten wire in the cathode that heats up and releases electrons."],["Thermionic emission","Release of electrons from a heated filament."],["Space charge","The cloud of electrons that gathers around the filament before exposure."],["Ampere (A)","Unit of electric current."]],
+ [["Exposure timer","Device that starts and stops the exposure by closing and opening the primary circuit."],["Millisecond (ms)","1/1000 of a second."],["AEC (automatic exposure control)","Ends the exposure automatically once enough radiation reaches the detector."],["Deadman switch","The exposure stops if the button is released. You must hold it down."]],
+ [["Step-up (high-voltage) transformer","More turns on the secondary than the primary. Raises voltage into kilovolts."],["Mutual induction","A changing current in one coil induces current in a nearby second coil."],["Secondary circuit","The high-voltage side, from the step-up transformer to the X-ray tube."],["mA meter","Measures tube current in the secondary circuit. It sits at a grounded midpoint so it is safe to put on the console."]],
+ [["Rectifier (diode)","Device that lets current flow in only one direction."],["Rectification","Changing AC into DC."],["Full-wave rectification","Uses 4 diodes so both halves of the AC wave are used. Gives 2 pulses per cycle (120 per second)."],["DC (direct current)","Current that flows in one direction only."],["Voltage ripple","How much the voltage rises and falls. Lower ripple = more steady, more efficient X-ray output."]],
+ [["Cathode (−)","Negative side of the tube. Holds the filament and focusing cup."],["Anode (+)","Positive side of the tube. Holds the tungsten target the electrons hit."],["Bremsstrahlung","\"Braking\" radiation. Made when an electron slows down near a nucleus. Most of the beam."],["Characteristic radiation","Made when an electron knocks out an inner-shell electron and another fills the gap."],["Heat","Over 99% of electron energy becomes heat, which is why anodes rotate."],["Anode (target) angle","The target face is beveled, usually 7–17° (often 12°). By the line-focus principle, electrons hit a large actual focal spot to spread heat, while the effective focal spot seen from below is small, giving sharper images."],["Focal spot","The area on the target where electrons hit and X-rays are made (the orange dot)."],["Rotating anode","A motor (rotor and stator) spins the anode disc, about 3,400 rpm (up to ~10,000 rpm high-speed), so electrons hit a moving track. This spreads heat over a much larger area. It starts spinning when Prep is pressed. The cathode does not spin."]],
+ [["Space charge","The cloud of freed electrons waiting near the filament."],["Potential difference","The voltage gap between cathode (−) and anode (+). This is the kVp, and it is what pulls the electrons."],["Vacuum","No air inside the tube, so electrons fly straight across without hitting anything."]],
+ [["kVp","Controls beam quality (penetration) and contrast."],["mAs","Controls beam quantity (number of X-rays) and image receptor exposure."],["Quality vs quantity","Quality = how strong each photon is. Quantity = how many photons there are."]],
+ [["mAs = mA × time","200 mA × 0.05 s = 10 mAs. Double the mAs and you double the X-rays (and patient dose)."],["15% rule","Raising kVp by 15% has about the same effect on exposure as doubling the mAs."],["Contrast","Low kVp gives high contrast (bones very white). High kVp gives lower contrast (more grays)."]]
+];
+/* ---------- Play console ---------- */
+const TL=[0.01,0.02,0.03,0.05,0.08,0.1,0.15,0.2,0.3,0.5,0.75,1];
+const P={kvp:70,ma:200,t:0.05,state:"idle"};let pT=[];const svgEl=$("svg");
+function pRender(){const mas=+(P.ma*P.t).toFixed(1);$("rKvp").textContent=P.kvp;$("rMa").textContent=P.ma;$("rT").textContent=P.t;$("rMas").textContent=mas;return mas}
+$("inKvp").oninput=e=>{P.kvp=+e.target.value;pRender()};
+$("inT").oninput=e=>{P.t=TL[+e.target.value];pRender()};
+$("segMa").querySelectorAll("button").forEach(b=>b.onclick=()=>{P.ma=+b.dataset.v;$("segMa").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));pRender()});
+function allOff(){for(const k in W){flows[k].classList.remove("on");bases[k].classList.remove("on")}}
+function setFlows(keys){allOff();keys.forEach(k=>{flows[k].classList.add("on");bases[k].classList.add("on")})}
+function spin(on){$("glow").classList.toggle("on",on);$("rot").classList.toggle("on",on);$("stripes").classList.toggle("on",on)}
+function halosOn(list){for(const k in halos)halos[k].classList.toggle("on",list.includes(k))}
+function pReset(){pT.forEach(clearTimeout);pT=[];P.state="idle";dis($("bPrep"),false);dis($("bExp"),true);$("lamp").className="lamp";
+  xr.forEach(x=>x.style.strokeWidth="");svgEl.style.removeProperty("--dcs");svgEl.style.removeProperty("--fs")}
+function filmBlank(){$("film").innerHTML='<rect width="140" height="100" fill="#3a434c"/><text x="70" y="54" text-anchor="middle" font-size="11" fill="#aab4be" font-family="ui-monospace, Consolas, monospace">no image</text>';$("verdict").textContent="No image yet";$("vnote").textContent="Take an exposure to see your forearm X-ray."}
+function showFilm(mas){const v=(mas/10)*Math.pow(P.kvp/70,5);
+  const bg=Math.round(92-80*Math.min(1,v/1.4));const delta=Math.max(12,Math.min(65,65-(P.kvp-50)*0.75));
+  const bone=Math.min(96,bg+delta),soft=Math.min(96,bg+delta*0.3);
+  $("film").innerHTML=`<rect width="140" height="100" fill="hsl(210 8% ${bg}%)"/><ellipse cx="70" cy="50" rx="64" ry="30" fill="hsl(210 6% ${soft}%)"/><rect x="8" y="33" width="124" height="11" rx="5.5" fill="hsl(40 10% ${bone}%)"/><rect x="8" y="53" width="124" height="14" rx="7" fill="hsl(40 10% ${bone}%)"/>`;
+  let vd,nt;if(v<0.5){vd="Too light (underexposed)";nt="Not enough X-rays reached the detector. Raise mAs, or raise kVp about 15%."}
+  else if(v>2.2){vd="Too dark (overexposed)";nt="Too many X-rays and extra patient dose. Lower mAs."}
+  else{vd="Good exposure!";nt="Nice technique."}
+  nt+=P.kvp<60?" High contrast: bones very white.":P.kvp>90?" Low contrast: lots of grays.":" Medium contrast.";
+  $("verdict").textContent=vd;$("vnote").textContent=nt}
+$("bPrep").onclick=()=>{if(P.state!=="idle")return;P.state="prep";dis($("bPrep"),true);$("lamp").className="lamp wait";
+  $("pStatus").textContent="Prep: filament heating, anode spinning up…";setFlows(FIL);spin(true);halosOn(["rheo","sd","tube"]);
+  pT.push(setTimeout(()=>{P.state="ready";$("lamp").className="lamp ready";dis($("bExp"),false);$("pStatus").textContent="READY. Press Exposure.";G.ready&&G.ready()},1300))};
+$("bExp").onclick=()=>{if(P.state!=="ready")return;P.state="exp";dis($("bExp"),true);const mas=pRender();
+  svgEl.style.setProperty("--dcs",(0.55*70/P.kvp).toFixed(2)+"s");svgEl.style.setProperty("--fs",(0.3*70/P.kvp).toFixed(2)+"s");
+  setSw("timer",true);setFlows(Object.keys(W));halosOn(["timer","su","rect","tube"]);
+  xr.forEach(x=>{x.classList.add("on");x.style.strokeWidth=(1.2+Math.min(3.5,mas/6)).toFixed(1)});
+  $("lamp").className="lamp";$("pStatus").textContent=`Exposing at ${P.kvp} kVp, ${mas} mAs… BEEP!`;
+  const st=document.querySelector(".stage");st.classList.remove("flash");void st.offsetWidth;st.classList.add("flash");
+  const d=Math.min(3500,Math.max(1400,P.t*3000));
+  pT.push(setTimeout(()=>{setSw("timer",false);allOff();spin(false);halosOn([]);xr.forEach(x=>x.classList.remove("on"));showFilm(mas);
+    pReset();$("pStatus").textContent="Done. Change the technique and try again.";G.done&&G.done()},d))};
+/* ---------- Zoom slide: electrons freed, then pulled ---------- */
+const Z=$("zoom");const zEl=(t,a)=>el(t,a,Z);
+zEl("ellipse",{cx:400,cy:215,rx:372,ry:148,fill:"none",stroke:"var(--muted)","stroke-width":2});
+{const t=zEl("text",{x:400,y:362,"text-anchor":"middle",class:"lbl"});t.textContent="vacuum inside the glass"}
+// anode: rotor + stem + beveled disc
+zEl("rect",{x:44,y:160,width:46,height:40,rx:4,fill:"var(--muted)",opacity:.6});
+zEl("rect",{x:90,y:175,width:22,height:10,fill:"var(--muted)"});
+zEl("path",{d:"M112 60 L150 60 L178 140 L178 220 L150 300 L112 300 Z",fill:"var(--blue)"});
+zEl("path",{d:"M178 220 L150 300",stroke:"var(--hi)","stroke-width":3,fill:"none"});
+zEl("circle",{cx:166,cy:255,r:4,fill:"var(--hi)"});
+// cathode: holder, focusing cup, filament
+zEl("rect",{x:662,y:247,width:70,height:16,rx:3,fill:"var(--muted)",opacity:.6});
+zEl("path",{d:"M610 218 L662 218 L662 292 L610 292",fill:"none",stroke:"var(--ink)","stroke-width":5,"stroke-linejoin":"round"});
+const zGlow=zEl("circle",{cx:640,cy:255,r:26,fill:"var(--hi)",opacity:0,class:"zfade"});
+const zFil=zEl("path",{d:"M640 233 l8 5.5 l-16 5.5 l16 5.5 l-16 5.5 l16 5.5 l-16 5.5 l16 5.5 l-8 5.5",fill:"none",stroke:"var(--purple)","stroke-width":2.6,"stroke-linejoin":"round"});
+[["ANODE (target)",60,292],["CATHODE",655,320],["focusing cup",636,210],["rotor",67,222]].forEach(([s,x,y])=>{const t=zEl("text",{x,y,"text-anchor":"middle",class:"lbl"});t.textContent=s});
+// charges + pull arrows
+const zPlus=zEl("text",{x:215,y:120,"text-anchor":"middle","font-size":46,"font-weight":800,fill:"var(--red)",opacity:0,class:"zfade"});zPlus.textContent="+";
+const zMinus=zEl("text",{x:700,y:205,"text-anchor":"middle","font-size":46,"font-weight":800,fill:"var(--blue)",opacity:0,class:"zfade"});zMinus.textContent="−";
+{const m=el("marker",{id:"zarr",viewBox:"0 0 8 8",refX:4,refY:4,markerWidth:7,markerHeight:7,orient:"auto"},Z);el("path",{d:"M0 0 L8 4 L0 8 Z",fill:"var(--hi)"},m);}
+const zField=zEl("g",{opacity:0,class:"zfade"});
+[150,320].forEach(y=>el("line",{x1:560,y1:y,x2:250,y2:y,stroke:"var(--hi)","stroke-width":2,"stroke-dasharray":"8 6","marker-end":"url(#zarr)"},zField));
+{const t=el("text",{x:405,y:142,"text-anchor":"middle",class:"lbl"},zField);t.textContent="electrons pulled toward the + anode"}
+// x-rays out the window
+const zX=zEl("g",{opacity:0});
+[[128,378],[160,386],[196,378]].forEach(([x,y])=>el("line",{x1:166,y1:258,x2:x,y2:y,stroke:"var(--hi)","stroke-width":3,"stroke-dasharray":"6 5"},zX));
+{const t=el("text",{x:232,y:392,class:"lbl"},zX);t.textContent="X-rays"}
+// captions
+const zCap1=zEl("text",{x:400,y:30,"text-anchor":"middle","font-size":20,"font-weight":800,fill:"var(--ink)",style:"font-family:var(--f-display)"});
+const zKv=zEl("text",{x:400,y:54,"text-anchor":"middle","font-size":13,fill:"var(--muted)",style:"font-family:var(--f-mono)"});
+// electrons
+const ZN=26,ZE=[];const zG=zEl("g",{});
+for(let k=0;k<ZN;k++){const c=el("circle",{r:5,fill:"var(--blue)",stroke:"var(--panel)","stroke-width":1.5,opacity:0},zG);
+  const hx=596+Math.random()*26,hy=255+(Math.random()*2-1)*24;ZE.push({c,hx,hy,x:hx,y:hy,v:0,d:0})}
+const faceX=y=>y>=220?178-(y-220)*0.35:178;
+let zRun=false,z0=0,zLast=0,zPh="",zHit=-1e9;
+function zPlace(e,o){e.c.setAttribute("cx",e.x.toFixed(1));e.c.setAttribute("cy",e.y.toFixed(1));e.c.setAttribute("opacity",o)}
+function zPhase(ph){const on=ph==="exp";
+  zGlow.setAttribute("opacity",ph==="off"?0:.45);zFil.setAttribute("stroke",ph==="off"?"var(--purple)":"var(--hi)");
+  [zPlus,zMinus,zField].forEach(n=>n.setAttribute("opacity",on?1:0));
+  if(ph==="prep"){zCap1.textContent="1. Prep: the hot filament frees electrons";zKv.textContent="kVp: 0  ·  nothing is pulling yet, so they wait in a cloud (space charge)";ZE.forEach(e=>{e.x=e.hx;e.y=e.hy;e.v=0})}
+  if(ph==="exp"){zCap1.textContent="2. Exposure: the voltage pulls them across";zKv.textContent="kVp: 80  ·  cathode − pushes, anode + pulls";ZE.forEach(e=>{e.v=0;e.d=Math.random()*700})}
+  if(ph==="off"){zCap1.textContent="3. Exposure ends";zKv.textContent="kVp: 0  ·  no more pull"}}
+function zTick(now){if(!zRun)return;const dt=Math.min(50,now-zLast);zLast=now;const t=(now-z0)%7400;
+  const ph=t<3000?"prep":t<6600?"exp":"off";if(ph!==zPh){zPh=ph;zPhase(ph)}
+  if(ph==="prep"){const n=Math.floor(ZN*Math.min(1,t/2200));ZE.forEach((e,k)=>{e.x=e.hx+Math.sin(now/180+k)*4;e.y=e.hy+Math.cos(now/150+k*1.7)*4;zPlace(e,k<n?1:0)});zX.setAttribute("opacity",0)}
+  else if(ph==="exp"){ZE.forEach(e=>{if(e.d>0){e.d-=dt;e.x=e.hx+Math.sin(now/180)*3;e.y=e.hy}
+      else{e.v+=0.0026*dt;e.x-=e.v*dt;e.y+=(255-e.y)*Math.min(1,dt*0.006);if(e.x<=faceX(e.y)){zHit=now;e.x=e.hx;e.y=e.hy;e.v=0;e.d=Math.random()*350}}
+      zPlace(e,1)});zX.setAttribute("opacity",Math.max(0,1-(now-zHit)/260).toFixed(2))}
+  else{ZE.forEach(e=>zPlace(e,0));zX.setAttribute("opacity",0)}
+  requestAnimationFrame(zTick)}
+function zStart(){if(zRun)return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){zPh="exp";zPhase("exp");ZE.forEach((e,k)=>{e.x=596-k*(420/ZN);e.y=255;zPlace(e,1)});zX.setAttribute("opacity",1);return}
+  zRun=true;z0=zLast=performance.now();zPh="";requestAnimationFrame(zTick)}
+function zStop(){zRun=false}
+
+/* ---------- Flashcards ---------- */
+const FC=[
+ ["Main ON switch","What does it do?","Lets power into the machine. It turns on the primary circuit."],
+ ["kVp selector","What does it change?","kVp. It moves the autotransformer taps. Higher kVp = electrons hit harder = more penetrating X-rays (beam quality)."],
+ ["mA selector","What does it change?","mA. It sets the rheostat, which controls filament heat. More mA = more electrons = more X-rays (quantity)."],
+ ["Time selector","What does it change?","Exposure time (seconds). It sets how long the timer keeps the circuit closed."],
+ ["mA \u00d7 time","What do you get, and what does it control?","mAs. It controls how many X-rays are made (quantity, image brightness) and patient dose."],
+ ["Prep button","What does it do?","Heats the filament (frees electrons) and spins up the anode."],
+ ["Exposure button","What does it do?","Closes the timer switch. The kVp pulls electrons across the tube and X-rays are made."],
+ ["Prep or Exposure?","Which one comes first?","Prep. The filament has to be hot and the anode spinning before you expose."],
+ ["Circuit breaker","Do you press it?","No. It trips by itself to protect the machine if current gets too high."],
+ ["AEC","What does it control?","Exposure time. It ends the exposure automatically when enough radiation reaches the detector."],
+ ["Turn up kVp","What happens to the image?","More penetration, lower contrast (more grays)."],
+ ["Turn up mAs","What happens to the image?","More X-rays, so a darker (more exposed) image. Penetration stays the same."]
+];
+let fcOrder=FC.map((_,k)=>k),fcI=0;
+function fcShow(){const[btn,q,a]=FC[fcOrder[fcI]];$("fcQ").innerHTML="";const e1=document.createElement("small");e1.className="fc-tag";e1.textContent=btn;const e2=document.createElement("span");e2.textContent=q;$("fcQ").append(e1,e2);$("fcA").textContent=a;$("fcCard").classList.remove("flip");$("fcCard").setAttribute("aria-label",btn+": "+q+" Tap to flip.");$("fcNum").textContent=`${fcI+1} / ${FC.length}`}
+$("gameOpen").onclick=()=>{if(playing)stop();go(S.findIndex(x=>x.play));document.querySelector(".grid").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+$("fcOpen").onclick=()=>{$("fc").hidden=false;fcShow();$("fcCard").focus()};
+$("fcClose").onclick=()=>{$("fc").hidden=true;$("fcOpen").focus()};
+$("fc").onclick=e=>{if(e.target.id==="fc")$("fcClose").click()};
+$("fcCard").onclick=()=>{const f=$("fcCard").classList.toggle("flip");if(f)$("fcCard").setAttribute("aria-label","Answer: "+FC[fcOrder[fcI]][2])};
+$("fcNext").onclick=()=>{fcI=(fcI+1)%FC.length;fcShow()};
+$("fcPrev").onclick=()=>{fcI=(fcI-1+FC.length)%FC.length;fcShow()};
+$("fcShuf").onclick=()=>{for(let k=fcOrder.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[fcOrder[k],fcOrder[j]]=[fcOrder[j],fcOrder[k]]}fcI=0;fcShow()};
+document.addEventListener("keydown",e=>{if(G.on||$("fc").hidden)return;
+  if(e.key==="Escape")$("fcClose").click();else if(e.key==="ArrowRight")$("fcNext").click();else if(e.key==="ArrowLeft")$("fcPrev").click();else return;
+  e.preventDefault();e.stopImmediatePropagation()},true);
+
+let swT=null;
+function setSw(g,closed){blades[g].forEach(b=>b.classList.toggle("open",!closed));
+  const t=g==="main"?stMain:stTimer;t.textContent=g==="main"?(closed?"ON":"OFF"):(closed?"CLOSED":"OPEN");t.classList.toggle("on",closed)}
+let i=0,playing=false,timer=null,t0=0;const DUR=9000;
+const dots=$("dots");S.forEach((s,n)=>{const b=document.createElement("button");b.type="button";b.textContent=s.play?"▶ Play":n+1;if(s.play)b.className="playdot";b.setAttribute("aria-label","Step "+(n+1)+": "+s.t);b.onclick=()=>{go(n);stop()};dots.appendChild(b)});
+function go(n){
+  i=(n+S.length)%S.length;const s=S[i];
+  clearTimeout(swT);pReset();
+  const isPlay=!!s.play;$("console").hidden=!isPlay;document.querySelector(".stage").classList.toggle("playing",isPlay);["what","key","flowtag"].forEach(id=>$(id).hidden=isPlay);document.querySelector(".ctrl").hidden=isPlay;
+  const isZ=!!s.zoom;$("svg").toggleAttribute("hidden",isZ);$("zoom").toggleAttribute("hidden",!isZ);if(isZ)zStart();else zStop();
+  if(isPlay){filmBlank();$("pStatus").textContent="Set your technique, then press Prep.";if(playing)stop()}
+  const showFlows=()=>{for(const k in W){const on=s.w.includes(k);flows[k].classList.toggle("on",on);bases[k].classList.toggle("on",on)}};
+  setSw("main",true);setSw("timer",i>=5&&!s.play);
+  if(s.anim){setSw(s.anim,false);for(const k in W){flows[k].classList.remove("on");bases[k].classList.toggle("on",s.w.includes(k))}
+    swT=setTimeout(()=>{setSw(s.anim,true);setTimeout(showFlows,400)},700)}
+  else showFlows();
+  for(const k in halos)halos[k].classList.toggle("on",s.c.includes(k));
+  for(const k in lbls)lbls[k].forEach(e=>e.classList.toggle("on",s.c.includes(k)));
+  $("glow").classList.toggle("on",!!s.glow);$("rot").classList.toggle("on",!!s.glow);$("stripes").classList.toggle("on",!!s.glow);xr.forEach(x=>x.classList.toggle("on",!!s.xray));
+  $("count").textContent=i<10?`Step ${i+1} of 10`:(s.play?"Your turn":"Summary");
+  $("title").textContent=s.t;$("lead").textContent=s.lead;
+  $("what").innerHTML="";s.what.forEach(w=>{const li=document.createElement("li");li.textContent=w;$("what").appendChild(li)});
+  $("key").innerHTML="<b>Key point</b>";$("key").append(s.key);
+  $("flowtag").textContent="Current: "+s.flow;
+  $("ctrl").textContent=CTRL[i];
+  const tl=$("terms");tl.innerHTML="<h3>Terms and values</h3>";TERMS[i].forEach(([a,b])=>{const dt=document.createElement("dt");dt.textContent=a;const dd=document.createElement("dd");dd.textContent=b;tl.append(dt,dd)});
+  [...dots.children].forEach((b,n)=>n===i?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
+  dis($("prev"),i===0);t0=performance.now();
+}
+function tick(){if(!playing)return;const p=Math.min(1,(performance.now()-t0)/DUR);$("bar").style.width=(p*100)+"%";
+  if(p>=1){if(i===S.length-1){stop();return}go(i+1)}requestAnimationFrame(tick)}
+function play(){if(i===S.length-1)go(0);playing=true;$("play").textContent="❚❚";$("play").setAttribute("aria-label","Pause");t0=performance.now();requestAnimationFrame(tick)}
+function stop(){playing=false;$("play").textContent="▶";$("play").setAttribute("aria-label","Play walkthrough");$("bar").style.width="0"}
+$("play").onclick=()=>playing?stop():play();
+$("next").onclick=()=>{go(i+1);if(playing)t0=performance.now()};
+$("prev").onclick=()=>{if(i===0)return;go(i-1);if(playing)t0=performance.now()};
+document.addEventListener("keydown",e=>{if(G.on)return;if(e.target.matches&&e.target.matches("input"))return;if(e.key==="ArrowRight")$("next").click();if(e.key==="ArrowLeft")$("prev").click()});
+go(0);
+</script>
+<script src="./vendor/three.min.js"></script>
+<script src="./vendor/OrbitControls.js"></script>
+<script>
+/* ---------- 3D view ----------
+   Draws the same circuit in three.js. It does not keep its own idea of what is happening:
+   every frame it reads the state the walkthrough and console already set (which wires are "on",
+   which switch is closed, the kVp and mA), so the 2D and 3D views always agree. */
+(()=>{
+const stage=document.querySelector(".stage"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const setView=v=>{stage.classList.toggle("is3d",v==="3d");$("v3").setAttribute("aria-pressed",v==="3d");$("v2").setAttribute("aria-pressed",v==="2d");G.viewChanged&&G.viewChanged()};
+window.V3={ok:false};const fail=()=>{V3.ok=false;$("tools3d").hidden=$("v3").hidden=true;setView("2d")};
+$("v3").onclick=()=>setView("3d");$("v2").onclick=()=>setView("2d");
+if(!window.THREE||!THREE.OrbitControls)return fail();
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){return fail()}
+const T=THREE,box3d=$("box3d"),cv=R.domElement;box3d.prepend(cv);V3.ok=true;setView("3d");
+cv.addEventListener("webglcontextlost",e=>{e.preventDefault();fail()});cv.addEventListener("webglcontextrestored",()=>{V3.ok=true;$("tools3d").hidden=$("v3").hidden=false;setView("3d")});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const col=h=>new T.Color(h).convertSRGBToLinear();
+const scene=new T.Scene();
+const cam=new T.PerspectiveCamera(38,1.5,.05,120);
+
+/* light + a small painted room for the metal to reflect */
+{const c=document.createElement("canvas");c.width=256;c.height=128;const g=c.getContext("2d"),l=g.createLinearGradient(0,0,0,128);
+ l.addColorStop(0,"#dfe9f2");l.addColorStop(.45,"#6d8296");l.addColorStop(.55,"#2a3745");l.addColorStop(1,"#131c26");g.fillStyle=l;g.fillRect(0,0,256,128);
+ g.fillStyle="#fff";g.fillRect(30,14,50,16);g.fillRect(150,22,64,10);
+ const t=new T.CanvasTexture(c);t.mapping=T.EquirectangularReflectionMapping;t.encoding=T.sRGBEncoding;
+ const p=new T.PMREMGenerator(R);scene.environment=p.fromEquirectangular(t).texture;p.dispose()}
+const sun=new T.DirectionalLight(0xffffff,1.5);sun.position.set(-7,15,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
+Object.assign(sun.shadow.camera,{left:-13,right:13,top:11,bottom:-11,near:1,far:40});scene.add(sun);
+
+/* schematic units -> world units */
+const X=x=>(x-400)/40,Z=y=>(y-265)/40,at=(x,y,h)=>new T.Vector3(X(x),h,Z(y));
+const HEX={red:"#ef5b50",blue:"#4aa3f5",purple:"#b27be6",hi:"#ffb733"};
+const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:col(c),roughness:.5,metalness:0},o));
+const M={red:mat(HEX.red),blue:mat(HEX.blue),purple:mat(HEX.purple),steel:mat("#c3ccd4",{metalness:.9,roughness:.3}),iron:mat("#5b6773",{metalness:.6,roughness:.5}),
+ dark:mat("#28333f",{roughness:.6}),white:mat("#e9eef2",{roughness:.45}),copper:mat("#e08a58",{metalness:.85,roughness:.3}),tung:mat("#8b97a5",{metalness:.9,roughness:.34}),
+ hi:new T.MeshBasicMaterial({color:col(HEX.hi)}),skin:mat("#d9a07c",{roughness:.7,transparent:true}),bone:mat("#fff6e0",{emissive:col("#ffe9b8"),emissiveIntensity:.5})};
+let grp=scene;const parts=[];
+const part=step=>{grp=new T.Group();grp.userData.step=step;scene.add(grp);parts.push(grp);return grp};
+function add(g,m,x,y,z,p){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!m.transparent;o.receiveShadow=true;(p||grp).add(o);return o}
+const box=(w,h,d,m,x,y,z,p)=>add(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+const cyl=(r1,r2,h,m,x,y,z,p)=>add(new T.CylinderGeometry(r1,r2,h,32),m,x,y,z,p);
+const UP=new T.Vector3(0,1,0);
+function rod(a,b,r,m,p){const d=b.clone().sub(a),c=a.clone().add(b).multiplyScalar(.5),o=cyl(r,r,d.length(),m,c.x,c.y,c.z,p);o.quaternion.setFromUnitVectors(UP,d.normalize());return o}
+/* coil of n turns from a to b (a and b share one axis: "x" or "z") */
+function coil(a,b,r,n,th,m,p){const pts=[],N=n*14,ax=Math.abs(a.x-b.x)>Math.abs(a.z-b.z);
+ for(let k=0;k<=N;k++){const t=k/N,q=a.clone().lerp(b,t),w=t*n*Math.PI*2;q.y+=Math.cos(w)*r;if(ax)q.z+=Math.sin(w)*r;else q.x+=Math.sin(w)*r;pts.push(q)}
+ return add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),N,th,7),m,0,0,0,p)}
+function canvasTex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;
+ t.redraw=()=>{draw(c.getContext("2d"),w,h);t.needsUpdate=true};t.redraw();return t}
+
+/* board with the three circuits painted on it */
+const BX0=30,BX1=850,BY0=40,BY1=520,boardW=(BX1-BX0)/40,boardD=(BY1-BY0)/40;
+const boardTex=canvasTex(2050,1200,(g,w,h)=>{const s=2.5,px=x=>(x-BX0)*s,py=y=>(y-BY0)*s;
+ g.fillStyle="#22303d";g.fillRect(0,0,w,h);g.strokeStyle="rgba(255,255,255,.045)";g.lineWidth=2;
+ for(let x=0;x<w;x+=50){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<h;y+=50){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+ const zone=(x0,y0,x1,y1,c,t,tx,ty)=>{g.fillStyle=c;g.globalAlpha=.13;g.fillRect(px(x0),py(y0),(x1-x0)*s,(y1-y0)*s);g.globalAlpha=.55;g.lineWidth=3;g.strokeStyle=c;g.strokeRect(px(x0),py(y0),(x1-x0)*s,(y1-y0)*s);
+  g.globalAlpha=.95;g.font="800 40px 'Segoe UI', Roboto, Arial, sans-serif";g.textAlign="center";g.fillText(t,px(tx),py(ty))};
+ zone(42,54,418,340,HEX.red,"Primary circuit",345,262);zone(422,54,838,340,HEX.blue,"Secondary circuit",510,250);zone(236,354,838,506,HEX.purple,"Filament circuit",585,444)});
+{const b=box(boardW,.3,boardD,M.dark,X((BX0+BX1)/2),-.15,Z((BY0+BY1)/2),scene);
+ const top=add(new T.PlaneGeometry(boardW,boardD),new T.MeshStandardMaterial({map:boardTex,roughness:.8}),b.position.x,.002,b.position.z,scene);top.rotation.x=-Math.PI/2;top.castShadow=false}
+document.fonts&&document.fonts.ready.then(()=>boardTex.redraw());
+
+/* tube position */
+const TY=4.2,TZ=Z(210),FX=6.65,FY=3.6,CX=8.05; // axis height, depth, focal spot x/y, filament x
+
+/* wires: [x, y, height] in schematic units */
+const w=.14,b=.6,V={
+ in1:[[[80,234,w],[80,200,w],[122,200,w]],[[144,200,w],[175,200,w],[175,105,w],[200,105,w],[200,105,b]]],
+ in2:[[[80,266,w],[80,300,w],[122,300,w]],[[144,300,w],[175,300,w],[175,440,w],[200,440,w],[200,440,b]]],
+ p1:[[[226,110,b],[236,110,b],[236,110,w],[336,110,w]]],p2:[[[364,110,w],[405,110,w],[405,110,b]]],
+ pb:[[[226,300,b],[236,300,b],[236,300,w],[405,300,w],[405,300,b]]],
+ kv:[[[290,110,w],[290,192,w]],[[290,218,w],[290,300,w]]],
+ s1:[[[433,110,b],[433,110,w],[550,110,w],[550,205,w],[560,205,w],[560,205,b]]],
+ s2:[[[433,300,b],[433,300,w],[632,300,w],[632,205,w],[620,205,w],[620,205,b]]],
+ e1:[[[560,205,b],[590,130,b]]],e2:[[[620,205,b],[590,130,b]]],e3:[[[590,280,b],[560,205,b]]],e4:[[[590,280,b],[620,205,b]]],
+ dp:[[[590,130,b],[590,82,b],[602,82,b],[602,82,TY],[602,210,TY],[614,210,TY]]],
+ dn:[[[780,210,TY],[798,210,TY],[798,210,b],[798,322,b],[590,322,b],[590,280,b]]],
+ f1:[[[226,440,b],[236,440,b],[236,440,w],[300,440,w],[300,395,w],[334,395,w],[334,395,b]],[[386,395,b],[386,395,w],[411,395,w],[411,395,b]]],
+ f2:[[[411,475,b],[411,475,w],[260,475,w],[260,460,w],[236,460,w],[236,460,b],[226,460,b]]],
+ f3:[[[439,395,b],[439,395,w],[812,395,w],[812,222,w],[812,222,TY-.25],[780,222,TY-.25]]],
+ f4:[[[439,475,b],[439,475,w],[828,475,w],[828,198,w],[828,198,TY+.25],[780,198,TY+.25]]]};
+const lit={},runs=[];
+for(const k in V){const m=lit[k]=mat(HEX[W[k].c],{emissive:col(HEX[W[k].c]),emissiveIntensity:0,roughness:.45});
+ V[k].forEach(line=>{const p=line.map(a=>at(...a)),len=[0];
+  p.forEach((q,n)=>{add(new T.SphereGeometry(.055,12,8),m,q.x,q.y,q.z,scene);if(n){rod(p[n-1],q,.055,m,scene);len.push(len[n-1]+p[n-1].distanceTo(q))}});
+  runs.push({k,p,len,L:len[len.length-1],n:Math.max(1,Math.round(len[len.length-1]/.42))})})}
+const pulses=new T.InstancedMesh(new T.SphereGeometry(.1,12,8),M.hi,runs.reduce((a,r)=>a+r.n,0));pulses.frustumCulled=false;scene.add(pulses);
+
+/* wall outlet */
+part(0);{const x=X(80),z=Z(250);box(1,.12,.9,M.dark,x,.06,z);box(.9,1.15,.16,M.white,x,.68,z);[-.17,.17].forEach(d=>box(.07,.26,.05,M.dark,x+d,.82,z+.08));const g=cyl(.08,.08,.05,M.dark,x,.5,z+.08);g.rotation.x=Math.PI/2}
+/* main switch: two blades joined by a handle */
+const levers={};
+function lever(name,px,ys,len,hy){const g=new T.Group();g.position.set(X(px),hy,0);grp.add(g);ys.forEach(y=>{box(len,.05,.14,M.copper,len/2,0,Z(y),g);box(.12,hy+.08,.24,M.steel,X(px),hy/2,Z(y));box(.12,hy+.02,.24,M.steel,X(px)+len-.05,hy/2-.03,Z(y))});
+ const z=ys.reduce((a,y)=>a+Z(y),0)/ys.length;if(ys.length>1)box(.13,.13,Z(ys[1])-Z(ys[0])+.3,M.dark,len+.05,.04,z,g);const h=cyl(.09,.09,.5,M.red,len+.05,.3,z,g);h.castShadow=true;levers[name]={g,a:.75}}
+box(1.25,.08,3.3,M.dark,X(133),.04,Z(250));lever("main",122,[200,300],.55,.24);
+/* circuit breaker */
+box(.55,.5,.95,M.dark,X(175),.25,Z(156));box(.2,.3,.22,M.red,X(175),.58,Z(150)).rotation.x=-.5;
+
+/* autotransformer */
+part(1);{const x=X(211);box(.36,.36,10.2,M.iron,x,b,Z(280));box(.8,.3,.4,M.dark,x,.15,Z(86));box(.8,.3,.4,M.dark,x,.15,Z(474));coil(new T.Vector3(x,b,Z(92)),new T.Vector3(x,b,Z(468)),.36,40,.06,M.copper);
+ [110,300,440].forEach(y=>{const c=add(new T.ConeGeometry(.13,.3,20),M.hi,X(233),b,Z(y));c.rotation.z=Math.PI/2})}
+/* kVp meter */
+let needle;part(2);{const x=X(290),z=Z(205);box(.9,.14,.6,M.dark,x,.07,z);const g=new T.Group();g.position.set(x,.78,z);g.rotation.x=-.45;grp.add(g);
+ const c=cyl(.62,.62,.26,M.dark,0,0,0,g);c.rotation.x=Math.PI/2;
+ const face=canvasTex(256,256,(q)=>{q.fillStyle="#f4f7f9";q.fillRect(0,0,256,256);q.strokeStyle="#17202a";q.fillStyle="#17202a";q.textAlign="center";q.lineWidth=5;
+  for(let k=0;k<=8;k++){const a=Math.PI*(1.15-k*1.3/8),r=k%2?92:84;q.beginPath();q.moveTo(128+Math.cos(a)*r,138-Math.sin(a)*r);q.lineTo(128+Math.cos(a)*104,138-Math.sin(a)*104);q.stroke();if(k%4===0){q.font="700 26px Arial";q.fillText([40,80,120][k/4],128+Math.cos(a)*62,146-Math.sin(a)*62)}}q.font="700 32px Arial";q.fillText("kVp",128,206)});
+ const f=add(new T.CircleGeometry(.55,40),new T.MeshStandardMaterial({map:face,roughness:.6}),0,0,.135,g);f.castShadow=false;
+ needle=new T.Group();needle.position.set(0,-.04,.16);g.add(needle);box(.035,.44,.02,M.red,0,.2,0,needle);const h=cyl(.05,.05,.04,M.dark,0,0,0,needle);h.rotation.x=Math.PI/2}
+/* rheostat */
+let slider;part(3);{const x=X(360),z=Z(395),c=cyl(.2,.2,1.3,M.white,x,b,z);c.rotation.z=Math.PI/2;coil(new T.Vector3(x-.6,b,z),new T.Vector3(x+.6,b,z),.23,16,.035,M.copper);
+ [-.68,.68].forEach(d=>box(.1,.95,.5,M.dark,x+d,.48,z));rod(new T.Vector3(x-.68,1.02,z),new T.Vector3(x+.68,1.02,z),.03,M.steel);slider=new T.Group();slider.position.set(x,1.02,z);grp.add(slider);box(.2,.2,.24,M.dark,0,0,0,slider);box(.08,.2,.08,M.copper,0,-.12,0,slider);cyl(.07,.07,.22,M.red,0,.2,0,slider)}
+/* transformers: two windings on one closed iron core */
+function xfmr(x1,x2,y0,y1,n1,n2,t1,t2,m1,m2){const z0=Z(y0),z1=Z(y1),e=.35;[x1,x2].forEach(x=>box(.3,.3,z1-z0+e*2,M.iron,X(x),b,(z0+z1)/2));[z0-e,z1+e].forEach(z=>{box(X(x2)-X(x1)+.3,.3,.3,M.iron,X((x1+x2)/2),b,z);box(.8,b-.1,.22,M.dark,X((x1+x2)/2),(b-.1)/2,z)});
+ coil(new T.Vector3(X(x1),b,z0),new T.Vector3(X(x1),b,z1),.29,n1,t1,m1);coil(new T.Vector3(X(x2),b,z0),new T.Vector3(X(x2),b,z1),.29,n2,t2,m2)}
+part(4);xfmr(411,439,395,475,12,4,.035,.065,M.purple,M.purple);
+part(6);xfmr(405,433,110,300,6,30,.07,.04,M.red,M.blue);
+/* exposure timer */
+let hand;part(5);{const x=X(350),z=Z(110);box(1.5,.12,.8,M.dark,x,.06,z);lever("timer",336,[110],.7,.24);
+ box(1.3,1,.2,M.dark,x,.62,z-.55);const f=canvasTex(256,256,q=>{q.fillStyle="#f4f7f9";q.fillRect(0,0,256,256);q.strokeStyle="#17202a";for(let k=0;k<12;k++){const a=k*Math.PI/6;q.lineWidth=k%3?5:11;q.beginPath();q.moveTo(128+Math.cos(a)*92,128+Math.sin(a)*92);q.lineTo(128+Math.cos(a)*116,128+Math.sin(a)*116);q.stroke()}});
+ add(new T.CircleGeometry(.42,40),new T.MeshStandardMaterial({map:f,roughness:.6}),x,.66,z-.445).castShadow=false;hand=new T.Group();hand.position.set(x,.66,z-.43);grp.add(hand);box(.04,.34,.02,M.red,0,.15,0,hand)}
+/* rectifier bridge: cone points the way current may pass, disc is the stop */
+part(7);[["e1"],["e2"],["e3"],["e4"]].forEach(([k])=>{const[p,q]=V[k][0].map(a=>at(...a)),d=q.clone().sub(p).normalize(),g=new T.Group();g.position.copy(p).add(q).multiplyScalar(.5);g.quaternion.setFromUnitVectors(UP,d);grp.add(g);
+ add(new T.ConeGeometry(.24,.42,28),M.blue,0,-.03,0,g);cyl(.26,.26,.07,M.white,0,.21,0,g)});
+[[560,205],[620,205],[590,130],[590,280]].forEach(([x,y])=>{cyl(.09,.13,.56,M.white,X(x),.28,Z(y));add(new T.SphereGeometry(.11,16,12),M.steel,X(x),b,Z(y))});
+
+/* X-ray tube, held by a gantry over the table */
+part(8);const zc=TZ;
+const glass=new T.MeshPhysicalMaterial({color:col("#bfe0f5"),transparent:true,opacity:.17,roughness:.04,metalness:0,clearcoat:1,side:T.DoubleSide,depthWrite:false});
+{const prof=[[.28,-2.02],[.42,-1.95],[.46,-1.5],[.6,-1.25],[.95,-.95],[1.05,-.5],[1.05,.45],[.95,.9],[.55,1.25],[.46,1.5],[.42,1.95],[.28,2.02]].map(a=>new T.Vector2(...a));
+ const g=add(new T.LatheGeometry(prof,56),glass,7.4,TY,zc);g.rotation.z=-Math.PI/2;g.renderOrder=5;
+ [5.42,9.38].forEach(x=>{const c=cyl(.32,.32,.24,M.steel,x,TY,zc);c.rotation.z=Math.PI/2});
+ const zb=Z(98);box(.55,TY+.5,.5,M.white,7.4,(TY+.5)/2,zb);box(1.5,.12,.9,M.dark,7.4,.06,zb);
+ box(3.9,.26,.26,M.white,7.4,TY+.2,zb+.25);[5.62,9.18].forEach(x=>{box(.2,.2,zc-zb-.5,M.white,x,TY+.2,(zc+zb)/2-.2);const r=add(new T.TorusGeometry(.52,.07,12,40),M.white,x,TY,zc);r.rotation.y=Math.PI/2})}
+const anode=new T.Group();anode.position.set(6.55,TY,zc);grp.add(anode);
+{const pr=[[0,-.17],[.7,-.17],[.75,-.12],[.75,.02],[.5,.17],[0,.17]].map(a=>new T.Vector2(...a)),d=add(new T.LatheGeometry(pr,72),M.tung,0,0,0,anode);d.rotation.z=-Math.PI/2;
+ const tr=[[.72,.045],[.55,.147]].map(a=>new T.Vector2(...a)),t=add(new T.LatheGeometry(tr,72),mat(HEX.hi,{roughness:.4,side:T.DoubleSide}),.006,0,0,anode);t.rotation.z=-Math.PI/2;
+ const s=cyl(.07,.07,.5,M.steel,-.38,0,0,anode);s.rotation.z=Math.PI/2;const r=cyl(.29,.29,.62,M.copper,-.78,0,0,anode);r.rotation.z=Math.PI/2;
+ for(let k=0;k<8;k++){const a=k*Math.PI/4;box(.3,.05,.1,M.dark,0,Math.cos(a)*.74,Math.sin(a)*.74,anode).rotation.x=a;box(.5,.03,.06,M.dark,-.78,Math.cos(a)*.29,Math.sin(a)*.29,anode).rotation.x=a}}
+/* cathode: arm, focusing cup, filament */
+{const a=cyl(.13,.13,1.1,M.steel,8.85,TY,zc);a.rotation.z=Math.PI/2;box(.16,.85,.3,M.steel,8.4,TY-.28,zc);
+ const y=FY;box(.1,.5,.6,M.iron,CX+.22,y,zc);[-.22,.22].forEach(d=>box(.3,.07,.6,M.iron,CX+.08,y+d,zc));box(.3,.5,.06,M.iron,CX+.08,y,zc-.28)} // front wall left off so the filament shows
+const filM=mat(HEX.purple,{emissive:col("#ff9a2e"),emissiveIntensity:0});coil(new T.Vector3(CX+.05,FY,zc-.2),new T.Vector3(CX+.05,FY,zc+.2),.06,7,.014,filM);
+const filL=new T.PointLight(col("#ff9a3c"),0,2.6,2);filL.position.set(CX-.1,FY,zc);scene.add(filL);
+const focal=add(new T.SphereGeometry(.07,16,12),M.hi,FX,FY,zc);
+const EN=40,elec=new T.InstancedMesh(new T.SphereGeometry(.036,12,8),new T.MeshBasicMaterial({color:col("#8fd0ff")}),EN);elec.frustumCulled=false;scene.add(elec);
+const E=Array.from({length:EN},()=>({r:Math.random(),y:Math.random()*2-1,z:Math.random()*2-1,p:Math.random()*9}));
+
+/* table, detector and forearm */
+const TT=1.15;box(1.9,.12,3.3,M.white,FX,TT-.06,zc+.15);[[-.8,-1.3],[.8,-1.3],[-.8,1.6],[.8,1.6]].forEach(([x,z])=>box(.1,TT-.1,.1,M.steel,FX+x,(TT-.1)/2,zc+z));
+const detM=mat("#1c2630",{emissive:col(HEX.hi),emissiveIntensity:0});box(1.5,.07,1.9,detM,FX,TT+.035,zc);
+const arm=new T.Group();arm.position.set(FX,TT+.27,zc);grp.add(arm);
+{const cap=(x0,y0,z0,x1,y1,z1,r,m)=>{const p=new T.Vector3(x0,y0,z0),q=new T.Vector3(x1,y1,z1);rod(p,q,r,m,arm);[p,q].forEach(v=>add(new T.SphereGeometry(r,18,14),m,v.x,v.y,v.z,arm))};
+ const f=add(new T.CylinderGeometry(.15,.27,1.75,28),M.skin,0,.02,.72,arm);f.rotation.x=-Math.PI/2;f.scale.x=1.15;add(new T.SphereGeometry(.27,24,16),M.skin,0,.02,1.6,arm).scale.x=1.15;
+ const palm=add(new T.SphereGeometry(.24,24,16),M.skin,0,-.04,-.33,arm);palm.scale.set(1.05,.42,1.25);
+ [[-.17,-.98],[-.06,-1.1],[.06,-1.07],[.17,-.93]].forEach(([x,z])=>cap(x*.9,-.05,-.5,x*1.35,-.07,z,.055,M.skin));cap(.17,-.05,-.22,.4,-.07,-.52,.06,M.skin);
+ cap(-.09,.02,-.05,-.13,.03,1.5,.04,M.bone);cap(.08,.02,-.05,.12,.03,1.5,.05,M.bone);
+ [[-.17,-.96],[-.06,-1.07],[.06,-1.05],[.17,-.91]].forEach(([x,z])=>cap(x*.6,-.03,-.2,x*1.33,-.06,z,.02,M.bone));cap(.1,-.03,-.12,.39,-.06,-.5,.02,M.bone)}
+/* X-ray beam */
+const beamM=new T.MeshBasicMaterial({color:col("#ffd27a"),transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending});
+{const h=FY-TT-.07,g=new T.ConeGeometry(1,h,4,1,true);g.rotateY(Math.PI/4);const o=add(g,beamM,FX,FY-h/2,zc);o.scale.set(.72*Math.SQRT2,1,.92*Math.SQRT2);o.castShadow=o.receiveShadow=false;o.renderOrder=6}
+const PN=70,phot=new T.InstancedMesh(new T.CylinderGeometry(.012,.012,.16,6),new T.MeshBasicMaterial({color:col("#fff0c4")}),PN);phot.frustumCulled=false;scene.add(phot);
+const PH=Array.from({length:PN},()=>({x:Math.random()*2-1,z:Math.random()*2-1,p:Math.random()}));
+const beamL=new T.PointLight(col("#ffc860"),0,6,2);beamL.position.set(FX,TT+1,zc+.6);scene.add(beamL);
+
+/* image monitor */
+let film3=null;const monTex=canvasTex(560,400,(g,W1,H1)=>{const s=4;g.save();g.scale(s,s);
+ if(!film3){g.fillStyle="#121b24";g.fillRect(0,0,140,100);g.fillStyle="#9fb0bf";g.textAlign="center";g.font="600 10px Arial";g.fillText("No image yet",70,53)}
+ else{const f=film3,h=(a,s1,l)=>`hsl(${a},${s1}%,${l}%)`;g.fillStyle=h(210,8,f.bg);g.fillRect(0,0,140,100);g.fillStyle=h(210,6,f.soft);g.beginPath();g.ellipse(70,50,64,30,0,0,7);g.fill();g.strokeStyle=h(40,10,f.bone);g.lineCap="round";
+  g.lineWidth=11;g.beginPath();g.moveTo(14,38);g.lineTo(126,38);g.stroke();g.lineWidth=14;g.beginPath();g.moveTo(15,60);g.lineTo(125,60);g.stroke()}g.restore()});
+{const g=new T.Group();g.position.set(X(700),0,Z(362));g.rotation.x=-.32;scene.add(g);box(2.5,1.8,.14,M.dark,0,1.05,0,g);box(.3,.4,.12,M.steel,0,.1,-.05,g);
+ const s=add(new T.PlaneGeometry(2.3,1.643),new T.MeshBasicMaterial({map:monTex,toneMapped:false}),0,1.05,.075,g);s.castShadow=false}
+const film0=showFilm,blank0=filmBlank;
+showFilm=mas=>{film0(mas);const l=[...$("film").children].map(n=>+/([\d.]+)%\)$/.exec(n.getAttribute("fill"))[1]);film3={bg:l[0],soft:l[1],bone:l[2]};monTex.redraw()};
+filmBlank=()=>{blank0();film3=null;monTex.redraw()};
+
+/* highlight plates */
+const HB={src:[52,222,56,54],sw:[106,178,54,144],cb:[161,132,28,48],auto:[190,76,50,408],kvp:[268,184,44,44],timer:[318,76,64,54],su:[388,86,62,238],rect:[540,112,100,186],tube:[616,128,102,144],rheo:[326,378,68,36],sd:[394,373,62,122]};
+const plates={};for(const k in HB){const[x,y,a,d]=HB[k],g=new T.Group();g.position.set(X(x+a/2),.012,Z(y+d/2));scene.add(g);
+ const p=add(new T.PlaneGeometry(a/40,d/40),new T.MeshBasicMaterial({color:col(HEX.hi),transparent:true,opacity:.2,depthWrite:false}),0,0,0,g);p.rotation.x=-Math.PI/2;p.receiveShadow=false;
+ [[0,-d/80,a/40,.06],[0,d/80,a/40,.06],[-a/80,0,.06,d/40],[a/80,0,.06,d/40]].forEach(([u,v,s,t])=>box(s,.03,t,M.hi,u,0,v,g));plates[k]=g}
+
+/* labels: [text, world point, key, only in the close-up] */
+const LB=[["Wall power",at(80,250,1.55),"src"],["Main switch",at(133,322,.8),"sw"],["Circuit breaker",at(175,150,1.15),"cb"],["Autotransformer",at(211,372,1.35),"auto"],["kVp meter",at(290,248,.35),"kvp"],["Exposure timer",at(350,100,1.5),"timer"],
+ ["Step-up transformer",at(440,262,1.2),"su"],["Rectifiers",at(590,205,1.3),"rect"],["X-ray tube",new T.Vector3(7.4,5.55,zc),"tube"],["Rheostat",at(352,395,1.65),"rheo"],["Step-down transformer",at(440,492,.7),"sd"],
+ ["Anode +",new T.Vector3(5.75,TY+.5,zc),"zoom"],["Cathode −",new T.Vector3(8.75,TY+.45,zc),"zoom"],["Focusing cup",new T.Vector3(CX+.2,FY-.5,zc),"zoom"],["Beveled rim",new T.Vector3(FX-.35,FY-.42,zc),"zoom"]]
+ .map(([t,p,k])=>{const e=document.createElement("span");e.className="tag3";e.textContent=t;$("tags3").append(e);return{e,p,k}});
+
+/* camera */
+const ctl=new T.OrbitControls(cam,cv);ctl.enableDamping=!still;ctl.dampingFactor=.09;ctl.maxPolarAngle=1.5;ctl.minDistance=1.6;ctl.maxDistance=60;ctl.enablePan=false;
+// plain scrolling moves the page; pinch, ctrl + scroll and the buttons zoom
+box3d.addEventListener("wheel",e=>{if(!e.ctrlKey)e.stopPropagation()},true);
+// target, distance, turn (0 = from the front), height angle, how wide the view must be
+const SH=[[[-7,.4,-.6],9.5,.35,.75],[[-4.7,.4,.4],13.5,.75,.72],[[-2.7,.6,-1.4],7.5,.2,.62],[[-1,.6,3.2],7,.25,.62],[[3.6,1.7,1.5],16,.28,.55],[[-1.2,.6,-3.8],7,.25,.55],[[.5,.5,-1.5],9,.45,.7],[[4.5,.8,-1.4],8.5,-.45,.85],[[7.2,2.9,-1.3],10.5,.32,.2],[[7.35,3.6,zc],4.6,.1,.08],[[1,.9,.1],20.5,.08,.86],[[6.8,2.2,-.6],12.5,.38,.34]];
+let goal=null,user=1,mine=false; // mine: turned or zoomed by hand, so a screen change must not undo it
+function shot(){mine=false;const[t,d,az,el]=SH[i],a=cam.aspect,k=d*user*Math.max(1,1.55/a),tg=new T.Vector3(...t);
+ goal={t:tg,p:tg.clone().add(new T.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(k))};if(still||!shot.done){cam.position.copy(goal.p);ctl.target.copy(goal.t);shot.done=1;goal=null}}
+ctl.addEventListener("start",()=>{goal=null;mine=true});
+const spot=()=>goal?{t:goal.t.clone(),p:goal.p.clone()}:{t:ctl.target.clone(),p:cam.position.clone()};
+const orbit=(az,el)=>{const s=spot(),q=new T.Spherical().setFromVector3(s.p.sub(s.t));q.theta+=az;q.phi=Math.min(1.48,Math.max(.12,q.phi+el));mine=true;goal={t:s.t,p:new T.Vector3().setFromSpherical(q).add(s.t)}};
+const zoomBy=f=>{const s=spot(),v=s.p.sub(s.t);mine=true;v.setLength(Math.min(60,Math.max(1.6,v.length()*f)));goal={t:s.t,p:s.t.clone().add(v)}};
+$("zin").onclick=()=>zoomBy(.72);$("zout").onclick=()=>zoomBy(1.38);$("zreset").onclick=()=>shot();
+$("zall").onclick=()=>{mine=true;const[t,d,az,el]=SH[10],k=d*Math.max(1,1.55/cam.aspect),tg=new T.Vector3(...t);goal={t:tg,p:tg.clone().add(new T.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(k))}};
+V3.act=a=>({left:()=>orbit(-.4,0),right:()=>orbit(.4,0),up:()=>orbit(0,-.2),down:()=>orbit(0,.2),in:()=>zoomBy(.72),out:()=>zoomBy(1.38),all:()=>$("zall").onclick(),reset:shot})[a]();
+V3.cam=()=>{const s=spot();return[...s.p.toArray(),...s.t.toArray()]};V3.relabel=()=>LB.forEach(l=>l.w=0);
+const go0=go;go=n=>{go0(n);shot()};
+
+/* click a part to open its step (not while playing at the console) */
+const ray=new T.Raycaster(),hitStep=e=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const h=ray.intersectObjects(parts,true)[0];if(!h||S[i].play||S[i].zoom)return-1;let o=h.object;while(o.userData.step===undefined)o=o.parent;return o.userData.step};
+let dn=null;cv.addEventListener("pointerdown",e=>dn=[e.clientX,e.clientY]);
+cv.addEventListener("pointerup",e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6){const s=hitStep(e);if(s>=0&&s!==i){stop();go(s)}}dn=null});
+cv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&!e.buttons)cv.style.cursor=hitStep(e)>=0?"pointer":"grab"});
+
+/* size */
+let vw=0,vh=0;const size=keep=>{const r=box3d.getBoundingClientRect();if(r.width<10||r.height<10||(r.width===vw&&r.height===vh))return;vw=r.width;vh=r.height;R.setSize(vw,vh);cam.aspect=vw/vh;cam.updateProjectionMatrix();if(keep!==true&&!(G.on&&mine))shot()},fit=new ResizeObserver(size);fit.observe(box3d);
+
+/* frame */
+const O=new T.Object3D(),Q=new T.Vector3();let slow=0,lite=false,last=performance.now(),dc=0,fast=0,rotV=0,hidden=new T.Matrix4().makeScale(0,0,0);
+const on=(m,k)=>m[k].classList.contains("on");
+function frame(now){if(document.hidden){run=false;return}requestAnimationFrame(frame);const raw=Math.min(.5,(now-last)/1000),dt=Math.min(.05,raw);last=now;if(!stage.classList.contains("is3d")||!vw||!box3d.offsetParent)return;
+ if(!lite&&document.visibilityState==="visible"&&(slow=raw>.045?slow+1:Math.max(0,slow-1))>25){lite=true;R.setPixelRatio(1);R.shadowMap.enabled=false;sun.castShadow=false;vw=0;size(true)} // slow graphics: drop shadows and sharpness
+ const s=S[i],ease=1-Math.exp(-dt*7),k70=P.state==="exp"?P.kvp/70:1,tm=still?0:now/1000;if(!still){dc+=dt*1.5*k70;fast+=dt*1.5*k70}
+ // current on the wires: AC rocks in place, DC travels
+ let n=0;const ac=Math.sin(tm*6)*.21;
+ for(const r of runs){const live=on(flows,r.k),gap=r.L/r.n,m=W[r.k].m;for(let j=0;j<r.n;j++,n++){if(!live){pulses.setMatrixAt(n,hidden);continue}
+   let d=(j+.5)*gap+(m==="ac"?ac:dc%gap);d=m==="ac"?Math.min(r.L,Math.max(0,d)):d%r.L;let q=1;while(q<r.len.length-1&&r.len[q]<d)q++;O.position.lerpVectors(r.p[q-1],r.p[q],(d-r.len[q-1])/(r.len[q]-r.len[q-1]));O.rotation.set(0,0,0);O.scale.setScalar(1);O.updateMatrix();pulses.setMatrixAt(n,O.matrix)}}
+ pulses.instanceMatrix.needsUpdate=true;for(const k in lit)lit[k].emissiveIntensity=on(bases,k)?.45:0;
+ // switches, dials
+ for(const g in levers){const open=blades[g][0].classList.contains("open"),l=levers[g];l.a+=((open?.8:0)-l.a)*(still?1:ease);l.g.rotation.z=l.a}
+ const kv=s.play?P.kvp:on(flows,"kv")?80:40;needle.rotation.z+=((1.17-(kv-40)/80*2.34)-needle.rotation.z)*ease;
+ slider.position.x+=(X(360)+(s.play?{100:.45,200:0,400:-.45}[P.ma]:0)-slider.position.x)*ease;
+ if(!blades.timer[0].classList.contains("open")&&!still)hand.rotation.z-=dt*5;
+ // tube
+ const zoom=!!s.zoom,ph=zoom?zPh:"",hot=zoom?ph!=="off":on({g:$("glow")},"g"),beam=on(flows,"beam"),spinOn=zoom||$("stripes").classList.contains("on");
+ filM.emissiveIntensity+=((hot?3:0)-filM.emissiveIntensity)*ease;filL.intensity+=((hot?1.6:0)-filL.intensity)*ease;
+ rotV+=((spinOn&&!still?14:0)-rotV)*Math.min(1,dt*2);anode.rotation.x+=rotV*dt;
+ E.forEach((e,j)=>{let x=0,y=0,z=0,show=false;
+  if(zoom){const q=ZE[j];if(q&&+q.c.getAttribute("opacity")){show=true;const f=(q.x-166)/474;x=FX+f*(CX-FX);y=FY-(q.y-255)*.0068;z=e.z*(.05+.13*Math.min(1,Math.max(0,f)))}}
+  else if(beam){show=true;const f=(e.r+fast*.8)%1,u=f*f;x=CX-.08-u*(CX-.08-FX-.03);const c=1-u*.75;y=FY+e.y*.11*c;z=e.z*.18*c}
+  else if(hot){show=j<30;x=CX-.1-e.r*.2+Math.sin(tm*4+e.p)*.02;y=FY+e.y*.16+Math.cos(tm*5+e.p*2)*.02;z=e.z*.2}
+  if(!show){elec.setMatrixAt(j,hidden);return}O.position.set(x,y,zc+z);O.rotation.set(0,0,0);O.scale.setScalar(1);O.updateMatrix();elec.setMatrixAt(j,O.matrix)});elec.instanceMatrix.needsUpdate=true;
+ // X-rays
+ const xo=zoom?+zX.getAttribute("opacity"):xr[0].classList.contains("on")?1:0,mas=s.play?P.ma*P.t:10,pw=xo*Math.min(1,.45+mas/40);
+ beamM.opacity=pw*.24;beamL.intensity=pw*1.6;detM.emissiveIntensity=pw*.8;focal.scale.setScalar(1+pw*.9);
+ M.skin.opacity+=((xo&&!zoom?.32:1)-M.skin.opacity)*ease;const np=Math.round(PN*pw);
+ PH.forEach((p,j)=>{if(j>=np){phot.setMatrixAt(j,hidden);return}const f=(p.p+tm*1.5)%1,h=FY-TT-.1;Q.set(p.x*.68,-h,p.z*.88);O.position.set(FX+Q.x*f,FY-h*f,zc+Q.z*f);O.scale.setScalar(1);O.quaternion.setFromUnitVectors(UP,Q.normalize());O.updateMatrix();phot.setMatrixAt(j,O.matrix)});phot.instanceMatrix.needsUpdate=true;
+ for(const k in plates)plates[k].visible=on(halos,k);
+ // camera
+ if(goal){const f=1-Math.exp(-raw*3.6);cam.position.lerp(goal.p,f);ctl.target.lerp(goal.t,f);if(cam.position.distanceTo(goal.p)<.01)goal=null}
+ ctl.update();R.render(scene,cam);
+ // labels
+ const all=!s.zoom&&!s.c.length&&!s.play&&(G.on?G.big:vw>560),th=G.on?31:27;const used=[];LB.forEach(l=>{const live=l.k!=="zoom"&&on(halos,l.k),show=l.k==="zoom"?zoom:!zoom&&(live||all);Q.copy(l.p).project(cam);const ok=show&&Q.z<1&&Math.abs(Q.x)<1&&Math.abs(Q.y)<1;l.e.hidden=!ok;if(ok){l.e.className="tag3"+(live?" on":"");const hw=(l.w||(l.w=l.e.offsetWidth))/2,x=Math.min(vw-hw-4,Math.max(hw+4,(Q.x+1)*vw/2));let y=(1-Q.y)*vh/2;
+   for(let n=0;n<6;n++){const o=used.find(u=>Math.abs(u.x-x)<u.hw+hw+3&&Math.abs(u.y-y)<th);if(!o)break;y=o.y-th-.5}used.push({x,y,hw}); // stack labels that would collide
+   l.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`}});
+ const cap=$("cap3");cap.hidden=!zoom;if(zoom&&cap.dataset.p!==zPh){cap.dataset.p=zPh;cap.firstChild.textContent=zCap1.textContent;cap.lastChild.textContent=zKv.textContent}
+ $("hint3").hidden=zoom||!!s.play}
+let run=false;const kick=()=>{if(!run&&!document.hidden){run=true;last=performance.now();requestAnimationFrame(frame)}};document.addEventListener("visibilitychange",kick);kick(); // nothing is drawn while the page is hidden
+})();
+</script>
+<script>
+/* ---------- Hub / smart-glasses control ----------
+   700px and narrower: one screen at a time, moved around with the arrow keys, Enter and Back (Escape or Backspace).
+   Wider: the original page and its original arrow keys. */
+(()=>{
+const g=$("g"),mq=matchMedia("(max-width:700px)"),stage=document.querySelector(".stage"),host=document.querySelector(".scroll2d");
+const scr=n=>g.querySelector(`[data-s="${n}"]`),top=()=>st[st.length-1];
+let st=["main"],mem={},from=S.length-2,tab=0,page=0,pages=1,atab=0;
+const v3=()=>stage.classList.contains("is3d");
+
+/* the page's own pieces move into the screen that needs them, and go home on a wide screen */
+const homes=new Map();
+function take(root){root.querySelectorAll("[data-take]").forEach(s=>{const e=document.querySelector(s.dataset.take);
+  if(!homes.has(e)){const c=document.createComment("home");e.before(c);homes.set(e,c)}if(e.parentNode!==s)s.append(e)})}
+function sendHome(){homes.forEach((c,e)=>c.before(e))}
+
+const ROOT=()=>top()==="cards"?$("fc"):scr(top());
+const FIRST={main:()=>$("next"),view:()=>$("gRight"),read:()=>$("gRtabs").children[tab],steps:()=>$("gSteps").children[i],about:()=>$("gAtabs").children[atab],game:()=>$("bPrep"),cards:()=>$("fcCard")};
+const seen=e=>e&&e.isConnected&&e.offsetParent!==null&&ROOT().contains(e);
+function put(e){if(!seen(e))e=FIRST[top()]();e.focus({preventScroll:true});e.scrollIntoView({block:"nearest",inline:"nearest"})}
+function show(e){const n=top();g.querySelectorAll(".gs").forEach(s=>s.hidden=s.dataset.s!==n);$("fc").hidden=n!=="cards";
+  if(n!=="cards")take(scr(n));if(n==="read")read();if(n==="about")about();if(n==="view")labels();if(n==="cards")fcShow();
+  G.big=n==="view";fit();put(e)}
+function open(n){mem[top()]=document.activeElement;if(n!=="view"&&playing)stop();st.push(n);show()}
+function back(){
+  if(st.length<2){if(playing)stop();if(window.parent!==window)parent.postMessage("hesiClose","*");else location.href="../index.html";return}
+  const n=st.pop();if(n==="game"){st=["main"];go(from)}
+  show(mem[top()])}
+function game(){if(!S[i].play)from=i;if(playing)stop();mem.main=document.activeElement;go(S.length-1)}
+
+/* every step change ends here */
+G.step=()=>{const s=S[i];try{localStorage.setItem("victor-circuit-v1",JSON.stringify({step:i}))}catch(e){}
+  if(!G.on)return;
+  $("gCount").textContent=(i<10?`Step ${i+1} of 10`:s.play?"Your turn":"Summary")+" ▾";
+  [...$("gSteps").children].forEach((b,n)=>n===i?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
+  if(s.play&&!st.includes("game")){if(!mem.main||top()==="main")mem.main=document.activeElement;st=["main","game"];show();return}
+  page=0;if(top()==="read")read();fit()};
+const go1=go;go=n=>{const was=i;go1(n);if(S[i].play&&!S[was].play)from=was;G.step()};
+G.ready=()=>{if(G.on&&document.activeElement===$("bPrep"))$("bExp").focus()};
+G.done=()=>{if(G.on&&document.activeElement===$("bExp"))$("bPrep").focus()};
+const sf=showFilm,fb=filmBlank;showFilm=m=>{sf(m);scr("game").classList.add("shot")};filmBlank=()=>{fb();scr("game").classList.remove("shot")};
+
+/* reading screen: copies of the step's own text */
+function tabs(box,n){[...box.children].forEach((b,k)=>{b.setAttribute("aria-selected",k===n);b.tabIndex=k===n?0:-1})}
+function read(){const B=$("gRbody"),s=S[i];$("gRtitle").textContent=(i<10?i+1+". ":"")+s.t;tabs($("gRtabs"),tab);B.innerHTML="";B.scrollTop=0;pages=1;
+  const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;B.append(e);return e};
+  $("gRpage").hidden=true;
+  if(tab===0){const u=mk("ul","","");[...$("what").children].forEach(l=>u.append(l.cloneNode(true)))}
+  if(tab===1){mk("p","big",s.key);mk("small","","Current");mk("p","",s.flow)}
+  if(tab===2){mk("small","","Control on the console");mk("p","big",CTRL[i])}
+  if(tab===3){const T=TERMS[i],d=document.createElement("dl");B.append(d);
+    const row=k=>{const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=T[k][0];b.textContent=T[k][1];d.append(a,b)};
+    // as many terms on a page as fit
+    const split=()=>{const P=[[]];d.innerHTML="";T.forEach((_,k)=>{row(k);if(B.scrollHeight>B.clientHeight+1&&P[P.length-1].length){d.innerHTML="";row(k);P.push([])}P[P.length-1].push(k)});return P};
+    let p=split();if(p.length>1){$("gRpage").hidden=false;p=split()}
+    pages=p.length;page=Math.min(page,pages-1);d.innerHTML="";p[page].forEach(row);$("gRnum").textContent=`Page ${page+1} of ${pages}`;
+    dis(g.querySelector('[data-a="pgB"]'),page===0);dis(g.querySelector('[data-a="pgN"]'),page===pages-1)}
+  dis($("gStB"),i===0);dis($("gStN"),i>=S.length-2)}
+function about(){const B=$("gAbody");tabs($("gAtabs"),atab);B.innerHTML="";B.scrollTop=0;const cp=e=>B.append(e.cloneNode(true));
+  if(atab===0){document.querySelectorAll(".legend span").forEach(s=>{const d=document.createElement("div");d.className="gleg";d.innerHTML=s.innerHTML;B.append(d)});cp(document.querySelector(".sub"));cp(document.querySelector(".byline"))}
+  else{const c=document.querySelectorAll(".credits>div")[atab-1];[...c.children].slice(1).forEach(cp)}}
+S.forEach((s,n)=>{const b=document.createElement("button");b.type="button";b.className="gstep";b.innerHTML="<b></b><span></span>";b.firstChild.textContent=s.play?"▶":n<10?n+1:"✓";b.lastChild.textContent=s.t;
+  b.onclick=()=>{if(playing)stop();if(!S[i].play)from=i;st=["main"];mem={};go(n);if(!S[n].play)show()};$("gSteps").append(b)});
+
+/* 2D diagram: each step opens zoomed on its own part, then the same buttons move and zoom it */
+let vb=null;const FULL={x:-66,y:36,w:866,h:480};
+const area=()=>S[i].zoom?{x:-45,y:0,w:890,h:420}:FULL;
+function apply2(){const s=S[i].zoom?Z:svgEl;s.setAttribute("viewBox",[vb.x,vb.y,vb.w,vb.h].map(v=>v.toFixed(1)).join(" "));const u=host.clientWidth/vb.w,f=Math.min(20,Math.max(12,18/u));
+  svgEl.style.setProperty("--lf",f+"px");lbls.src[1].setAttribute("y",(244+f*1.15).toFixed(1));
+  svgEl.classList.toggle("few",u<.85&&S[i].c.length>0);svgEl.classList.toggle("every",!S[i].c.length)}
+function frame(b){const a=host.clientWidth/host.clientHeight,w=Math.max(b.w,b.h*a);return{x:b.x+b.w/2-w/2,y:b.y+b.h/2-w/a/2,w,h:w/a}}
+function fit(whole){if(!G.on||v3()||!host.clientWidth)return;const s=S[i];let b=area();svgEl.style.setProperty("--lf","15px");
+  if(!whole&&s.c.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const grow=(x,y,w,h)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)};
+    s.c.forEach(k=>{grow(...H[k]);lbls[k].forEach(l=>{const r=l.getBBox();grow(r.x-10,r.y-6,r.width+20,r.height+14)})});b={x:x0-12,y:y0-8,w:Math.max(320,x1-x0+24),h:y1-y0+16};b.x=(x0+x1)/2-b.w/2}
+  vb=frame(b);apply2()}
+function move2(k){if(!vb)fit();const A=area(),a=vb.w/vb.h;let cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,w=vb.w;
+  if(k==="in")w*=.72;if(k==="out")w*=1.38;w=Math.min(frame(A).w,Math.max(150,w));
+  if(k==="left")cx-=w*.22;if(k==="right")cx+=w*.22;if(k==="up")cy-=w/a*.22;if(k==="down")cy+=w/a*.22;
+  cx=Math.min(A.x+A.w,Math.max(A.x,cx));cy=Math.min(A.y+A.h,Math.max(A.y,cy));if(w>=frame(A).w-.5){cx=A.x+A.w/2;cy=A.y+A.h/2}
+  vb={x:cx-w/2,y:cy-w/a/2,w,h:w/a};apply2()}
+function labels(){const d=v3(),ok=!!(window.V3&&V3.ok);$("gV3").hidden=!ok;$("gV3").setAttribute("aria-pressed",d);$("gV2").setAttribute("aria-pressed",!d);
+  [["left","Turn","Left"],["right","Turn","Right"],["up","Tilt","Up"],["down","Tilt","Down"]].forEach(([a,x,y])=>g.querySelector(`[data-a="${a}"] span`).textContent=d?x:y)}
+G.viewChanged=()=>{if(!G.on)return;labels();fit();if(document.activeElement===document.body||!seen(document.activeElement))put()};
+/* a few diagram labels move so they stay clear of the wires at the larger size */
+zCap1.id="gz1";zKv.id="gz2";const zt=t=>[...Z.querySelectorAll("text")].find(e=>e.textContent===t),MOVE=[[lbls.src[0],{x:52,y:244,"text-anchor":"end"}],[lbls.src[1],{x:52,y:260,"text-anchor":"end"}],[lbls.kvp[0],{x:318}],[lbls.tube[2],{y:250}],[lbls.su[0],{x:470}],[zt("ANODE (target)"),{x:106,y:300,"text-anchor":"end"}],[zt("vacuum inside the glass"),{y:346}],[zt("focusing cup"),{y:204}],[zKv,{y:60}]].map(([e,a])=>[e,a,Object.fromEntries(Object.keys(a).map(k=>[k,e.getAttribute(k)]))]);
+const tune=on=>MOVE.forEach(([e,a,o])=>{for(const k in a)e.setAttribute(k,(on?a:o)[k])});
+new ResizeObserver(()=>fit()).observe(host);
+
+const bump=(id,v)=>{const e=$(id);e.value=+e.value+v;e.oninput({target:e})};
+g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.getAttribute("aria-disabled")==="true")return;const a=b.dataset.a;
+  if(b.dataset.k)return bump("inKvp",+b.dataset.k);
+  if(b.dataset.t)return bump("inT",+b.dataset.t);
+  if(b.dataset.tab){pick(b);return}
+  if(!a)return;
+  if(a==="back")back();else if(a==="game")game();
+  else if(a.startsWith("read")){tab=+a[4];page=0;open("read")}
+  else if(["view","cards","steps","about"].includes(a))open(a);
+  else if(a==="v3"||a==="v2")$(a).click();
+  else if(a==="pgB"||a==="pgN"){page+=a==="pgN"?1:-1;read()}
+  else if(a==="stB"||a==="stN"){page=0;go(i+(a==="stN"?1:-1))}
+  else if(v3())V3.act(a);else if(a==="all"||a==="reset")fit(a==="all");else move2(a)});
+function pick(b){const n=+b.dataset.tab;if(b.parentNode===$("gRtabs")){if(tab!==n){tab=n;page=0}read()}else{atab=n;about()}}
+const fcX=$("fcClose"),x0=fcX.onclick;fcX.onclick=()=>G.on?back():x0();
+["fcNext","fcPrev","fcShuf"].forEach(id=>{const f=$(id).onclick;$(id).onclick=()=>{const c=$("fcCard");c.classList.add("snap");f();void c.offsetWidth;c.classList.remove("snap")}});
+
+/* arrows go to the nearest control that way; one press does one thing */
+function go2(k){const c=document.activeElement;if(!seen(c)||c.tagName!=="BUTTON"){put();return}
+  if(c.id==="fcCard"&&(k==="ArrowLeft"||k==="ArrowRight")){$(k==="ArrowLeft"?"fcPrev":"fcNext").click();return}
+  const r=c.getBoundingClientRect(),cx=r.left+r.width/2,all=[...ROOT().querySelectorAll("button")].filter(b=>b!==c&&seen(b)).map(b=>({b,r:b.getBoundingClientRect()}));let t;
+  if(k==="ArrowLeft"||k==="ArrowRight"){const d=k==="ArrowRight"?1:-1;t=all.filter(o=>o.r.top<r.bottom-6&&o.r.bottom>r.top+6&&(o.r.left-r.left)*d>4).sort((a,b)=>(a.r.left-b.r.left)*d)[0]}
+  else{const down=k==="ArrowDown",dist=o=>down?o.r.top-r.bottom:r.top-o.r.bottom,near=all.filter(o=>dist(o)>-6);if(near.length){const m=Math.min(...near.map(dist));
+    t=near.filter(o=>dist(o)<m+16).sort((a,b)=>Math.abs(a.r.left+a.r.width/2-cx)-Math.abs(b.r.left+b.r.width/2-cx))[0];
+    if(t.b.dataset.tab)t={b:[...t.b.parentNode.children].find(b=>b.getAttribute("aria-selected")==="true")}}}
+  if(!t)return;put(t.b);if(t.b.dataset.tab)pick(t.b)}
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key;
+  if(!G.on){if(k==="Escape"&&$("fc").hidden&&window.parent!==window){e.preventDefault();parent.postMessage("hesiClose","*")}return}
+  if(k.startsWith("Arrow"))go2(k);
+  else if(k==="Enter"){if(!e.repeat){const c=document.activeElement;if(seen(c))c.click();else put()}}
+  else if(k==="Escape"||k==="Backspace"||k==="GoBack"||k==="BrowserBack"){if(!e.repeat)back()}
+  else return;
+  e.preventDefault();e.stopImmediatePropagation()},true);
+/* focus never rests on nothing */
+const hold=()=>setTimeout(()=>{if(G.on&&(document.activeElement===document.body||!seen(document.activeElement)))put(mem.last)},0);
+document.addEventListener("focusin",e=>{if(G.on)mem.last=e.target});document.addEventListener("focusout",hold);window.addEventListener("focus",hold);
+
+/* autoplay does not run on while the page is hidden */
+let hid=0;document.addEventListener("visibilitychange",()=>{const n=performance.now();if(document.hidden)hid=n;else if(hid){t0+=n-hid;hid=0}});
+
+function mode(){const on=mq.matches;if(on===G.on)return;G.on=on;document.body.classList.toggle("g",on);tune(on);if(window.V3&&V3.relabel)V3.relabel();
+  fcX.textContent=on?"‹ Back":"✕";document.querySelector(".fc-hint").textContent=on?"Select the card to flip it. Swipe left or right for another.":"Tap the card to flip it.";
+  if(on){st=["main"];mem={};G.step();if(!S[i].play)show()}
+  else{sendHome();$("fc").hidden=true;svgEl.setAttribute("viewBox","0 0 800 520");Z.setAttribute("viewBox","0 0 800 420")}}
+$("hubBtn").onclick=()=>{if(window.parent!==window)parent.postMessage("hesiClose","*");else location.href="../index.html"};
+let last=0;try{last=JSON.parse(localStorage.getItem("victor-circuit-v1")).step}catch(e){}
+if(Number.isInteger(last)&&S[last]&&last)go(last);
+mq.addEventListener("change",mode);mode();
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radiology lectures</title>
+<link rel="stylesheet" href="../math/style.css">
+<link rel="stylesheet" href="../math/engine/watch.css">
+<style>.home .vts{margin-bottom:6px}.lead{margin:0 0 4px!important;color:var(--muted)}.vt{scroll-margin:70px}</style>
+</head>
+<body>
+<main id="app" class="home"></main>
+<script src="videos.js"></script>
+<script src="../math/engine/watch.js"></script>
+<script>
+/* Radiology lecture videos by chapter. Same tiles and player as the math lessons. */
+"use strict";
+(()=>{
+const app=document.getElementById("app"),$=s=>app.querySelector(s),KEY="victor-rad-video-v1";
+const framed=(()=>{try{return parent!==window}catch(e){return true}})(),T=RADVIDS.flatMap(g=>g.topics);
+let mode="",cur=null,lastEl=null;
+const leave=()=>framed?parent.postMessage("hesiClose","*"):location.href="../index.html";
+const seen=t=>t.w.every(v=>Watch.state(v[0])[0]==="✓"),started=t=>[...t.w,...t.x].some(v=>Watch.state(v[0]));
+function home(id){
+  mode="home";document.title="Radiology lectures";app.className="home";let last=null;try{last=localStorage.getItem(KEY)}catch(e){}
+  const n=T.filter(seen).length,l=T.find(t=>t.id===last);
+  app.innerHTML=`<div class="top"><button class="btn" id="out">‹ Hub</button><h1><small>RADR 2209</small>Radiology lectures</h1></div>
+   <div class="prog" role="img" aria-label="${n} of ${T.length} topics watched"><div class="qbar"><i style="width:${n/T.length*100}%"></i></div><span><b>${n} of ${T.length}</b> topics watched</span></div>
+   ${l?`<button class="row glass" data-t="${l.id}" data-top="1"><i>▶</i><span><b>Resume: ${l.t}</b><span>Pick up where you left off</span></span></button>`:""}
+   ${RADVIDS.map(g=>`<h2>${g.name}</h2>`+g.topics.map(t=>`<button class="row glass${seen(t)?" ok":""}" data-t="${t.id}"><i>${seen(t)?"✓":"▶"}</i><span><b>${t.t}</b><span>${Watch.total(t.w)} lecture${t.x.length?" + examples":""}${!seen(t)&&started(t)?" · started":""}</span></span></button>`).join("")).join("")}`;
+  $("#out").onclick=leave;app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>topic(b.dataset.t));
+  const f=id&&$(`[data-t="${id}"]:not([data-top])`)||$("[data-t]");f.focus({preventScroll:true});id?f.scrollIntoView({block:"center"}):scrollTo(0,0)}
+function topic(id,k,i){
+  mode="topic";cur=T.find(t=>t.id===id);document.title=cur.t;app.className="home";try{localStorage.setItem(KEY,id)}catch(e){}
+  app.innerHTML=`<div class="top"><button class="btn" id="bk">‹ Topics</button><h1><small>${cur.ch}</small>${cur.t}</h1></div><p class="lead">${cur.x0}</p>
+   <h2>Watch the lecture · ${Watch.total(cur.w)}</h2><div id="w">${Watch.tiles(cur.w,"w")}</div>${cur.x.length?`<h2>Helpful examples</h2><div id="x">${Watch.tiles(cur.x,"x")}</div>`:""}`;
+  $("#bk").onclick=()=>home(id);
+  for(const a of ["w","x"])app.querySelectorAll("#"+a+" [data-w]").forEach((b,n)=>b.onclick=()=>{mode="watch";Watch.open({el:app,list:cur[a],i:n,kind:a,cat:"Radiology: "+cur.t,back:j=>topic(id,a,j)})});
+  const f=k&&$(`#${k} [data-i="${i}"]`)||$("[data-w]");f.focus({preventScroll:true});k?f.scrollIntoView({block:"center"}):scrollTo(0,0)}
+addEventListener("focusin",e=>{if(e.target!==document.body)lastEl=e.target});
+const restore=()=>{if(document.activeElement&&document.activeElement!==document.body)return;const t=lastEl&&lastEl.isConnected?lastEl:$("[data-t],[data-w]");if(t)t.focus({preventScroll:true})};
+addEventListener("focus",()=>setTimeout(restore,0));if(framed)[450,900,1600].forEach(t=>setTimeout(restore,t));
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"||e.key==="Backspace"){e.preventDefault();mode==="topic"?home(cur.id):leave();return}
+  const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();
+  const it=[...app.querySelectorAll("button")],n=it.indexOf(document.activeElement),t=it[Math.max(0,Math.min(it.length-1,n<0?0:n+d))];t.focus({preventScroll:true});t.scrollIntoView({block:"center"})});
+home();window.RadApp={home,topic,T};
+})();
+</script>
+</body>
+</html>

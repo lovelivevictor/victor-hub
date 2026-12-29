@@ -10,6 +10,9 @@
 **CLEP question bank:** 133 question patterns with changing numbers, 41 skills. Each full test has 48 questions (25 + 23). No pattern is in both tests.
 
 | Moving map, progress bars, shared progress, new Claude screen | | On branch `maps-progress-claude`, not live | Built and tested on this computer |
+| Lecture videos | 87 math lessons, 24 radiology topics | 408 videos: lectures plus short worked examples | On the same branch, not live |
+| X-ray circuit in Education | 3D walkthrough, flashcards, game | | On the same branch, not live |
+| Claude without a key | Private page on claude.ai, button in the hub | | Built. Needs Victor to press Allow once |
 
 **Next**
 1. Victor looks at the draft and says yes, then it goes live.
@@ -19,6 +22,7 @@
 **Problems**
 - The Sheet script has not run in a real Sheet yet, and Claude has only been tested with a pretend Claude (no key here).
 - The live map has no traffic and does not know about closures.
+- Videos: checked that they exist and allow playing here. Chosen by title, length and teacher, not watched start to finish.
 - Not tested on the glasses. Only Victor can do that.
 - Business Math topics come from other Texas colleges' MATH 1324 syllabi. No Dallas College one was found.
 

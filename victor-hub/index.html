@@ -623,7 +623,8 @@
     <button class="vbtn clr" data-nav data-clear="cQuery" aria-label="Clear">✕</button>
   </div>
   <div class="mrow">
-    <button class="vbtn hot" data-nav data-c="voice">🎙 Voice chat</button>
+    <button class="vbtn hot" data-nav data-c="mine">✳ Claude, no key</button>
+    <button class="vbtn" data-nav data-c="voice">🎙 Voice chat</button>
     <button class="vbtn" data-nav data-c="open">Open Claude</button>
     <button class="vbtn" data-nav data-c="new">New chat</button>
     <button class="vbtn" data-nav data-c="frame">Try inside hub</button>
@@ -1059,7 +1060,7 @@
         <span class="bar" data-mb="trig"><i></i></span><small data-mt="trig">MATH 1316: 29 lessons with 3D pictures, games and quizzes</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=biz"><b>Business Math</b>
         <span class="bar" data-mb="biz"><i></i></span><small data-mt="biz">MATH 1324: 18 lessons</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=fin"><b>Finance Math</b>
         <span class="bar" data-mb="fin"><i></i></span><small data-mt="fin">Interest, savings and loans: 8 lessons</small></button><button class="vitem deck" data-nav data-page="math/index.html?course=clep"><b>CLEP Precalculus</b>
-        <span class="bar" data-mb="clep"><i></i></span><small data-mt="clep">32 lessons, drills and two timed practice tests</small></button><button class="vbtn" id="syncBtn" data-nav></button><div id="syncBox"></div><div class="ilabel">Radiology</div><button class="vitem deck walkbtn" data-nav data-walk="1"><b>▶ Ch 6–7 Animated Walkthrough</b>
+        <span class="bar" data-mb="clep"><i></i></span><small data-mt="clep">32 lessons, drills and two timed practice tests</small></button><button class="vbtn" id="syncBtn" data-nav></button><div id="syncBox"></div><div class="ilabel">Radiology</div><button class="vitem deck" data-nav data-page="radiology/index.html"><b>▶ Lecture videos</b><small>Chapters 1–7, topic by topic, with helpful examples</small></button><button class="vitem deck" data-nav data-page="circuit/index.html"><b>⚡ X-ray Circuit Walkthrough</b><small>3D circuit step by step, flashcards and the X-ray game</small></button><button class="vitem deck walkbtn" data-nav data-walk="1"><b>▶ Ch 6–7 Animated Walkthrough</b>
         <small>16 steps from your X-ray Production page · swipe through</small></button>` + RAD.map((d, di) => {
       const n = d.cards.length, c = { know: 0, learn: 0 };
       d.cards.forEach((_, i) => { const s = state(d, i); if (s in c) c[s]++; });
@@ -1297,7 +1298,8 @@
     ['Work', 'U.S. Dermatology Partners North Dallas, 5310 Harvest Hill Rd, Dallas, TX', [32.92121, -96.81712]],
     ['Brookhaven', 'Dallas College Brookhaven Campus, Farmers Branch, TX', [32.92904, -96.85005]],
     ['Eastfield', 'Dallas College Eastfield Campus, Mesquite, TX', [32.81346, -96.66107]],
-    ['Roly Poly', 'Roly Poly Sandwiches, Mockingbird Ln, Dallas, TX', [32.83721, -96.78039]]
+    ['Roly Poly', 'Roly Poly Sandwiches, Mockingbird Ln, Dallas, TX', [32.83721, -96.78039]],
+    ['Library', 'Mesquite Public Library, 300 W Grubb Dr, Mesquite, TX', [32.77500, -96.60179]]
   ];
   const M = { lat: 32.7767, lng: -96.7970, z: 12, q: '', sat: false, route: '', from: '' , label: 'Dallas' };
   document.getElementById('mPlaces').innerHTML = PLACES.map(([n], i) => `<button class="vbtn" data-nav data-p="${i}">${escH(n)}</button>`).join('');
@@ -1615,6 +1617,7 @@
     if (b.id === 'cGo') return askClaude();
     if (b.dataset.q != null) return goClaude(askUrl(QUICK[+b.dataset.q][1]));
     const c = b.dataset.c;
+    if (c === "mine") return goClaude(CLAUDE + "/artifact/M2EpXQ3Zo5nVgRHCHhoZhh", "Opening your own Claude page. Sign in to claude.ai the first time.");
     if (c === 'open') return goClaude(CLAUDE);
     if (c === 'new') return goClaude(CLAUDE + '/new');
     if (c === 'voice') return goClaude(CLAUDE + '/new', 'Opening Claude. Tap the voice button (sound waves, next to send) to talk. If the mic is blocked on the glasses, use the 🎙 box here instead: it types what you say.');
@@ -2187,7 +2190,7 @@
   function gkey(){ try{ return localStorage.getItem(GK)||''; }catch(e){ return ''; } }
   function model(){ var m=''; try{ m=localStorage.getItem(MK)||''; }catch(e){} return MODELS.filter(function(x){return x[0]===m})[0]||MODELS[0]; }
   var setup=document.createElement('div'); setup.id='gSetup'; setup.style.cssText='margin:10px 0;padding:12px;border:1px solid #ffbf1f;border-radius:12px';
-  setup.innerHTML='<div style="font-size:15px;margin-bottom:8px">Claude in the hub: paste your Claude API key once (platform.claude.com → API keys). It stays only on this device. <b>No key yet?</b> Ask still works – it opens regular Claude.</div><input id="gKeyIn" data-nav autocomplete="off" spellcheck="false" placeholder="sk-ant-… Claude key" style="width:100%;font-size:17px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:inherit"><div class="crow2"><button class="vbtn hot" data-nav id="gKeySave">Save key</button></div>';
+  setup.innerHTML='<div style="font-size:15px;margin-bottom:8px">Claude in the hub: paste your Claude API key once (platform.claude.com → API keys). It stays only on this device. <b>No key?</b> Use “Claude, no key” below. It runs on your normal Claude login.</div><input id="gKeyIn" data-nav autocomplete="off" spellcheck="false" placeholder="sk-ant-… Claude key" style="width:100%;font-size:17px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:inherit"><div class="crow2"><button class="vbtn hot" data-nav id="gKeySave">Save key</button></div>';
   function showSetup(){ setup.hidden=!!gkey(); }
   ask.parentNode.insertBefore(setup, ask); showSetup();
   setup.addEventListener('click',function(e){ if(e.target.id!=='gKeySave') return; e.stopImmediatePropagation(); var v=document.getElementById('gKeyIn').value.replace(/\s+/g,''); if(v.length<20||v.indexOf('sk-ant-')!==0){ msg('That key looks too short. Check it and try again.'); return; } try{ localStorage.setItem(GK,v); }catch(err){} document.getElementById('gKeyIn').value=''; showSetup(); msg('Claude key saved. Ask away – 📷 works now too.'); buttons(); q.focus(); },true);

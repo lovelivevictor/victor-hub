@@ -27,3 +27,9 @@
 - **Claude screen borrows from claude-glasses by Rodolfo Alves Patrício da Costa (MIT):** live answers, read-aloud, hands-free talk.
 - **A lesson counts as finished** once its quiz is done or its last screen is reached.
 - **Progress lives on the device first.** The Sheet joins devices: newest place, best score, nothing erased. The Sheet link is never in this repo; it sits in the Sheet locked with the PIN.
+- **Lecture videos play in the page with YouTube's own player,** the same way as the HESI and Videos pages: highlight rests on the video, down for controls, spot saved.
+- **Every video was looked up on YouTube.** Seven good ones do not allow playing on other sites, so they were swapped. Lessons aim for about 30 minutes, in parts when one good long video did not exist.
+- **Videos live in two lists,** `math/courses/videos.js` and `radiology/videos.js`. To swap one, change its id, title, channel and seconds.
+- **The circuit page is Victor's own newest page** (3D and the game), refitted for 600×600. Its 3D library is three.js (MIT), kept in `circuit/vendor`.
+- **"Claude, no key" is a private page on claude.ai.** It uses Victor's normal Claude login, so nothing secret is in this repo. It opens outside the hub because claude.ai cannot be shown inside another site.
+- **Focus in the morning brief stays exactly as it is.** Victor asked for no extra lines there.

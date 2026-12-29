@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Drive the video player</title>
+<!-- Opens the player in a math lesson and on the radiology page with a stand-in for YouTube, and works it with arrows, Enter and Back only.
+     Any saved video spots on this device are put back at the end. -->
+<style>body{background:#000;color:#eee;font:14px "Segoe UI",sans-serif;margin:0}.bad{color:#ff8a7a}.ok{color:#63d68b}iframe{border:0;display:block}</style></head>
+<body><div id="out">Running…</div><iframe id="f" width="600" height="600"></iframe>
+<script>
+const fr=document.getElementById("f"),fails=[];let n=0,W,D,P;
+const T=(ok,m)=>{n++;if(!ok)fails.push(m);return ok},wait=ms=>new Promise(r=>setTimeout(r,ms)),$=s=>D.querySelector(s),$$=s=>[...D.querySelectorAll(s)];
+const KEYS=["victor-video-spots-v1","victor-video-last-v1","victor-video-seen-v1"];
+const put=(k,v)=>v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
+async function open(u){
+  await new Promise(ok=>{fr.onload=ok;fr.src=u});W=fr.contentWindow;D=fr.contentDocument;
+  W.addEventListener("error",e=>T(false,"page error: "+e.message));
+  for(let i=0;i<80&&!$(".vt,.row,.btn");i++)await wait(25);
+  W.YT={Player:function(f,o){P=this;this.t=0;this.d=600;this.s=1;this.o=o;this.getCurrentTime=()=>this.t;this.getDuration=()=>this.d;this.seekTo=t=>{this.t=t};this.getPlayerState=()=>this.s;
+    this.playVideo=()=>{this.s=1;o.events.onStateChange({data:1})};this.pauseVideo=()=>{this.s=2;o.events.onStateChange({data:2})};
+    setTimeout(()=>{o.events.onReady({target:this});o.events.onStateChange({data:1})},20)}}}
+const key=k=>{const e=D.activeElement||D.body,ok=e.dispatchEvent(new W.KeyboardEvent("keydown",{key:k,bubbles:true,cancelable:true}));if(k==="Enter"&&ok&&e.click)e.click()};
+const spot=id=>(JSON.parse(localStorage.getItem(KEYS[0])||"{}")[id]||{}).t;
+const fits=m=>{for(const b of $$("button,.whint,.wmsg,.vt b")){if(b.offsetParent===null)continue;const r=b.getBoundingClientRect();T(r.left>=-1&&r.right<=601&&r.bottom<=601&&r.top>=-1,`${m}: "${b.textContent.trim().slice(0,30)}" is cut off (${r.top|0}-${r.bottom|0})`)}};
+async function player(m){
+  const v=D.activeElement;T(v.className==="vt",m+": highlight is on a video");const id=v.dataset.w,N=v.closest(".vts").children.length;key("Enter");await wait(60);
+  T(!!$("#wF")&&$("#wF").src.includes("youtube.com/embed/"+id),m+": opens the right video in the page");T(D.activeElement.id==="wRest",m+": highlight rests on the video");T($("#wBar").hidden,m+": controls start hidden");fits(m+" resting");
+  P.t=100;key("ArrowDown");T(!$("#wBar").hidden&&D.activeElement.dataset.d==="0",m+": down shows controls on play");fits(m+" controls");T(P.s===1,m+": showing controls does not pause");
+  key("Enter");T(P.s===2,m+": Enter pauses");key("Enter");T(P.s===1,m+": Enter plays");
+  key("ArrowRight");key("Enter");T(P.t===110,m+": forward 10");key("ArrowRight");key("Enter");T(P.t===140,m+": forward 30");
+  for(let i=0;i<4;i++)key("ArrowLeft");T(D.activeElement.dataset.d==="-30",m+": left reaches back 30");key("Enter");T(P.t===110,m+": back 30");
+  if(N>1){key("ArrowDown");T(D.activeElement.dataset.go==="1",m+": down again reaches the next video");key("ArrowUp");T(D.activeElement.dataset.d==="0",m+": up returns to play")}
+  key("ArrowUp");T(D.activeElement.id==="wBack",m+": up reaches Back");key("ArrowDown");key("Escape");T($("#wBar").hidden&&D.activeElement.id==="wRest",m+": Back hides the controls first");
+  P.t=200;key("Escape");await wait(30);
+  T(!$("#wF"),m+": Back again closes the video");T(D.activeElement.dataset.w===id,m+": highlight returns to the same video");T(spot(id)===200,m+": saves the spot");T(/Resume at 3:20/.test(D.activeElement.innerText),m+": shows Resume at 3:20");
+  key("Enter");await wait(60);T(P.t===200,m+": picks up at the spot");
+  P.t=595;P.o.events.onStateChange({data:0});T(spot(id)===undefined,m+": a finished video forgets its spot");T(/Finished/.test($("#wMsg").innerText),m+": says finished");fits(m+" finished");
+  if(N>1){T(D.activeElement.dataset.go==="1",m+": offers the next video");key("Enter");await wait(60);T(!$("#wF").src.includes(id),m+": next video opens");key("Escape");await wait(30);T(D.activeElement.dataset.i==="1",m+": comes back on the second video")}
+  else{key("Escape");await wait(30)}
+  T(/Watched/.test($(`[data-w="${id}"]`).innerText),m+": marks it watched");
+  $("[data-w]").focus();key("Enter");await wait(60);P.o.events.onError({data:150});T(!$("#wMsg").hidden&&/YouTube/.test($("#wMsg").innerText),m+": says so when a video cannot play");
+  key("Escape");await wait(30);T(!$("#wF"),m+": leaves after a problem")}
+(async()=>{const keep=KEYS.map(k=>localStorage.getItem(k));
+try{
+  KEYS.forEach(k=>put(k,null));
+  await open("../index.html?still&course=trig&l=6&view=quick");const S=W.MathApp.screens;
+  for(const k of ["w","x"]){W.MathApp.quick(S.findIndex(s=>s.vid===k));await player("Lesson "+(k==="w"?"lecture":"examples"))}
+  await open("../index.html?still&course=trig&l=6&view=full");$("#watch .vt").focus();key("Enter");await wait(60);T(!!$("#wF"),"Full lecture opens a video");key("Escape");await wait(40);T(D.activeElement.className==="vt"&&!!D.activeElement.closest("#watch"),"Full lecture comes back to the video");
+  KEYS.forEach(k=>put(k,null));
+  await open("../../radiology/index.html");const R=W.RadApp.T,seen=new Set();T(R.length===24,"24 radiology topics");
+  for(let i=0;i<60;i++){seen.add(D.activeElement.dataset.t);key("ArrowDown")}T(R.every(t=>seen.has(t.id)),"arrows reach every topic");T(D.documentElement.scrollWidth<=601,"topics fit across");
+  for(const t of R){T(t.w.length>0,t.id+" has a lecture");W.RadApp.topic(t.id);T(D.documentElement.scrollWidth<=601,t.id+" fits across")}
+  W.RadApp.home();W.RadApp.topic("tube");await player("Radiology");key("Escape");T(!!$("#out"),"Back returns to the topics");
+  /* every lesson has its videos, no repeats inside a lesson */
+  await open("../index.html?course=trig");const V=W.VIDEOS,tot={trig:29,biz:18,fin:8,clep:32};
+  for(const c in tot)for(let i=1;i<=tot[c];i++){const v=V[c+"-"+i];if(!T(!!v&&v.w.length>0,`${c} ${i} has a lecture`))continue;T(v.x.length>0,`${c} ${i} has examples`);
+    const ids=[...v.w,...v.x].map(x=>x[0]);T(new Set(ids).size===ids.length,`${c} ${i} repeats a video`);T(ids.every(x=>/^[\w-]{11}$/.test(x)),`${c} ${i} ids`);
+    const m=v.w.reduce((a,x)=>a+x[3],0)/60;T(m>=14&&m<=75,`${c} ${i} lecture time ${m|0} min`)}
+}catch(e){fails.push("stopped: "+e.message+" "+(e.stack||"").split("\n")[1])}
+KEYS.forEach((k,i)=>put(k,keep[i]));
+const u=[...new Set(fails)];document.getElementById("out").innerHTML=`<p class="${u.length?"bad":"ok"}">RESULT ${n} checks, ${u.length} failed</p>`+u.slice(0,60).map(f=>`<p class="bad">${f.replace(/</g,"&lt;")}</p>`).join("")+"<!--END-->"})();
+</script></body></html>
