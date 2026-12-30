@@ -222,10 +222,7 @@
   /* update status under the brief */
   .hubstat { margin-top: 8px; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
   .hubstat.ok { color: var(--mint); } .hubstat.warn { color: #ffcf6b; }
-  .news { margin-top: 10px; font-size: 13px; color: var(--muted); }
-  .news-h { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 4px; }
-  .news ul { list-style: none; margin: 0; padding: 0; }
-  .news li { margin: 3px 0; } .news a { color: inherit; text-decoration: underline; }
+  .news { display: none; } /* the morning task fills this; Calendar shows it at the end */
   /* Maps: wide tile under the grid */
   .grid a.tile.wide { grid-column: 1 / -1; min-height: 76px; flex-direction: row; gap: 14px; font-size: 14px; }
   .grid a.tile.wide svg.chrome { width: 44px; height: 44px; }
@@ -1769,6 +1766,33 @@
     drawDots();
   });
 
+  // News: read the hidden block the morning task fills. Videos play inside the hub; articles open their page.
+  let NEWS = [];
+  function readNews() {
+    NEWS = [];
+    document.querySelectorAll('#news li').forEach(li => {
+      const own = [...li.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.querySelector('a') && !n.matches('a'))).map(n => n.textContent).join(' ');
+      const topic = (own.match(/Tech|Business|Politics/i) || [''])[0];
+      li.querySelectorAll('a[href^="https:"]').forEach(a => {
+        if (a.closest('li') !== li || /\/results\?/.test(a.href)) return;
+        const up = li.parentElement.closest('li'), t = topic || (up ? (up.textContent.trim().match(/^(Tech|Business|Politics)/i) || [''])[0] : '');
+        const v = /(^|\.)youtu(be\.com|\.be)$/.test(new URL(a.href).hostname) && a.href.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);
+        NEWS.push({ topic: t, title: a.textContent.trim(), href: a.href, vid: v ? v[1] : '' });
+      });
+    });
+    return NEWS;
+  }
+  function newsRows() {
+    if (!readNews().length) return '';
+    return '<div class="ilabel">Also in the news</div>' + NEWS.map((n, i) => `<div class="hitem" tabindex="0" role="button" data-nav data-news="${i}"><b>${escH(n.topic || 'News')}</b><span>${escH(n.title)} ${n.vid ? '▶' : '↗'}</span></div>`).join('');
+  }
+  function openNews(i) {
+    const n = NEWS[i]; if (!n) return;
+    if (!n.vid) { location.href = n.href; return; }
+    VIDEOS['News'] = NEWS.filter(x => x.vid).map(x => [x.vid, x.title]);
+    iPanel.hidden = true; vCat = 'News'; openVideos(); vCat = 'News'; play(VIDEOS['News'].findIndex(v => v[0] === n.vid));
+  }
+
   // Email / Calendar / Claude rundown panel
   const iPanel = document.getElementById('info');
   function openInfo(kind) {
@@ -1793,12 +1817,15 @@
       }
       html += list.length ? rows(list) : (html ? '' : '<div class="vmsg">Nothing to show today.</div>');
     }
+    if (kind === 'calendar') html += newsRows();
     document.getElementById('iList').innerHTML = html;
     iPanel.hidden = false; pet.style.visibility = 'hidden';
     (iPanel.querySelector('#iPin') || iPanel.querySelector('.hitem') || document.getElementById('iBack')).focus();
   }
   function closeInfo() { iPanel.hidden = true; pet.style.visibility = ''; tiles[0].focus({ preventScroll: true }); }
+  iPanel.addEventListener('keydown', e => { const r = e.target.closest('[data-news]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNews(+r.dataset.news); } });
   iPanel.addEventListener('click', e => {
+    const r = e.target.closest('[data-news]'); if (r) return openNews(+r.dataset.news);
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'iBack') closeInfo();
     if (b.id === 'iPin') { iPanel.hidden = true; openPin(); }
