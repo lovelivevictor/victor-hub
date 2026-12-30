@@ -179,7 +179,8 @@ function full(n,jump){
   <section id="practice"><h3>Practice</h3><p>Three starters, then as many new ones as you like.</p><div class="act glass"></div></section>
   <section id="game"><h3>Game</h3><div class="act glass"></div></section>
   <section id="quiz"><h3>Quiz</h3><div class="act glass"></div></section>
-  <section id="cards"><h3>Flashcards</h3><div class="act glass"></div></section>`;
+  <section id="cards"><h3>Flashcards</h3><div class="act glass"></div></section>
+  <div class="endnav"><button class="btn" id="endBack">‹ Back to lessons</button><button class="btn" id="endTop">↑ Back to top</button></div>`;
   /* the 3D scene */
   const cv=$("canvas"),over=$(".over"),cs=$$("[data-ctl]"),rd=$(".read");scene=new Scene(cv,{def:L.scene,p:args.has("a")?{a:+args.get("a")}:{}});scene.big=1.05;
   const read=()=>{cs.forEach(x=>{if(document.activeElement!==x||scene.spin)x.value=scene.p[x.dataset.ctl]});const r=D.read(scene.p,scene.spin,scene.focus);rd.style.gridTemplateColumns=`repeat(${r.length},1fr)`;rd.innerHTML=r.map(([l,v,c])=>`<div><span>${l}</span><b class="${c||""}">${v}</b></div>`).join("")};
@@ -209,7 +210,7 @@ function full(n,jump){
   const act=(id,f)=>f(new Host($(`#${id} .act`),false));if(L.explore)act("explore",explore);if(L.lab)act("lab",lab);act("practice",practice);act("game",game);act("quiz",quiz);act("cards",cards);
   const to=k=>{const t=$("#"+k);t.scrollIntoView({behavior:K.still?"auto":"smooth",block:"start"});if(small()){const f=$(".vt",t)||$("button:not(:disabled),input,.rs",t);f&&f.focus({preventScroll:true})}};
   $$("[data-j]").forEach(b=>b.onclick=()=>to(b.dataset.j));
-  $("#home").onclick=home;$("#toQ").onclick=()=>{const deep=cur?"s"+cur:"s0";quick(S.findIndex(s=>s.deep===deep))};
+  $("#home").onclick=$("#endBack").onclick=home;$("#endTop").onclick=()=>{$("#home").focus({preventScroll:true});scrollTo({top:0,behavior:"instant"})};$("#toQ").onclick=()=>{const deep=cur?"s"+cur:"s0";quick(S.findIndex(s=>s.deep===deep))};
   step(n||0,true);if(args.get("m")==="2")$('[data-m="2"]').click();read();dpad();scrollTo(0,0);
   if(jump)setTimeout(()=>{$("#"+jump).scrollIntoView({block:"start"});if(small()){const f=$("#"+jump+" .vt[data-i=\""+(lastVid[jump==="watch"?"w":"x"]||0)+"\"],#"+jump+" .rs,#"+jump+" .btn");f&&f.focus({preventScroll:true})}},30);else if(small())$('[data-nx="next"]').focus({preventScroll:true})}
 /* On the small screen the reading blocks can take the highlight, so arrows alone can read the whole page. */
@@ -225,9 +226,11 @@ addEventListener("keydown",e=>{if(mode==="exam"&&EXAM.keys(e)){e.preventDefault(
   if((e.key==="Enter"||e.key===" ")&&small()&&restore()){e.preventDefault();document.activeElement.click();return}
   const el=document.activeElement,range=el&&el.type==="range",dir={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
   if(e.key==="Escape"||e.key==="Backspace"){e.preventDefault();({quick:parts,parts:home,review:home,exam:()=>EXAM.back(),home:()=>$("#out").click(),full:()=>small()?quick(mem().screen):home()})[mode]?.();return}
-  if(!dir)return;if(range&&/Left|Right/.test(e.key))return;
+  /* a slider lets go at its end, or on select, so left and right swipes never get stuck on it */
+  const pick=range&&small()&&e.key==="Enter",lr=/Left|Right/.test(e.key),stuck=range&&lr&&(dir>0?+el.value+(+el.step||1)>+el.max+1e-9:+el.value-(+el.step||1)<+el.min-1e-9);
+  if(!dir&&!pick)return;if(range&&lr&&!(small()&&stuck))return;
   if(mode==="full"&&!small()){if(/Left|Right/.test(e.key)&&!(el&&el.closest(".act"))){e.preventDefault();scene.step(scene.cur()+dir)}return}
-  e.preventDefault();const it=$$("button,input,.rs",app).filter(x=>!x.disabled&&x.offsetParent!==null),i=it.indexOf(el),t=it[Math.max(0,Math.min(it.length-1,i<0?0:i+dir))];if(!t)return;t.focus({preventScroll:true});
+  e.preventDefault();const it=$$("button,input,.rs",app).filter(x=>!x.disabled&&x.offsetParent!==null),i=it.indexOf(el),t=it[Math.max(0,Math.min(it.length-1,i<0?0:i+(dir||1)))];if(!t)return;t.focus({preventScroll:true});
   if(mode!=="quick"&&mode!=="review"&&!(mode==="exam"&&/^quick/.test(app.className)))t.scrollIntoView({block:t.offsetHeight>innerHeight*.8?"start":"center"})});
 
 window.MathApp={get lesson(){return L},get screens(){return S},get scene(){return scene},quick:n=>quick(n),full,home,parts,

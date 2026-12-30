@@ -56,6 +56,7 @@ h1 small{display:block;font-size:15px;font-weight:500;color:var(--muted)}
 .nav{display:flex;gap:8px}.nav .btn{flex:1}
 .dots{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.dots button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:none;font-size:14px;font-weight:600;outline:none;padding:0}.dots button[aria-current]{background:#fff;color:#000}
 .pbar{height:4px;background:rgba(255,255,255,.14);border-radius:2px;margin-top:12px;overflow:hidden}.pbar i{display:block;height:100%;background:#e9eaee}
+.endnav{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}.endnav .btn{flex:1 1 200px;min-height:56px}
 .full section{margin-top:40px;scroll-margin-top:14px}.full section>h3{font-size:27px;margin-bottom:4px}.full section>p,.ex>p{margin-bottom:14px;color:#c8cad1;font-size:17px;max-width:70ch}
 .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.strip figure{padding:12px 14px 14px}.strip svg{width:100%;aspect-ratio:300/255;height:auto}
 .strip figcaption{font-size:16px;line-height:1.42;margin-top:6px}.strip figcaption>b:first-child{display:block;font-size:18px}.strip em{display:block;font-style:normal;color:var(--muted);font-size:15px}
