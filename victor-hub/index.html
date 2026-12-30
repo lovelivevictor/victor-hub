@@ -222,6 +222,10 @@
   /* update status under the brief */
   .hubstat { margin-top: 8px; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
   .hubstat.ok { color: var(--mint); } .hubstat.warn { color: #ffcf6b; }
+  .news { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .news-h { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 4px; }
+  .news ul { list-style: none; margin: 0; padding: 0; }
+  .news li { margin: 3px 0; } .news a { color: inherit; text-decoration: underline; }
   /* Maps: wide tile under the grid */
   .grid a.tile.wide { grid-column: 1 / -1; min-height: 76px; flex-direction: row; gap: 14px; font-size: 14px; }
   .grid a.tile.wide svg.chrome { width: 44px; height: 44px; }
@@ -472,6 +476,10 @@
     </div>
     <div class="focus-row"><span class="tag">Focus</span><span id="focus"></span></div>
     <div class="hubstat" id="hubStat">Checking for today’s update…</div>
+    <div class="news" id="news"><!--NEWS-START-->
+      <div class="news-h">Also in the news</div>
+      <ul><li><a href="https://www.youtube.com/results?search_query=tech+news+today">Tech</a> · <a href="https://www.youtube.com/results?search_query=business+news+today">Business</a> · <a href="https://www.youtube.com/results?search_query=politics+news+today">Politics</a></li></ul>
+    <!--NEWS-END--></div>
   </section>
   </div>
 
