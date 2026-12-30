@@ -26,13 +26,41 @@ window.Save=(()=>{
       if(x.last&&x.at>((d.lastAt||{})[r.id]||0)){(d.lasts=d.lasts||{})[r.id]=x.last;(d.lastAt=d.lastAt||{})[r.id]=x.at;changed=true}}
     if(changed)write();return changed}
   const call=body=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);return fetch(link(),{method:"POST",body:JSON.stringify(body),signal:c.signal}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error("sheet");return j}).finally(()=>clearTimeout(t))};
+  /* HESI, radiology and videos keep their own records on the device. Each is one more row of the Sheet. Three-way join: compare
+     this device and the Sheet with what they last agreed on, so whichever side changed wins and nothing is taken away by mistake.
+     Only the hub shares these, and never while a study page is open, because that page would write over them. */
+  const MORE={hesi:{name:"HESI A2",of:47,parts:{hub:["victor-hesi2-v1",["known","best"]],cards:["fc:hesi-a2-all",["c"]],review:["hesiFull",["a"]]},
+      done:x=>new Set(Object.keys((x.hub||{}).best||{}).filter(k=>k.includes(":")).map(k=>k.split(":")[0])).size},
+    rad:{name:"Radiology flashcards",of:301,parts:{cards:["victor-rad-progress-v1"]},done:x=>Object.values(x.cards||{}).reduce((n,d)=>n+Object.values(d||{}).filter(v=>v==="know").length,0)},
+    video:{name:"Videos watched",of:491,parts:{spots:["victor-video-spots-v1"],seen:["victor-video-seen-v1"]},done:x=>Object.keys(x.seen||{}).length}};
+  const parse=t=>{try{const x=JSON.parse(t);return x&&typeof x==="object"&&!Array.isArray(x)?x:null}catch(e){return null}},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const base=(id,t)=>{try{localStorage.setItem("victor-sync-base-"+id,t)}catch(e){}};
+  const leaf=v=>v===null||typeof v!=="object"||Array.isArray(v)||"at" in v;
+  function blend(b,m,t){const o={};for(const k of new Set([...Object.keys(m),...Object.keys(t)])){const B=b[k],M=m[k],T=t[k];let v;
+      if(same(M,T))v=M;else if(M!==undefined&&T!==undefined&&!leaf(M)&&!leaf(T))v=blend(B&&!leaf(B)?B:{},M,T);
+      else if(B!==undefined&&same(M,B))v=T;else if(B!==undefined&&same(T,B))v=M;else if(M===undefined)v=T;else if(T===undefined)v=M;
+      else v=typeof M==="number"&&typeof T==="number"?Math.max(M,T):M&&T&&M.at&&T.at?(M.at>=T.at?M:T):M;
+      if(v!==undefined)o[k]=v}return o}
+  function extras(old){const out={rows:[],news:false};if(!window.SaveHub||SaveHub.busy())return out;
+    for(const id in MORE){const c=MORE[id],all={},there=parse(old[id])||{},was=parse(localStorage.getItem("victor-sync-base-"+id))||{};
+      for(const p in c.parts){const [key,only]=c.parts[p],full=parse(localStorage.getItem(key)),mine={};
+        if(full)(only||Object.keys(full)).forEach(k=>{if(full[k]!==undefined&&full[k]!==null)mine[k]=full[k]});
+        const now=blend(full&&there[p]?was[p]||{}:{},mine,there[p]||{});if(Object.keys(now).length)all[p]=now;
+        if(!same(now,mine)){const keep=only?{...(full||{}),...now}:now;try{localStorage.setItem(key,JSON.stringify(keep));out.news=true}catch(e){}}}
+      const n=c.done(all);if(Object.keys(all).length)out.rows.push({id,name:c.name,done:n,of:c.of,left:id==="hesi"?(parse(localStorage.getItem("victor-hesi2-v1"))||{}).lastName||"":"",data:JSON.stringify(all)})}
+    if(out.news)SaveHub.fresh();return out}
   /* returns true when this device learned something new, false when not, null when it could not reach the Sheet */
-  function sync(){if(!link())return Promise.resolve(null);if(busy)return busy;clearTimeout(timer);
+  function sync(tries=0){if(!link())return Promise.resolve(null);if(busy)return busy;clearTimeout(timer);
     return busy=(async()=>{try{const got=await call({op:"get"});if(!window.MathApp)data=null;const news=take(got.rows),old={};(got.rows||[]).forEach(r=>old[r.id]=r.data);
-      const rows=Object.keys(TOTAL).map(row).filter(r=>r.data!==old[r.id]&&(old[r.id]||r.left||r.done));if(rows.length)await call({op:"put",rows});
-      try{localStorage.setItem("victor-sync-at",String(Date.now()))}catch(e){}return news}catch(e){return null}finally{busy=null}})()}
+      const more=extras(old),rows=Object.keys(TOTAL).map(row).concat(more.rows).filter(r=>r.data!==old[r.id]&&(old[r.id]||r.left||r.done||MORE[r.id]));
+      if(rows.length){rows.forEach(r=>r.was=old[r.id]||"");const j=await call({op:"put",rows}),now={};(j.rows||[]).forEach(r=>now[r.id]=r.data);
+        if(rows.some(r=>now[r.id]!==r.data)&&tries<3){busy=null;return await sync(tries+1)}
+        more.rows.forEach(r=>{if(now[r.id]===r.data)base(r.id,r.data)})}else more.rows.forEach(r=>base(r.id,r.data));
+      try{localStorage.setItem("victor-sync-at",String(Date.now()))}catch(e){}return news||more.news}catch(e){return null}finally{busy=null}})()}
   return {
-    lesson,finished,count,lastIn,sync,link,call,join,take,row,
+    lesson,finished,count,lastIn,sync,link,call,join,take,row,blend,
+    /* something outside math changed: share it soon */
+    touch(){if(link()){clearTimeout(timer);timer=setTimeout(()=>sync(),4000)}},
     /* read again from this device, for the hub after a course page has been open */
     fresh(){data=null;load()},
     /* Save.set("trig","11",{step:3}) */

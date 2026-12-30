@@ -1014,7 +1014,11 @@
   const SKEY = 'victor-rad-progress-v1';
   let prog = {};
   try { prog = JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch (err) { prog = {}; }
-  const saveProg = () => { try { localStorage.setItem(SKEY, JSON.stringify(prog)); } catch (err) {} };
+  const saveProg = () => { try { localStorage.setItem(SKEY, JSON.stringify(prog)); } catch (err) {} Save.touch(); };
+  const loadProg = () => { try { prog = JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch (err) {} };
+  window.SaveHub = { busy: () => !!document.getElementById('hesiFrame'), fresh: loadProg };
+  addEventListener('storage', e => { if (e.key === SKEY) loadProg(); });
+  setTimeout(() => mathSync(), 6000); // every time the hub opens it reads the Sheet once
   const state = (deck, i) => (prog[deck.id] && prog[deck.id][i]) || 'new';
   let deck = null, queue = [], qi = 0, round = { know: 0, learn: 0 };
 

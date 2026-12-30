@@ -1,7 +1,7 @@
-/* Victor's hub: keeps the "Education progress" tab up to date and shares math progress between his devices.
+/* Victor's hub: keeps the "Education progress" tab up to date and shares study progress between his devices.
    It can only touch that one tab. Paste into the Sheet: Extensions > Apps Script. */
 const TAB = 'Education progress';
-const COURSES = { trig: 2, biz: 3, fin: 4, clep: 5 }; // which row each course lives on
+const COURSES = { trig: 2, biz: 3, fin: 4, clep: 5, hesi: 6, rad: 7, video: 8 }; // which row each course lives on
 
 function tab_() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
@@ -26,6 +26,8 @@ function doPost(e) {
       (q.rows || []).forEach(r => {
         const n = COURSES[r.id], data = String(r.data || '');
         if (!n || data[0] !== '{' || data.length > 49000) return;
+        // if another device wrote since this one looked, leave it: the hub reads again, joins, and retries
+        if ('was' in r && String(r.was) !== String(s.getRange(n, 7).getValue() || '')) return;
         s.getRange(n, 1, 1, 3).setValues([[text_(r.name, 60), num_(r.done), num_(r.of)]]);
         s.getRange(n, 4).setFormula('=SPARKLINE(B' + n + ',{"charttype","bar";"max",C' + n + ';"color1","#4aa96c"})');
         s.getRange(n, 5, 1, 3).setValues([[text_(r.left, 120), new Date(), data]]);

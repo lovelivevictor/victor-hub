@@ -83,7 +83,7 @@
   SCREENS.topic = function (c) {
     var s = subj(c.sid), t = topic(c.sid, c.id);
     document.documentElement.style.setProperty('--acc', s.color);
-    st.last = [c.sid, c.id]; save();
+    st.last = [c.sid, c.id]; st.lastName = s.short + ': ' + t.t; save();
     c.tab = c.tab || 'view';
     var html = header(esc(t.t), { right: badgeFor(t) }) +
       '<div class="tabs">' + [['view', 'View'], ['cards', 'Cards'], ['games', 'Games']].map(function (x) { return '<button class="tab' + (c.tab === x[0] ? ' on' : '') + '" data-nav data-act="tab" data-tab="' + x[0] + '"' + (c.tab === x[0] ? ' data-first' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
