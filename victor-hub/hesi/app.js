@@ -20,7 +20,8 @@
   function subj(id) { return D.subjects.filter(function (s) { return s.id === id; })[0]; }
   function topic(sid, tid) { return subj(sid).topics.filter(function (t) { return t.id === tid; })[0]; }
   function daysLeft() { var t = new Date(), e = new Date(2026, 11, 22); t = new Date(t.getFullYear(), t.getMonth(), t.getDate()); return Math.max(0, Math.round((e - t) / 864e5)); }
-  function knownCount(t) { var k = st.known[t.id] || {}; return Object.keys(k).filter(function (x) { return k[x]; }).length; }
+  function knownCount(t) { var k = st.known[t.id] || {}; return Object.keys(k).filter(function (x) { return k[x] && t.cards[x] && !t.cards[x].hide; }).length; }
+  function cardCount(t) { return (t.cards || []).filter(function (x) { return !x.hide; }).length; }
   function header(title, opts) {
     opts = opts || {};
     return '<div class="top"><button class="back" data-nav data-act="back" aria-label="Back">‹</button><div class="ttl">' + title + '</div>' + (opts.right || '') + '</div>';
@@ -53,7 +54,7 @@
 
   SCREENS.home = function () {
     var dl = daysLeft();
-    var html = header('HESI A2 · Study Hub', { right: '<span class="badge">' + dl + (dl === 1 ? ' DAY' : ' DAYS') + '</span>' }) + '<div class="body"><p class="sub">Swipe or use arrows · tap to open</p>';
+    var html = header('HESI A2 · Study Hub', dl ? { right: '<span class="badge">' + dl + (dl === 1 ? ' DAY' : ' DAYS') + '</span>' } : {}) + '<div class="body"><p class="sub">Swipe or use arrows · tap to open</p>';
     if (st.last) {
       var lt = topic(st.last[0], st.last[1]);
       if (lt) html += '<button class="row" data-nav data-first data-act="last"><b>▶ Continue: ' + esc(lt.t) + '<small>' + subj(st.last[0]).name + '</small></b></button>';
@@ -71,10 +72,15 @@
     var s = subj(c.id);
     document.documentElement.style.setProperty('--acc', s.color);
     var html = header(s.name) + '<div class="body">';
-    html += s.topics.map(function (t, i) {
+    var bs = s.branches, list = s.topics;
+    if (bs && c.br == null) {
+      app.innerHTML = html + '<div class="grid">' + bs.map(function (b, i) { var q = 0; b.ids.forEach(function (id) { q += (topic(s.id, id).quiz || []).length; }); return '<button class="tile" style="--c:' + s.color + '" data-nav data-act="branch" data-i="' + i + '"' + (i ? '' : ' data-first') + '><b>' + b.t + '</b><span>' + b.d + '</span></button>'; }).join('') + '</div></div>'; return;
+    }
+    if (bs) { list = bs[c.br].ids.map(function (id) { return topic(s.id, id); }); html = header(bs[c.br].t) + '<div class="body">'; }
+    html += list.map(function (t, i) {
       if (t.special === 'videos') return '<button class="row" data-nav data-act="video"' + (i === 0 ? ' data-first' : '') + '><b>▶ Nurse Shai videos<small>All her lessons, 1.0 and 2.0</small></b></button>';
-      var n = (t.cards || []).length, k = knownCount(t), pct = n ? Math.round(k / n * 100) : 0;
-      return '<button class="row" data-nav data-act="topic" data-id="' + t.id + '"' + (i === 0 ? ' data-first' : '') + '><b>' + esc(t.t) + '<small>' + n + ' cards · ' + (t.games || []).length + ' games' + (k ? ' · ' + k + ' known' : '') + '</small></b>' + badgeFor(t) + '<span class="bar"><i style="width:' + pct + '%"></i></span></button>';
+      var n = cardCount(t), k = knownCount(t), pct = n ? Math.round(k / n * 100) : 0;
+      return '<button class="row" data-nav data-act="topic" data-id="' + t.id + '"' + (i === 0 ? ' data-first' : '') + '><b>' + esc(t.t) + '<small>' + n + ' cards · ' + (t.games || []).filter(function (g) { return !g.hide; }).length + ' games' + ((t.quiz || []).length ? ' · ' + t.quiz.length + ' questions' : '') + (k ? ' · ' + k + ' known' : '') + '</small></b>' + badgeFor(t) + '<span class="bar"><i style="width:' + pct + '%"></i></span></button>';
     }).join('') + '</div>';
     app.innerHTML = html;
   };
@@ -100,9 +106,9 @@
     if (p.likely) {
       if (t.hero) h += '<button class="pic hero" data-nav data-act="zoom" data-src="img/' + t.hero + '" data-x="0"><img src="img/' + t.hero + '" alt=""></button>';
       h += '<div class="likely"><h2>On the HESI</h2><p style="margin:8px 0">' + t.likely + '</p><div class="credit">' + (t.src && t.src.length ? 'Seen in ' + t.src.length + ' source' + (t.src.length > 1 ? 's' : '') + ': ' + t.src.join(', ') : '') + (t.hi ? ' · <b style="color:var(--gold)">high priority</b>' : '') + '</div></div>';
-      h += '<button class="big" data-nav data-act="tab" data-tab="cards">Flashcards · ' + (t.cards || []).length + '</button><button class="big" data-nav data-act="tab" data-tab="games">Games · ' + (t.games || []).length + '</button>';
+      h += '<button class="big" data-nav data-act="tab" data-tab="cards">Flashcards · ' + cardCount(t) + '</button><button class="big" data-nav data-act="tab" data-tab="games">Games · ' + ((t.games || []).filter(function (g) { return !g.hide; }).length + ((t.quiz || []).length ? 1 : 0) + (backwards(t).length > 5 ? 1 : 0)) + '</button>';
     } else {
-      if (p.h) h += '<h2>' + p.h + '</h2>';
+      if (p.h && !MOVING[p.anim]) h += '<h2>' + p.h + '</h2>';
       if (p.anim) h += ANIM[p.anim](p);
       else if (p.img) h += '<button class="pic' + (p.x || (t.style === 'xray' && !p.own) ? ' xr' : '') + '" data-nav data-act="zoom" data-src="img/' + p.img + '" data-x="' + (p.x || (t.style === 'xray' && !p.own) ? 1 : 0) + '"><img src="img/' + p.img + '" alt="' + esc(p.h || t.t) + '"' + (p.x || (t.style === 'xray' && !p.own) ? ' class="xray"' : '') + '></button>';
       if (p.ptable) h += ptable();
@@ -113,7 +119,7 @@
     }
     tb.innerHTML = h + '</div>';
     pager(c, pages.length, c.vi, 'vi');
-    if (p.anim && ANIM_RUN[p.anim]) cleanup = ANIM_RUN[p.anim](tb);
+    if (p.anim && ANIM_RUN[p.anim]) cleanup = ANIM_RUN[p.anim](tb, p);
   };
   function pager(c, n, i, key) {
     $('#pg').innerHTML = '<button class="pbtn" data-nav data-act="pg" data-d="-1"' + (i ? '' : ' style="visibility:hidden"') + '>‹</button><div class="dots">' + (i + 1) + ' / ' + n + (i < n - 1 ? ' · swipe → for more' : '') + '</div><button class="pbtn" data-nav data-act="pg" data-d="1"' + (i < n - 1 ? '' : ' style="visibility:hidden"') + '>›</button>';
@@ -124,27 +130,29 @@
   TABS.cards = function (c, t) {
     var cards = t.cards || [], tb = $('#tb');
     if (!cards.length) { tb.innerHTML = '<p class="sub">No cards here.</p>'; return; }
-    if (!c.order) { var k = st.known[t.id] || {}; var a = cards.map(function (_, i) { return i; }); var unk = a.filter(function (i) { return !k[i]; }), kn = a.filter(function (i) { return k[i]; }); c.order = shuffle(unk).concat(shuffle(kn)); c.ci = 0; }
+    if (!c.order) { var k = st.known[t.id] || {}; var a = cards.map(function (_, i) { return i; }).filter(function (i) { return !cards[i].hide; }); var unk = a.filter(function (i) { return !k[i]; }), kn = a.filter(function (i) { return k[i]; }); c.order = shuffle(unk).concat(shuffle(kn)); c.ci = 0; }
     c.ci = Math.max(0, Math.min(c.ci || 0, c.order.length - 1));
     var idx = c.order[c.ci], card = cards[idx], fl = !!c.flip, known = (st.known[t.id] || {})[idx];
-    tb.innerHTML = '<div class="page"><button class="card' + (fl ? ' flip' : '') + (fl && card[2] ? ' hasimg' : '') + '" data-nav data-act="flip" data-first><small>' + (fl ? 'Answer' : 'Question') + (known ? ' · ✓ known' : '') + '</small>' + (fl && card[2] ? '<img src="img/' + card[2] + '" alt="">' : '') + '<span>' + esc(fl ? card[1] : card[0]) + '</span></button>' +
+    tb.innerHTML = '<div class="page"><button class="card' + (fl ? ' flip' : '') + (fl && card[2] ? ' hasimg' : '') + '" data-nav data-act="flip" data-first><small>' + (fl ? 'Answer' : 'Question') + (known ? ' · ✓ known' : '') + '</small>' + (fl && card[2] ? '<img src="img/' + card[2] + '" alt="">' : '') + '<span>' + esc(fl ? card[1] : card[0]) + '</span>' + (fl && card[3] ? '<em class="cwhy">' + esc(card[3]) + '</em>' : '') + '</button>' +
       '<div class="btns"><button class="big learn" data-nav data-act="rate" data-v="0">Still learning</button><button class="big know" data-nav data-act="rate" data-v="1">Know it ✓</button></div>' +
-      '<div class="sub" style="text-align:center;margin:0">' + knownCount(t) + ' of ' + cards.length + ' known · tap card to flip</div></div>';
+      '<div class="sub" style="text-align:center;margin:0">' + knownCount(t) + ' of ' + cardCount(t) + ' known · tap card to flip</div></div>';
     pager(c, c.order.length, c.ci, 'ci');
   };
 
   // ----- Games list -----
   TABS.games = function (c, t) {
     var tb = $('#tb'), gs = (t.games || []).slice();
-    if ((t.quiz || []).length) gs.push({ type: 'quiz', t: 'Quick quiz · ' + t.quiz.length + ' HESI-style questions' });
+    if ((t.quiz || []).length) gs.push({ type: 'quiz', t: 'Quick quiz · ' + Math.min(15, t.quiz.length) + (t.quiz.length > 15 ? ' of ' + t.quiz.length : '') + ' HESI-style questions' });
+    var back = backwards(t); if (back.length > 5) gs.push({ type: 'mcqback', t: 'Backwards · see the answer, pick the question' });
     tb.innerHTML = '<div class="page">' + gs.map(function (g, i) {
+      if (g.hide) return '';
       var b = st.best[t.id + ':' + i];
       return '<button class="row" data-nav data-act="game" data-i="' + i + '"' + (i ? '' : ' data-first') + '><b>' + esc(g.t) + '<small>' + GNAME[g.type] + (b != null ? ' · best ' + b + '%' : '') + '</small></b></button>';
     }).join('') + '</div>';
     $('#pg').innerHTML = '';
     c.games = gs;
   };
-  var GNAME = { match: 'Match pairs', matchcards: 'Match pairs', sort: 'Sort it', order: 'Put in order', hot: 'Tap the picture', hotorder: 'Tap in order', paint: 'Color the parts', pick: 'Name what you see', label: 'Drag & drop', mcqcards: 'Speed round', mcqPairs: 'Speed round', mcqlist: 'Pick the right one', atomq: 'Atom builder', behave: 'Give, grab or share?', quiz: 'Multiple choice', punnett: 'Fill the square' };
+  var GNAME = { match: 'Match pairs', matchcards: 'Match pairs', sort: 'Sort it', order: 'Put in order', hot: 'Tap the picture', hotorder: 'Tap in order', paint: 'Color the parts', pick: 'Name what you see', label: 'Drag & drop', mcqcards: 'Speed round', mcqPairs: 'Speed round', mcqlist: 'Pick the right one', atomq: 'Atom builder', behave: 'Give, grab or share?', quiz: 'Multiple choice', mcqback: 'The question asked in reverse', punnett: 'Fill the square' };
 
   // ---------- games ----------
   SCREENS.game = function (c) {
@@ -185,7 +193,14 @@
     $('#why').innerHTML = (i === gs.okPos ? '✓ ' : '✗ ') + esc(q[3] || '') + '<br><button class="big" style="width:100%;margin-top:10px" data-nav data-act="next" data-first>Next ›</button>';
     $('#why [data-first]').focus();
   }
+  // the same facts asked in reverse: here is the answer, which question does it go with?
+  function backwards(t) {
+    var n = {}, c = (t.cards || []).filter(function (x) { return !x.hide && String(x[0]).length < 95 && !/^(“|Read:|Heart rate|Best fix)/.test(x[0]); });
+    c.forEach(function (x) { var k = String(x[1]).toLowerCase(); n[k] = (n[k] || 0) + 1; });
+    return c.filter(function (x) { return n[String(x[1]).toLowerCase()] === 1 && String(x[1]).length > 2; });
+  }
   function mcqFromCards(cards, n) {
+    cards = cards.filter(function (x) { return !x[3] && !x.hide; });
     var answers = uniq(cards.map(function (x) { return x[1]; }));
     return shuffle(cards).slice(0, n || 10).map(function (cd) {
       var wrong = shuffle(answers.filter(function (a) { return a !== cd[1]; })).slice(0, 3);
@@ -194,7 +209,8 @@
   }
 
   var GAMES = {
-    quiz: { init: function (g, t) { return mcqInit(shuffle(t.quiz)); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
+    quiz: { init: function (g, t) { return mcqInit(shuffle(t.quiz).slice(0, 15)); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
+    mcqback: { init: function (g, t) { var c = backwards(t); return mcqInit(shuffle(c).slice(0, 10).map(function (x) { return ['The answer is: ' + x[1], [x[0]].concat(shuffle(c.filter(function (y) { return y !== x; })).slice(0, 3).map(function (y) { return y[0]; })), 0, x[3] || '']; })); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
     mcqcards: { init: function (g, t) { return mcqInit(mcqFromCards(t.cards, 10)); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
     mcqPairs: { init: function (g, t) { return mcqInit(mcqFromCards(t.pairs.map(function (p) { return ['Which region is the ' + p[1].toLowerCase() + '?', p[0]]; }), g.n || 10)); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
     mcqlist: { init: function (g) { return mcqInit(shuffle(g.qs.map(function (q) { return [q[0], q[1], q[2], '']; }))); }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } },
@@ -331,7 +347,7 @@
     var pool = shuffle(ELEM.slice()).slice(0, g.n || 10);
     return mcqInit(pool.map(function (e) { var b = behave(e), k = /full/.test(b) ? 3 : /GIVES/.test(b) ? 0 : /GRABS/.test(b) ? 1 : 2; var q = ['What does ' + e.name + ' (' + e.sym + ') do with its outer electrons?', opts.slice(), k, b]; q.svg = atomSVG(e.z); return q; }));
   }, draw: function (c, g, t, gs) { mcqDraw(c, gs); } };
-  GAMES.matchcards = { init: function (g, t) { return GAMES.match.init({ pairs: shuffle(t.cards).slice(0, g.n || 6) }, t); }, draw: GAMES.match.draw };
+  GAMES.matchcards = { init: function (g, t) { return GAMES.match.init({ pairs: shuffle(t.cards.filter(function (x) { return !x[3] && !x.hide; })).slice(0, g.n || 6) }, t); }, draw: GAMES.match.draw };
   GAMES.match.initOrig = GAMES.match.init;
 
   function hotPic(g, cls, tappable, label, fill) {
@@ -413,7 +429,8 @@
   };
 
   // ---------- animations ----------
-  var ANIM = {}, ANIM_RUN = {};
+  var ANIM = {}, ANIM_RUN = {}, MOVING = window.HESI_ANIM || {};
+  Object.keys(MOVING).forEach(function (k) { ANIM[k] = MOVING[k].html; ANIM_RUN[k] = MOVING[k].run; });
   // blood flow on Nurse Shai's heart (path points are % of the picture)
   var FLOW = [[37.3, 13, 'Superior & inferior vena cava (1)'], [37.3, 34.2], [37, 48.9, 'Right atrium (2)'], [36, 64.4, 'Tricuspid valve (3)'], [44, 73.3, 'Right ventricle (4)'], [47.3, 61.9], [42.7, 58.3, 'Pulmonary semilunar valve (5)'], [46, 45.6, 'Pulmonary artery (6)'], [50.7, 31], [57.3, 24.5], [64, 23.6], [69.3, 23.6, '→ Lungs pick up O₂'], [72.7, 35.9, 'Pulmonary veins'], [66, 38.3], [58, 42.4, 'Left atrium (7)'], [60.3, 55.4, 'Mitral / bicuspid valve (8)'], [62, 70.1, 'Left ventricle (9)'], [58, 61.9], [52, 45.6, 'Aortic valve'], [48.7, 31, 'Aorta (10)'], [49.3, 16.3], [46.7, 9, '→ The body']];
   ANIM.flow = function (p) {
@@ -521,6 +538,8 @@
     var a = b.dataset.act, c = cur;
     if (a === 'back') return back();
     if (a === 'subj') return go({ s: 'subj', id: b.dataset.id });
+    if (a === 'branch') { c.focus = '[data-act="branch"][data-i="' + b.dataset.i + '"]'; return go({ s: 'subj', id: c.id, br: +b.dataset.i }); }
+    if (a === 'link') { location.href = b.dataset.href; return; }
     if (a === 'topic') { c.focus = '[data-id="' + b.dataset.id + '"]'; return go({ s: 'topic', sid: c.id, id: b.dataset.id }); }
     if (a === 'last') return go({ s: 'topic', sid: st.last[0], id: st.last[1] });
     if (a === 'test') return go({ s: 'test' });
@@ -669,8 +688,9 @@
       var q = x.getBoundingClientRect(), qx = q.left + q.width / 2, qy = q.top + q.height / 2, dx = qx - cx, dy = qy - cy;
       var ok = dir === 'down' ? dy > 8 : dir === 'up' ? dy < -8 : dir === 'right' ? dx > 8 : dx < -8;
       if (!ok) return;
-      var main = (dir === 'down' || dir === 'up') ? Math.abs(dy) : Math.abs(dx), side = (dir === 'down' || dir === 'up') ? Math.abs(dx) : Math.abs(dy);
-      var dist = main + side * 2.2;
+      var main = (dir === 'down' || dir === 'up') ? Math.abs(dy) : Math.abs(dx), side = (dir === "down" || dir === "up") ? Math.max(0, q.left - r.right, r.left - q.right) : (Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 4 ? 0 : 400 + Math.abs(dy)); // same row first
+      // anything lined up counts as straight ahead, so a wide button never jumps over the row below it
+      var dist = main + side * 2.2 + ((dir === "down" || dir === "up") ? Math.abs(dx) : Math.abs(dy)) * .15;
       if (dist < bd) { bd = dist; best = x; }
     });
     if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }

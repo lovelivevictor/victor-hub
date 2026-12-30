@@ -29,7 +29,7 @@ window.Save=(()=>{
   /* HESI, radiology and videos keep their own records on the device. Each is one more row of the Sheet. Three-way join: compare
      this device and the Sheet with what they last agreed on, so whichever side changed wins and nothing is taken away by mistake.
      Only the hub shares these, and never while a study page is open, because that page would write over them. */
-  const MORE={hesi:{name:"HESI A2",of:47,parts:{hub:["victor-hesi2-v1",["known","best"]],cards:["fc:hesi-a2-all",["c"]],review:["hesiFull",["a"]]},
+  const MORE={hesi:{name:"HESI A2",of:55,parts:{hub:["victor-hesi2-v1",["known","best"]],cards:["fc:hesi-a2-all",["c"]],review:["hesiFull",["a"]]},
       done:x=>new Set(Object.keys((x.hub||{}).best||{}).filter(k=>k.includes(":")).map(k=>k.split(":")[0])).size},
     rad:{name:"Radiology flashcards",of:301,parts:{cards:["victor-rad-progress-v1"]},done:x=>Object.values(x.cards||{}).reduce((n,d)=>n+Object.values(d||{}).filter(v=>v==="know").length,0)},
     video:{name:"Videos watched",of:491,parts:{spots:["victor-video-spots-v1"],seen:["victor-video-seen-v1"]},done:x=>Object.keys(x.seen||{}).length}};
