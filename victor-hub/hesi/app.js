@@ -40,7 +40,7 @@
     try { if (parent !== window) { parent.postMessage('hesiClose', '*'); return; } } catch (e) {}
     location.href = '../';
   }
-  function show(restoring) {
+  function show(restoring) { var fp = document.querySelector(".fpop"); if (fp) fp.remove();
     if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
     app.innerHTML = '';
     SCREENS[cur.s](cur);
@@ -127,16 +127,23 @@
   }
 
   // ----- Flashcards -----
+  // the answer side brings out a character; the question side only shows someone thinking, so it gives nothing away
+  var STAR = [[/interrogative/i, ['detective'], 'Who? What? Where?'], [/declarative/i, ['emperor'], 'I declare it!'], [/imperative/i, ['soldier'], 'Do it. Now!'], [/exclamatory/i, ['coach'], 'WOOO!'], [/preposition/i, ['cat'], 'on, beside, over!', 'box'], [/conjunction/i, ['dog', 'cat'], 'and, but, or!'], [/interjection/i, ['queen'], 'Oh! Wow! Oops!'], [/heart|blood|pulse|artery|vein/i, ['nurse'], 'Lub-dub!'], [/atom|electron|ion\b|acid|bond/i, ['robot'], 'Beep! Science!'], [/muscle/i, ['soldier'], 'Flex!'], [/bone|skelet/i, ['pirate'], 'Arrr, bones!']];
+  function friend(card, back, yay) {
+    var el = $('#cf'); if (!el || !window.Fun || Fun.off) { if (el) el.remove(); return; }
+    if (!back) return Fun.mini(el, yay ? 'yes' : 'think', { text: yay ? 'You knew it!' : 'Hmm…' });
+    var s = STAR.filter(function (x) { return x[0].test(card[1]); })[0] || STAR.filter(function (x) { return x[0].test(card[0]); })[0]; Fun.mini(el, 'show', s ? { who: s[1], text: s[2], scene: s[3] } : { text: 'Ta-da!' });
+  }
   TABS.cards = function (c, t) {
     var cards = t.cards || [], tb = $('#tb');
     if (!cards.length) { tb.innerHTML = '<p class="sub">No cards here.</p>'; return; }
     if (!c.order) { var k = st.known[t.id] || {}; var a = cards.map(function (_, i) { return i; }).filter(function (i) { return !cards[i].hide; }); var unk = a.filter(function (i) { return !k[i]; }), kn = a.filter(function (i) { return k[i]; }); c.order = shuffle(unk).concat(shuffle(kn)); c.ci = 0; }
     c.ci = Math.max(0, Math.min(c.ci || 0, c.order.length - 1));
     var idx = c.order[c.ci], card = cards[idx], fl = !!c.flip, known = (st.known[t.id] || {})[idx];
-    tb.innerHTML = '<div class="page"><button class="card' + (fl ? ' flip' : '') + (fl && card[2] ? ' hasimg' : '') + '" data-nav data-act="flip" data-first><small>' + (fl ? 'Answer' : 'Question') + (known ? ' · ✓ known' : '') + '</small>' + (fl && card[2] ? '<img src="img/' + card[2] + '" alt="">' : '') + '<span>' + esc(fl ? card[1] : card[0]) + '</span>' + (fl && card[3] ? '<em class="cwhy">' + esc(card[3]) + '</em>' : '') + '</button>' +
+    tb.innerHTML = '<div class="page"><button class="card' + (fl ? ' flip' : '') + (fl && card[2] ? ' hasimg' : '') + '" data-nav data-act="flip" data-first><small>' + (fl ? 'Answer' : 'Question') + (known ? ' · ✓ known' : '') + '</small>' + (fl && card[2] ? '' : '<div id="cf"></div>') + (fl && card[2] ? '<img src="img/' + card[2] + '" alt="">' : '') + '<span>' + esc(fl ? card[1] : card[0]) + '</span>' + (fl && card[3] ? '<em class="cwhy">' + esc(card[3]) + '</em>' : '') + '</button>' +
       '<div class="btns"><button class="big learn" data-nav data-act="rate" data-v="0">Still learning</button><button class="big know" data-nav data-act="rate" data-v="1">Know it ✓</button></div>' +
       '<div class="sub" style="text-align:center;margin:0">' + knownCount(t) + ' of ' + cardCount(t) + ' known · tap card to flip</div></div>';
-    pager(c, c.order.length, c.ci, 'ci');
+    pager(c, c.order.length, c.ci, 'ci'); friend(card, fl, c.yay); c.yay = 0;
   };
 
   // ----- Games list -----
@@ -170,6 +177,7 @@
     $('#gb').innerHTML = '<div class="score">' + pct + '%</div><p class="prompt" style="text-align:center">' + msg + '</p>' + (c.review || '') + '<button class="big" data-nav data-act="replay" data-first>↻ Play again</button><button class="big" data-nav data-act="back">Done</button>';
     $('#gc').textContent = '';
     var f = $('[data-first]', $('#gb')); if (f) f.focus();
+    if (window.Fun) Fun.pop(pct >= 60, $('#gb').lastElementChild);
   }
   function counter(a, b) { var e = $('#gc'); if (e) e.textContent = a + ' / ' + b; }
   function optsHTML(list, act, one) { return '<div class="opts' + (one ? ' one' : '') + '">' + list.map(function (o, i) { return '<button class="opt" data-nav data-act="' + act + '" data-i="' + i + '"' + (i ? '' : ' data-first') + '>' + esc(o) + '</button>'; }).join('') + '</div>'; }
@@ -192,6 +200,7 @@
     if (i === gs.okPos) gs.right++; else gs.missed.push([q[0], q[1][q[2]]]);
     $('#why').innerHTML = (i === gs.okPos ? '✓ ' : '✗ ') + esc(q[3] || '') + '<br><button class="big" style="width:100%;margin-top:10px" data-nav data-act="next" data-first>Next ›</button>';
     $('#why [data-first]').focus();
+    if (window.Fun) Fun.pop(i === gs.okPos, $('#why [data-first]'));
   }
   // the same facts asked in reverse: here is the answer, which question does it go with?
   function backwards(t) {
@@ -554,7 +563,7 @@
     if (a === 'flip') { c.flip = !c.flip; show(); return; }
     if (a === 'rate') {
       var t = topic(c.sid, c.id), idx = c.order[c.ci]; st.known[t.id] = st.known[t.id] || {}; st.known[t.id][idx] = b.dataset.v === '1' ? 1 : 0; save();
-      toast(b.dataset.v === '1' ? '✓ Known' : 'Back in the pile');
+      c.yay = b.dataset.v === '1'; toast(b.dataset.v === '1' ? '✓ Known' : 'Back in the pile');
       if (c.ci < c.order.length - 1) { c.ci++; c.flip = false; show(); } else { c.order = null; c.flip = false; toast('Deck done – reshuffled'); show(); }
       return;
     }
@@ -562,7 +571,7 @@
     if (a === 'replay') { c.gs = null; c.review = ''; return show(); }
     var gs = c.gs, g = c.g;
     if (a === 'mcq') return mcqPick(c, gs, +b.dataset.i);
-    if (a === 'next') { gs.i++; return redraw(); }
+    if (a === 'next') { var fp = $('.fpop'); if (fp) fp.remove(); gs.i++; return redraw(); }
     if (a === 'mL') { gs.sel = +b.dataset.i; $$('.opt[data-act="mL"]').forEach(function (x) { x.classList.toggle('sel', +x.dataset.i === gs.sel); }); var r = $('.opt[data-act="mR"]:not(.done)'); if (r) r.focus(); return; }
     if (a === 'mR') {
       if (gs.sel == null) { toast('Pick a left card first'); return; }
